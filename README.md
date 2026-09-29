@@ -35,7 +35,7 @@ uv run mypy
 
 ## Conventions
 
-- Plan view: the ratchet runs along X at y = 0, head at +X. The 12-point / extension / reducer row and the imperial row are at +Y; the metric row is at -Y. The 12-point / extension / reducer row runs along the shaft on one centre line. The disc stands on edge past the ratchet head.
+- Plan view: the ratchet runs along X at y = 0, head at +X. The 12-point / extension / reducer row and the imperial row are at +Y; the metric row is at -Y. The 12-point / extension / reducer row runs along the shaft on one centre line. The 6-point rows line up on their outer edge (the box wall), leaving room for labels on the inner side. The disc stands on edge past the ratchet head.
 - Every void is the tool's own shape at its true height, plus `CLR`.
 - z = 0 is the lowest void (the floor): the bottom of the ratchet's stud hole.
 - The parting plane between the two halves of the box (`PART_Z`) is the axis of the ratchet shaft. The extension and reducer lie with their axes on it. Sockets and the disc stand so their voids reach `GRAB` (10 mm) above it, but never below the floor.

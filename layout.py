@@ -5,7 +5,8 @@ Plan view: ratchet along X at y = 0, head at +X, handle toward -X.
   -Y (below):  metric row
   +X end:      disc standing on edge, past the ratchet head
 Rows are centred on the ratchet's midpoint and packed with WALL gaps, except
-the inner +Y row, which runs along the shaft only, WALL from it.
+the inner +Y row, which runs along the shaft only, WALL from it. The 6-point
+rows line up on their outer edge rather than their centre line.
 
 Heights: the parting plane between the two halves of the box is the axis of
 the ratchet shaft (PART_Z). Round parts lying flat (extension, reducer) put
@@ -91,6 +92,43 @@ def next_row_y(edge: float, items: Sequence[Placed], side: int) -> tuple[float, 
     return y, y + side * half
 
 
+def align_outer(items: Sequence[Placed], outer: float, side: int) -> list[Placed]:
+    """Move each item in Y so its outer edge (side +1: max Y, -1: min Y) is at `outer`."""
+    moved: list[Placed] = []
+    for n, p in items:
+        bb = p.bounding_box()
+        moved.append((n, Pos(0, outer - (bb.max.Y if side > 0 else bb.min.Y), 0) * p))
+    return moved
+
+
+def slide_in(
+    items: Sequence[Placed], obstacles: Sequence[Part], side: int
+) -> list[Placed]:
+    """Move a row (side +1 above, -1 below y = 0) toward y = 0 as one piece,
+    until one of its items is WALL from one of the obstacles."""
+    near = min(abs(p.bounding_box().max.Y if side < 0 else p.bounding_box().min.Y)
+               for _, p in items)
+    obbs = [o.bounding_box() for o in obstacles]
+
+    def clear(dy: float) -> bool:
+        for _, p in items:
+            q = Pos(0, -side * dy, 0) * p
+            bb = q.bounding_box()
+            for o, ob in zip(obstacles, obbs):
+                if bb.min.X - ob.max.X > WALL or ob.min.X - bb.max.X > WALL:
+                    continue
+                if q.distance_to(o) < WALL:
+                    return False
+        return True
+
+    lo, hi = 0.0, near       # clear at lo; at hi the row reaches y = 0
+    assert clear(lo)
+    while hi - lo > 0.01:
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if clear(mid) else (lo, mid)
+    return [(n, Pos(0, -side * lo, 0) * p) for n, p in items]
+
+
 def build_layout() -> list[Placed]:
     ratchet = at(parts.ratchet(inv.RATCHET, clr=CLR), 0, 0)
     rbb = ratchet.bounding_box()
@@ -111,13 +149,19 @@ def build_layout() -> list[Placed]:
     x_neck = rbb.max.X - CLR / 2 - inv.RATCHET["neck_end"]
     y, edge = next_row_y(shaft_edge, sum(inner_groups, []), +1)
     placed += spread_groups(inner_groups, y, rbb.min.X, x_neck - WALL)
+    # 6-point rows line up on their outer edge (the box wall), leaving room
+    # for labels on the inner side of the smaller sockets.
     y, edge = next_row_y(edge, imperial, +1)
-    placed += pack_row(imperial, y)
-    y, _ = next_row_y(rbb.min.Y, metric, -1)
-    placed += pack_row(metric, y)
+    placed += align_outer(pack_row(imperial, y), edge, +1)
 
     d = standing(parts.disc(inv.DISC, clr=CLR))
-    placed.append(("disc", at(d, rbb.max.X + WALL + d.bounding_box().size.X / 2, 0)))
+    disc = at(d, rbb.max.X + WALL + d.bounding_box().size.X / 2, 0)
+    placed.append(("disc", disc))
+
+    # Metric row: start clear of the head, then slide in as far as WALL from
+    # the ratchet and disc allows.
+    y, edge = next_row_y(rbb.min.Y, metric, -1)
+    placed += slide_in(align_outer(pack_row(metric, y), edge, -1), [ratchet, disc], -1)
     return placed
 
 
