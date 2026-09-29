@@ -14,7 +14,8 @@ above the tool, but never below a surface the tool rests on.
 from math import acos, atan2, cos, sin, hypot
 
 from build123d import (
-    Align, Circle, Cylinder, Ellipse, Part, Pos, RegularPolygon, Rot, extrude, loft,
+    Align, Circle, Cylinder, Ellipse, FontStyle, Part, Pos, RegularPolygon, Rot, Text,
+    extrude, loft,
 )
 
 BOTTOM = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -130,3 +131,19 @@ def disc(dk: dict[str, float], *, clr: float) -> Part:
     D = dk["dia"] + clr
     t = dk["thick"] + clr
     return _rod_x(D, -t / 2, t / 2, D / 2)
+
+
+# ---------------------------------------------------------------- labels
+def label(txt: str, *, size: float, depth: float, vertical: bool = False) -> Part:
+    """Text inlay, centred in plan, z from -depth to 0 (top face at z = 0).
+
+    Vertical text reads bottom to top. The solid's `label` is "label", so a
+    layout can tell it apart from the void it is attached to.
+    """
+    t = Text(txt, size, font="DejaVu Sans Condensed", font_style=FontStyle.BOLD,
+             align=(Align.CENTER, Align.CENTER))
+    if vertical:
+        t = Rot(0, 0, 90) * t
+    solid = Pos(0, 0, -depth) * extrude(t, amount=depth)
+    solid.label = "label"
+    return solid
