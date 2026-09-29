@@ -3,8 +3,9 @@
 Plan view: ratchet along X at y = 0, head at +X, handle toward -X.
   +Y (above):  12-points / extension / reducer row, then imperial row
   -Y (below):  metric row
-  -X end:      disc standing on edge, past the handle end
-Rows are centred on the ratchet's midpoint and packed with WALL gaps.
+  +X end:      disc standing on edge, past the ratchet head
+Rows are centred on the ratchet's midpoint and packed with WALL gaps, except
+the inner +Y row, which runs along the shaft only, WALL from it.
 
 Heights: the parting plane between the two halves of the box is the axis of
 the ratchet shaft (PART_Z). Round parts lying flat (extension, reducer) put
@@ -95,7 +96,9 @@ def build_layout() -> list[Placed]:
     rbb = ratchet.bounding_box()
     placed = [("ratchet", ratchet)]
 
-    # Inner row: three groups spread evenly along the ratchet's length.
+    # Inner row: three groups spread evenly along the shaft, from the handle
+    # end to WALL short of where the neck starts widening, on one centre line
+    # WALL from the shaft (so the reducer is coaxial with the extension).
     inner_groups: list[list[Placed]] = [
         [build_socket(s, 12) for s in inv.IMPERIAL_12PT],
         [("extension", on_parting(parts.extension(inv.EXTENSION, clr=CLR)))],
@@ -104,15 +107,17 @@ def build_layout() -> list[Placed]:
     imperial = [build_socket(s, 6) for s in inv.IMPERIAL_6PT]
     metric = [build_socket(s, 6) for s in inv.METRIC_6PT]
 
-    y, edge = next_row_y(rbb.max.Y, sum(inner_groups, []), +1)
-    placed += spread_groups(inner_groups, y, rbb.min.X, rbb.max.X)
+    shaft_edge = (inv.RATCHET["shaft_dia"] + CLR) / 2
+    x_neck = rbb.max.X - CLR / 2 - inv.RATCHET["neck_end"]
+    y, edge = next_row_y(shaft_edge, sum(inner_groups, []), +1)
+    placed += spread_groups(inner_groups, y, rbb.min.X, x_neck - WALL)
     y, edge = next_row_y(edge, imperial, +1)
     placed += pack_row(imperial, y)
     y, _ = next_row_y(rbb.min.Y, metric, -1)
     placed += pack_row(metric, y)
 
     d = standing(parts.disc(inv.DISC, clr=CLR))
-    placed.append(("disc", at(d, rbb.min.X - WALL - d.bounding_box().size.X / 2, 0)))
+    placed.append(("disc", at(d, rbb.max.X + WALL + d.bounding_box().size.X / 2, 0)))
     return placed
 
 
