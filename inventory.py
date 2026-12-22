@@ -73,5 +73,5 @@ REDUCER: dict[str, float] = dict(
 REDUCER["length"] = REDUCER["body_len"] + REDUCER["stud_len"]  # 25.7
 REDUCER["stud_ac"] = REDUCER["stud_af"] * 2 ** 0.5
 
-# Blue disc, stored standing on edge.
+# Blue disc, stored lying flat.
 DISC: dict[str, float] = dict(dia=34.7, thick=4.0)

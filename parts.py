@@ -56,7 +56,9 @@ def ratchet_axis_z(r: dict[str, float], *, clr: float) -> float:
     return clr + r["stud_above_shaft"] + (r["shaft_dia"] + clr) / 2
 
 
-def ratchet(r: dict[str, float], *, clr: float) -> Part:
+def ratchet(
+    r: dict[str, float], *, clr: float, wide_from: float, wide_extra: float
+) -> Part:
     """Ratchet lying stud-down, head at +X.
 
     The stud hole is round (fits any stud rotation) and deepened by clr so
@@ -64,10 +66,14 @@ def ratchet(r: dict[str, float], *, clr: float) -> Part:
     cylinder at its true height (underside 3.8 mm above the shelf). Head and
     neck top out level with the top of the shaft; the knob sits on top. The
     neck's underside slopes from the shaft down to the head's underside.
+
+    From X = wide_from up to the neck the shaft void is wide_extra larger in
+    diameter (same axis), and the neck starts at that larger size.
     """
     L = r["length"]
     R = (r["head_dia"] + clr) / 2
     w = r["shaft_dia"] + clr
+    w_wide = w + wide_extra
 
     x_head = L / 2 - r["head_dia"] / 2          # head centre
     x_neck = L / 2 - r["neck_end"]              # shaft at full diameter from here
@@ -82,15 +88,15 @@ def ratchet(r: dict[str, float], *, clr: float) -> Part:
 
     # Neck: loft from the shaft circle at x_neck to an ellipse spanning the
     # head's full height at the tangent point, so in plan it follows the
-    # tangent lines from shaft to head circle. Top stays level with the shaft.
-    vx, vy = x_neck - x_head, w / 2
+    # tangent lines from shaft to head circle.
+    vx, vy = x_neck - x_head, w_wide / 2
     d = hypot(vx, vy)
     a = atan2(vy, vx) - acos(R / d)             # upper tangent point
     tx, ty = x_head + R * cos(a), R * sin(a)
     assert ty > 0
     hz = (shaft_top - shelf) / 2
     neck = loft([
-        Pos(x_neck, 0, z_axis) * Rot(0, 90, 0) * Circle(w / 2),
+        Pos(x_neck, 0, z_axis) * Rot(0, 90, 0) * Circle(w_wide / 2),
         Pos(tx, 0, shelf + hz) * Rot(0, 90, 0) * Ellipse(hz, ty),
     ])
 
@@ -98,9 +104,11 @@ def ratchet(r: dict[str, float], *, clr: float) -> Part:
         (r["knob_dia"] + clr) / 2, knob_top - shaft_top, align=BOTTOM
     )
 
-    shaft = _rod_x(w, -L / 2 - clr / 2, x_neck + 1.0, z_axis)
+    assert -L / 2 < wide_from < x_neck
+    shaft = _rod_x(w, -L / 2 - clr / 2, wide_from + 1.0, z_axis)
+    wide = _rod_x(w_wide, wide_from, x_neck, z_axis)
 
-    return stud + head + neck + knob + shaft
+    return stud + head + neck + knob + shaft + wide
 
 
 # ---------------------------------------------------------------- extension
@@ -127,23 +135,13 @@ def reducer(rd: dict[str, float], *, clr: float) -> Part:
 
 # ---------------------------------------------------------------- disc
 def disc(dk: dict[str, float], *, clr: float) -> Part:
-    """Disc standing on edge, faces normal to X: a plain cylinder."""
-    D = dk["dia"] + clr
-    t = dk["thick"] + clr
-    return _rod_x(D, -t / 2, t / 2, D / 2)
+    """Disc lying flat."""
+    return Cylinder((dk["dia"] + clr) / 2, dk["thick"] + clr, align=BOTTOM)
 
 
 # ---------------------------------------------------------------- labels
-def label(txt: str, *, size: float, depth: float, vertical: bool = False) -> Part:
-    """Text inlay, centred in plan, z from -depth to 0 (top face at z = 0).
-
-    Vertical text reads bottom to top. The solid's `label` is "label", so a
-    layout can tell it apart from the void it is attached to.
-    """
-    t = Text(txt, size, font="DejaVu Sans Condensed", font_style=FontStyle.BOLD,
+def label(txt: str, *, size: float, depth: float) -> Part:
+    """Text inlay, centred in plan, z from -depth to 0 (top face at z = 0)."""
+    t = Text(txt, size, font="Arial", font_style=FontStyle.BOLD,
              align=(Align.CENTER, Align.CENTER))
-    if vertical:
-        t = Rot(0, 0, 90) * t
-    solid = Pos(0, 0, -depth) * extrude(t, amount=depth)
-    solid.label = "label"
-    return solid
+    return Pos(0, 0, -depth) * extrude(t, amount=depth)
