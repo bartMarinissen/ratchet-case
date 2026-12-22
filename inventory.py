@@ -68,9 +68,10 @@ RATCHET["knob_dia"] = RATCHET["head_dia"]  # not measured; the head is an upper 
 EXTENSION: dict[str, float] = dict(length=70.5, female_od=17.0, female_len=24.0, shaft_dia=11.6)
 
 # 3/8" -> 1/4" reducer.
-REDUCER: dict[str, float] = dict(length=20.8, body_dia=11.0, stud_af=6.3, stud_len=7.7)
-REDUCER["body_len"] = REDUCER["length"] - REDUCER["stud_len"]  # 13.1
+REDUCER: dict[str, float] = dict(
+    body_dia=16.0, body_len=18.0, stud_af=6.3, stud_len=7.7)
+REDUCER["length"] = REDUCER["body_len"] + REDUCER["stud_len"]  # 25.7
 REDUCER["stud_ac"] = REDUCER["stud_af"] * 2 ** 0.5
 
 # Blue disc, stored standing on edge.
-DISC: dict[str, float] = dict(dia=33.7, thick=4.0)
+DISC: dict[str, float] = dict(dia=34.7, thick=4.0)

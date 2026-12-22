@@ -17,11 +17,15 @@ Heights: the parting plane between the two halves of the box is the axis of
 the ratchet shaft (PART_Z). Round parts lying flat (extension, reducer) put
 their axis on it too. Standing parts (sockets, disc) stick up GRAB above it
 so they can be grabbed, but never sink below the floor (the ratchet stud).
+Layout works with z = 0 at the floor; the exported files are shifted so the
+parting plane is z = 0.
 """
 from collections.abc import Sequence
 from pathlib import Path
 
-from build123d import Align, Box, Part, Pos, Rot, export_step, export_stl
+from build123d import (
+    Align, Box, Part, Pos, Rot, export_step, export_stl, fillet,
+)
 
 import inventory as inv
 import parts
@@ -32,9 +36,16 @@ CLR = 0.5   # added to every void diameter/length (0.25 per side)
 WALL = 2.0  # minimum material between neighbouring voids
 GRAB = 10.0  # how far standing parts' voids reach above the parting plane
 TEXT = 3.0          # label font size, mm (build123d sizes text in mm, not pt)
-TEXT_DEPTH = 0.6    # labels go this deep below the parting plane
+TEXT_DEPTH = 0.8    # label thickness
+TEXT_PROUD = 0.2    # of which this much sticks out above the parting plane
 LABEL_GAP = 1.0     # from an item's void to its label
 LABEL = "label:"    # Shape.label prefix of a label's placeholder box
+FINGER_W = 35.0     # finger cutout across the shaft and extension: length in X
+FINGER_R = 5.0      # fillet radius on all its edges
+FINGER_DX = 8.0     # its centre sits this far toward the head from the extension's
+FINGER_DOWN = 15.0  # depth below the parting plane
+FINGER_UP = 10.0    # height above the parting plane
+FINGER_CLR = 5.0    # clearance from sockets and their labels
 
 PART_Z = parts.ratchet_axis_z(inv.RATCHET, clr=CLR)  # ratchet's z = 0 is the floor
 
@@ -80,7 +91,7 @@ def labelled(item: Placed) -> Placed:
         cx, cy = bb.center().X, bb.min.Y - LABEL_GAP - tb.size.Y / 2
     else:
         cx, cy = bb.max.X + LABEL_GAP + tb.size.X / 2, bb.center().Y
-    box = Pos(cx, cy, PART_Z) * Box(tb.size.X, tb.size.Y, TEXT_DEPTH,
+    box = Pos(cx, cy, PART_Z + TEXT_PROUD) * Box(tb.size.X, tb.size.Y, TEXT_DEPTH,
                                     align=(Align.CENTER, Align.CENTER, Align.MAX))
     box.label = f"{LABEL}{mode}{txt}"
     return name, Part(children=[p, box])
@@ -104,7 +115,7 @@ def build_labels(placed: Sequence[Placed]) -> list[Part]:
                 mode, txt = c.label[len(LABEL)], c.label[len(LABEL) + 1:]
                 t = parts.label(txt, size=TEXT, depth=TEXT_DEPTH, vertical=mode == "|")
                 cb, tb = c.bounding_box().center(), t.bounding_box().center()
-                labels.append(Pos(cb.X - tb.X, cb.Y - tb.Y, PART_Z) * t)
+                labels.append(Pos(cb.X - tb.X, cb.Y - tb.Y, PART_Z + TEXT_PROUD) * t)
     return labels
 
 
@@ -264,6 +275,33 @@ def gap_report(placed: Sequence[Placed]) -> list[tuple[str, str, float]]:
     return bad
 
 
+# ---------------------------------------------------------------- finger cut
+def finger_cut(placed: Sequence[Placed]) -> Part:
+    """Rounded-rectangle cutout across the ratchet shaft and the extension,
+    FINGER_DX toward the head from the extension's void centre, to get
+    fingers under them; all edges filleted with FINGER_R. In Y it runs
+    up to FINGER_CLR from the nearest socket or socket label on either side
+    (bounding boxes)."""
+    ext = next(void_of(p) for n, p in placed if n == "extension").bounding_box()
+    cx = ext.center().X + FINGER_DX
+    x0, x1 = cx - FINGER_W / 2 - FINGER_CLR, cx + FINGER_W / 2 + FINGER_CLR
+    lo, hi = -1e9, 1e9
+    for n, p in placed:
+        if not n.endswith("pt"):
+            continue
+        for c in p.children or [p]:
+            b = c.bounding_box()
+            if b.max.X <= x0 or b.min.X >= x1:
+                continue
+            if b.min.Y > 0:
+                hi = min(hi, b.min.Y - FINGER_CLR)
+            else:
+                lo = max(lo, b.max.Y + FINGER_CLR)
+    block = Box(FINGER_W, hi - lo, FINGER_DOWN + FINGER_UP,
+                align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return Pos(cx, (lo + hi) / 2, PART_Z - FINGER_DOWN) * fillet(block.edges(), FINGER_R)
+
+
 if __name__ == "__main__":
     placed = build_layout()
 
@@ -272,21 +310,26 @@ if __name__ == "__main__":
         print(f"GAP  {na} <-> {nb}: {dist:.2f} mm")
     print(f"gap check: {len(bad)} pair(s) under {WALL} mm")
 
-    solids = [void_of(p) for _, p in placed]
-    negative = solids[0].fuse(*solids[1:]).clean()
+    cut = finger_cut(placed)
+    cbb = cut.bounding_box()
+    print(f"finger cut: {cbb.size.X:.1f} x {cbb.size.Y:.1f} (y {cbb.min.Y:.1f}..{cbb.max.Y:.1f}), "
+          f"z {cbb.min.Z - PART_Z:.2f}..{cbb.max.Z - PART_Z:.2f}")
+    solids = [void_of(p) for _, p in placed] + [cut]
+    to_parting = Pos(0, 0, -PART_Z)   # exports: parting plane at z = 0
+    negative = to_parting * solids[0].fuse(*solids[1:]).clean()
     bb = negative.bounding_box()
     print(f"parts: {len(placed)}   valid: {negative.is_valid}")
-    print(f"extent X {bb.size.X:.1f}  Y {bb.size.Y:.1f}  Z {bb.min.Z:.1f} to {bb.max.Z:.1f}")
-    print(f"parting plane z {PART_Z:.2f}: {PART_Z - bb.min.Z:.1f} below, "
-          f"{bb.max.Z - PART_Z:.1f} above")
+    print(f"extent X {bb.size.X:.1f}  Y {bb.size.Y:.1f}  Z {bb.min.Z:.2f} to {bb.max.Z:.2f}"
+          f"  (parting plane z = 0)")
 
     out = Path(__file__).parent
     export_step(negative, out / "negative.step")
     export_stl(negative, out / "negative.stl", tolerance=0.05, angular_tolerance=0.2)
 
     labels = build_labels(placed)
-    text = labels[0].fuse(*labels[1:]).clean()
-    print(f"labels: {len(labels)}   valid: {text.is_valid}")
+    text = to_parting * labels[0].fuse(*labels[1:]).clean()
+    tbb = text.bounding_box()
+    print(f"labels: {len(labels)}   valid: {text.is_valid}   z {tbb.min.Z:.2f} to {tbb.max.Z:.2f}")
     export_step(text, out / "labels.step")
     export_stl(text, out / "labels.stl", tolerance=0.02, angular_tolerance=0.2)
     merged = negative.fuse(text).clean()

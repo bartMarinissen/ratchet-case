@@ -19,7 +19,7 @@ for i,(elev,azim,title) in enumerate([(90,-90,"Top (plan)"),(35,-60,"Iso")]):
     ax = cast(Axes3D, fig.add_axes((0,0.5-0.5*i,1,0.5),projection="3d"))
     ax.add_collection3d(Poly3DCollection(tri,facecolors=col,edgecolor="none"))
     lo,hi=m.bounds
-    ax.set_xlim(lo[0],hi[0]);ax.set_ylim(lo[1],hi[1]);ax.set_zlim(0,hi[2])
+    ax.set_xlim(lo[0],hi[0]);ax.set_ylim(lo[1],hi[1]);ax.set_zlim(lo[2], hi[2])
     ax.set_box_aspect(hi-lo, zoom=1.0); ax.set_proj_type("ortho")
     ax.view_init(elev=elev,azim=azim);ax.set_axis_off();ax.set_title(title)
 plt.savefig(HERE / "negative_preview.png")
