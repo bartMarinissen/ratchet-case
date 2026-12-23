@@ -1,4 +1,4 @@
-"""Drawings of the hinge that sticks out behind: axis_out.png, closed.png and stop.png.
+"""Drawings of the hinge that sticks out behind: axis_out.png and closed.png.
 
   uv run hinge_behind_draw.py
 """
@@ -10,11 +10,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hinge_behind import OUT, Behind, cut, pulled
+from hinge_behind import OUT, Behind, cut
 from hinge_draw import BOTTOM, LID, pair
 from hinge_shapes import mesh, turn
 
-CASES = [Behind(axis_out=0), Behind(axis_out=0.1, bump=0.2), Behind(), Behind(axis_out=2)]
+CASES = [Behind(axis_out=0), Behind(), Behind(axis_out=2)]
 
 
 def sections(ax: Any, h: Behind, angle: float, out: float, title: str) -> None:
@@ -68,9 +68,9 @@ def from_behind(ax: Any, h: Behind, size: int = 700, around: float = 28, above: 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    fig, grid = plt.subplots(3, len(CASES), figsize=(14.5, 14))
+    fig, grid = plt.subplots(3, len(CASES), figsize=(11, 14))
     for (over, middle, under), h in zip(grid.T, CASES):
-        sections(over, h, 0, 0, f"axis {h.axis_out:g} mm out{', bump' if h.bump else ''}\nsticks out {h.stick_out:.1f} mm")
+        sections(over, h, 0, 0, f"axis {h.axis_out:g} mm out\nsticks out {h.stick_out:.1f} mm")
         sections(under, h, h.open_angle, 0, "")
         sections(middle, h, h.insertion_angle, 4.5, f"going in at {h.insertion_angle:g}°")
         for ax, top in ((over, 13), (middle, 19), (under, 5)):
@@ -88,19 +88,6 @@ def main() -> None:
     fig.suptitle("Axis 1 mm behind the wall, closed", fontsize=16)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(OUT / "closed.png", dpi=110)
-
-    fig, row = plt.subplots(1, 4, figsize=(17, 6))
-    for ax, (h, past) in zip(row, ((CASES[0], 0.0), (CASES[0], 1.5), (CASES[1], 0.0), (CASES[1], 1.5))):
-        drag, at = pulled(h, past) if past else (0.0, 0.0)
-        pair(ax, cut(h.bottom, h.x_ear + 1), cut(turn(h.lid, 180 + past), h.x_ear + 1).translate((drag, 0)))
-        ax.set_aspect("equal")
-        ax.set_xlim(-4, 5)
-        ax.set_ylim(-13, 1)
-        ax.axis("off")
-        kind = f"axis {h.axis_out:g} mm out" + (f", {h.bump:g} mm bump" if h.bump else "")
-        ax.set_title(f"{kind}\n" + (f"forced {past:g}° too far: turns on a point\n{at:.1f} mm below the axis" if past else "180°\n"), fontsize=13)
-    fig.tight_layout()
-    fig.savefig(OUT / "stop.png", dpi=100)
 
 
 if __name__ == "__main__":

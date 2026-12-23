@@ -2,17 +2,13 @@
 
   uv run hinge_behind.py                       build and check the test pair, axis 1 mm out
   uv run hinge_behind.py axis_out=0            the same with the axis in line with the wall
-  uv run hinge_behind.py axis_out=0.1 bump=0.2 and with a stop bump under the hinge
 
 Same snap as hinge_flats.py. From axis_out follow
   how far it sticks out   the hinge's radius more
   the opening angle       180 degrees, plus what the lid turns on until its far rear edge
-                          meets the bottom's wall, or its wall the bump
+                          meets the bottom's wall
   the slot's angle        so that the closed lid hides it; slot_lean=... overrides it
 Ears and knuckle are plain cylinders; the rear walls are straight.
-
-At 180 degrees the gap between the two walls is twice axis_out. A bump that high on the
-bottom's wall, just under the hinge, stops the lid there.
 """
 import sys
 from dataclasses import dataclass
@@ -42,8 +38,6 @@ class Behind(Hinge):
     insertion_angle: float = 55
     lid_height: float = 12          # outside, above the parting plane
     bottom_height: float = 24       # outside, below it
-    bump: float = 0                 # height of the stop bump on the bottom's wall; 0: none
-    bump_width: float = 2           # up and down the wall
 
     def __post_init__(self) -> None:
         if self.axis_out < 0:
@@ -51,23 +45,11 @@ class Behind(Hinge):
         if np.isnan(self.slot_lean):
             # Found with hinge_behind.slot_seen() for 0, 1 and 2 mm.
             object.__setattr__(self, "slot_lean", min(80.0, 45 + 15 * self.axis_out))
-        stops = [self.meets(min(self.lid_height, self.bottom_height), 0)]
-        if self.bump:
-            stops.append(self.meets(self.bump_at, self.bump))
-        object.__setattr__(self, "open_angle", 180 + min(stops))
+        past = 2 * np.degrees(np.arctan(self.axis_out / min(self.lid_height, self.bottom_height)))
+        object.__setattr__(self, "open_angle", 180 + float(past))
         super().__post_init__()
 
     # ------------------------------------------------ what follows from axis_out
-    def meets(self, down: float, high: float) -> float:
-        """Degrees past 180 at which the walls meet, on something this high, this far below the axis."""
-        rest = high - self.axis_out
-        return float(np.degrees(np.arcsin(self.axis_out / np.hypot(down, rest)) - np.arctan2(rest, down)))
-
-    @property
-    def bump_at(self) -> float:
-        """The bump's top below the axis: as near to the ears as their opening in the lid allows."""
-        return self.radius + self.radial_gap + 0.35 + self.bump_width / 2
-
     @property
     def wall_y(self) -> float:
         """Rear wall of the case, seen from the axis."""
@@ -79,14 +61,6 @@ class Behind(Hinge):
 
     def bevel(self, up: int, half: float = 200) -> Manifold:
         return Manifold()               # none: the walls are straight
-
-    def stop_bump(self) -> Manifold:
-        """A rounded ridge as wide as the hinge."""
-        half = self.bump_width / 2
-        r = (half ** 2 + self.bump ** 2) / (2 * self.bump)
-        ridge = CrossSection.circle(r, 720).translate((self.wall_y + self.bump - r, -self.bump_at))
-        near = CrossSection.square((self.bump + 0.5, self.bump_width + 1), True).translate((self.wall_y + self.bump / 2, -self.bump_at))
-        return self.solid(ridge ^ near, -self.x_end, self.x_end)
 
     def pocket(self, r: float, up: int) -> CrossSection:
         """Room for the knuckle in the bottom (up=1) or for an ear in the lid (up=-1).
@@ -111,7 +85,7 @@ class Behind(Hinge):
         # Hollow and slot reach into the case too, so take the ears' place out first.
         place = both(rod(self.radius, self.x_ear, self.x_end))
         # A slot that leans far forward runs on over the top of the case as a shallow groove.
-        return m - space - place - both(self.slot()) + self.ears + (self.stop_bump() if self.bump else Manifold())
+        return m - space - place - both(self.slot()) + self.ears
 
     def cut_lid(self, m: Manifold, bevel: bool = True) -> Manifold:
         space = both(self.solid(self.pocket(self.radius, -1), self.x_knuckle, self.x_end + self.end_gap))
@@ -165,21 +139,6 @@ def slot_seen(h: Behind) -> float:
             u = (f[:, 0] * d[:, 1:] - f[:, 1] * d[:, :1]) / den
         seen += not ((t > 0) & (u >= 0) & (u <= 1)).any(axis=1).all()
     return float(seen / 60 * 2 * half * h.radius)
-
-
-def pulled(h: Behind, past: float) -> tuple[float, float]:
-    """The lid forced `past` degrees beyond 180, all parts rigid: how far that drags the
-    cones to the rear, and how far below the axis lid and bottom then touch."""
-    x = h.x_ear + 1
-    half = CrossSection([[(-60, -60), (60, -60), (60, -h.radius - 0.3), (-60, -h.radius - 0.3)]])
-    bottom, lid = cut(h.bottom, x) ^ half, cut(turn(h.lid, 180 + past), x) ^ half
-    lo, hi = 0.0, 8.0
-    while hi - lo > 1e-4:
-        mid = (lo + hi) / 2
-        clear = (bottom ^ lid.translate((mid, 0))).area() < 1e-7
-        lo, hi = (lo, mid) if clear else (mid, hi)
-    box_ = (bottom ^ lid.translate((lo - 0.002, 0))).bounds()
-    return lo, -(box_[1] + box_[3]) / 2
 
 
 def notch(h: Behind) -> float:
