@@ -1,187 +1,390 @@
-"""Two-part hinge that snaps on the flats of its cones, and a test piece for it.
+"""Two-part snap hinge. Every size is a setting of Hinge, below.
 
-The lid has a solid knuckle with a cone on each end; the bottom has two ears,
-closed on the outside, with hollows the cones turn in. A slot as deep as the cone
-leads straight up out of each hollow, so it prints without support and the closed
-lid covers it. The slot has a lip on both sides, and each cone has two flats that
-snap between the lips with the lid at SNAP degrees; at any other angle the cone is
-too wide. The flats taper, so the resistance builds gradually and then lets go at
-once.
+  uv run hinge_flats.py                              build and check the test pair
+  uv run hinge_flats.py rim=1.0 insertion_angle=20   the same with other settings
+  uv run hinge_plate.py rim=0.8,0.9,1.0              several variants on one plate
+  uv run hinge_draw.py                               drawings with sizes
 
-Same hinge frame as hinge.py, which also supplies the basic shapes.
+The lid has a solid knuckle with a cone on each end; the bottom has two ears, closed
+on the outside, with hollows the cones turn in. A slot as deep as the cone leads out
+of each hollow, where the closed lid covers it. Each cone has two flats that let it
+into the slot only with the lid at insertion_angle; at any other angle it is too wide.
+
+Two snaps build up evenly on the way in and let go together at the end:
+  flats   slot and flats have the same straight taper, so they press evenly over
+          their whole surface
+  points  the groove for the cone's point gets shallower towards the hollow
+
+hinge_shapes.py explains the hinge frame.
 """
+import sys
+from collections.abc import Callable
+from dataclasses import dataclass, fields, replace
+from functools import cached_property
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
-import trimesh
 from manifold3d import Manifold
 
-from hinge import OPEN, REAR, bevel, both, box, export, outline, rod, turn
+from hinge_shapes import across_slot, along_x, both, box, export, go, mesh, rod, turn
 
-SNAP = 45           # lid angle at which the cones fit the slots
-WAY_OUT = 90        # the slot's direction in the YZ plane: straight up
-
-R, ROOM_R = 4.5, 4.65    # knuckle and ears, and the hollows they turn in
-HALF = 3.0          # half the knuckle's width
-CONE = 3.5          # length of the cones and depth of the hollows: the tips touch
-HOLLOW, POINT = 90, 89  # full angle of the hollow, and of the sharper cone in it
-HOLLOW_R, CONE_R = (CONE * float(np.tan(np.radians(a / 2))) for a in (HOLLOW, POINT))
-GAP = 0.125         # knuckle to ear, per side
-FIT = 0.0           # clearance of the cones in their hollows, along the axis
-EAR = 5.0           # ear thickness; closes the outside behind the cone
-LIP = 1.65          # half the width between the lips
-BITE = 0.25         # how much wider the cone is across its flats, both sides together
-FLARE = 0.5         # how much wider the slot is at its entrance, per side
-FOOT = 6.5          # how far the ears reach down into the bottom
-SOFT = 0.6          # chamfer on the ears
-X0, X1 = HALF + GAP, HALF + GAP + EAR
-LID_X = X1          # the lid has room for ears out to here
+OUT = Path(__file__).parent / "case" / "hinge_test_flats"
 
 
-def go(m: Manifold, dist: float, angle: float = WAY_OUT) -> Manifold:
-    """Move in the YZ plane; angle 0 is to the rear, 90 is up."""
-    a = np.radians(angle)
-    return m.translate((0, dist * np.cos(a), dist * np.sin(a)))
+@dataclass(frozen=True)
+class Hinge:
+    """Settings in mm and degrees. An overlap counts both sides together."""
+    # Size
+    diameter: float = 8.0           # of the ears, and so of the whole hinge
+    rim: float = 0.9                # ring of ear around the cone
+    knuckle_width: float = 6.0      # along the axis
+    ear_width: float = 5.0          # along the axis, each
+    # Movement
+    open_angle: float = 110         # the bevelled rear edges then meet and stop the lid
+    insertion_angle: float = 15     # lid angle at which the cones fit the slots
+    slot_lean: float = 30           # how far the slots lean forward from straight up
+    # Snap
+    flats_overlap: float = 0.2      # squeeze across the flats just before home
+    flats_travel: float = 3.3       # distance from home where that squeeze starts
+    points_overlap: float = 0.1     # squeeze on the two points just before home
+    points_travel: float = 2.0      # distance from home where that squeeze starts
+    slot_share: float = 0.4714      # slot width as a share of the hollow's diameter
+    # Clearance
+    radial_gap: float = 0.25        # around the knuckle and around the ears
+    side_gap: float = 0.125         # knuckle to ear, each side
+    end_gap: float = 0.15           # outer end of the ears to the lid
+    cone_gap: float = 0.0           # cone to hollow, along the axis
+    hollow_angle: float = 90
+    cone_angle: float = 89          # sharper than the hollow, so the points touch first
+    knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
+    # Test pair
+    ear_chamfer: float = 0.6
+    wall: float = 3.0               # material left around the hinge
+
+    def __post_init__(self) -> None:
+        for ok, problem in (
+                (0 < self.rim < self.radius, "rim must be between 0 and half the diameter"),
+                (self.ear_width >= self.depth + 0.4, f"ear_width must be at least {self.depth + 0.4:.1f}, "
+                                                     "or the points poke through"),
+                (0 <= self.insertion_angle <= self.open_angle, "insertion_angle must be between closed and open"),
+                (self.flats_travel > 0 and self.points_travel > 0, "travel must be more than 0"),
+                (0 < self.slot_share < 0.8, "slot_share must be between 0 and 0.8")):
+            if not ok:
+                raise ValueError(problem)
+
+    # ------------------------------------------------ sizes that follow
+    @property
+    def radius(self) -> float:
+        """Of the ears. The rear face of the case touches them."""
+        return self.diameter / 2
+
+    @property
+    def hollow_r(self) -> float:
+        return self.radius - self.rim
+
+    @property
+    def depth(self) -> float:
+        """Of the hollow, from the end of the knuckle; also the length of the cone."""
+        return self.hollow_r / float(np.tan(np.radians(self.hollow_angle / 2)))
+
+    @property
+    def cone_r(self) -> float:
+        return self.depth * float(np.tan(np.radians(self.cone_angle / 2)))
+
+    @property
+    def knuckle_r(self) -> float:
+        return self.radius - self.knuckle_inset
+
+    @property
+    def x_knuckle(self) -> float:
+        return self.knuckle_width / 2
+
+    @property
+    def x_ear(self) -> float:
+        return self.x_knuckle + self.side_gap
+
+    @property
+    def x_end(self) -> float:
+        return self.x_ear + self.ear_width
+
+    @property
+    def way_out(self) -> float:
+        """Direction of the slot in the YZ plane, as in go()."""
+        return 90 + self.slot_lean
+
+    @property
+    def flat_lean(self) -> float:
+        """How far the flats lean from vertical when the lid is printed upside down."""
+        total = abs(self.slot_lean + self.insertion_angle) % 180
+        return min(total, 180 - total)
+
+    @property
+    def slot_mouth(self) -> float:
+        """Distance from the axis at which the slot meets the hollow, at the ear's face."""
+        face = self.hollow_r * (1 - (self.side_gap - self.cone_gap) / self.depth)
+        return float(np.sqrt(face ** 2 - (self.slot_share * self.hollow_r) ** 2))
+
+    def half_slot(self, u: float) -> float:
+        """Half the slot's width at a distance u from the axis."""
+        taper = self.flats_overlap / 2 / self.flats_travel
+        return self.slot_share * self.hollow_r + taper * (u - self.slot_mouth)
+
+    def half_flats(self, u: float) -> float:
+        """Half the cone's width across its flats; same taper as the slot."""
+        return self.half_slot(u) + self.flats_overlap / 2
+
+    # ------------------------------------------------ parts
+    def along_slot(self, m: Manifold, dist: float) -> Manifold:
+        """m moved out along the slot."""
+        return go(m, dist, self.way_out)
+
+    def cone(self, r: float, shift: float = 0.0) -> Manifold:
+        """The +X cone or its hollow, by the radius of its base; it runs on inward.
+
+        A facet per degree, so cone and hollow stay in step as the lid turns."""
+        k = 1.0
+        return Manifold.cylinder(self.depth + k, r * (self.depth + k) / self.depth, 0, 360).rotate(
+            (0, 90, 0)).translate((self.x_knuckle - k + shift, 0, 0))
+
+    def slot(self) -> Manifold:
+        """The +X slot; its bottom is a groove for the point of the cone."""
+        far, near = self.half_slot(self.diameter + 1), self.half_slot(0)
+        sides = across_slot([(0, -near), (self.diameter + 1, -far), (self.diameter + 1, far), (0, near)],
+                            self.x_ear - 1, self.x_end + 1, self.way_out)
+        end, out = -self.points_overlap / 2, 15
+        rise = self.points_overlap / 2 / self.points_travel * out
+        return sides ^ Manifold.batch_hull([self.cone(self.hollow_r, end),
+                                            self.along_slot(self.cone(self.hollow_r, end + rise), out)])
+
+    @cached_property
+    def ears(self) -> Manifold:
+        r, x0, x1, c = self.radius, self.x_ear, self.x_end, self.ear_chamfer
+        foot = box(x0, x1, -r, r, -self.foot, 0) - self.bevel(-1)
+        disc = rod(r, x0, x1 - c) + Manifold.cylinder(c, r, r - c, 128).rotate((0, 90, 0)).translate((x1 - c, 0, 0))
+        return both(foot + disc - self.cone(self.hollow_r, self.cone_gap) - self.slot())
+
+    @cached_property
+    def cones(self) -> Manifold:
+        """Both cones, for the closed lid."""
+        far = self.diameter + 1
+        lead, trail = self.half_flats(-far), self.half_flats(far)
+        flats = across_slot([(-far, -lead), (far, -trail), (far, trail), (-far, lead)], -20, 20, self.way_out)
+        whole = self.cone(self.cone_r).trim_by_plane((1, 0, 0), self.x_knuckle - 0.01)
+        return both(turn(whole ^ flats, -self.insertion_angle))
+
+    @property
+    def foot(self) -> float:
+        """How far the ears reach down into the bottom."""
+        return self.radius + 2.5
+
+    def bevel(self, up: int, half: float = 200) -> Manifold:
+        """Takes the rear edge off a half, so the lid can swing to open_angle."""
+        far = self.radius + 5
+        z = up * float(np.tan(np.radians(self.open_angle / 2))) * far
+        wedge = [(0.0, 0.0), (far, 0.0), (far, z)]
+        return along_x(wedge if up > 0 else wedge[::-1], -half, half)
+
+    def cut_bottom(self, m: Manifold, bevel: bool = True) -> Manifold:
+        """Bottom half with this hinge worked in; m must reach y = radius and z = 0.
+
+        The bevel runs along the whole rear edge. For a second hinge on the same case
+        pass bevel=False, or it cuts into the first."""
+        m = m - self.bevel(-1) if bevel else m
+        r = self.radius
+        knuckle = rod(self.knuckle_r + self.radial_gap, -self.x_ear, self.x_ear)
+        space = both(box(self.x_ear, self.x_end, -r, r + 5, -self.foot, r + 5))
+        return m - Manifold.batch_hull([knuckle, self.along_slot(knuckle, 15)]) - space + self.ears
+
+    def cut_lid(self, m: Manifold, bevel: bool = True) -> Manifold:
+        """Closed lid with this hinge worked in; see cut_bottom()."""
+        m = m - self.bevel(1) if bevel else m
+        room = rod(self.radius + self.radial_gap, self.x_knuckle, self.x_end + self.end_gap)
+        # The ears leave it along the slot too; seen from the closed lid that is this way.
+        away = go(room, 15, self.way_out + self.insertion_angle + 180)
+        knuckle = rod(self.knuckle_r, -self.x_knuckle, self.x_knuckle)
+        return m - both(Manifold.batch_hull([room, away])) + knuckle + self.cones
+
+    def test_block(self, z_out: float) -> Manifold:
+        """Just enough of the case around the hinge to hold it; outer edges chamfered."""
+        c, w, rear = 1.0, self.x_end + self.wall, self.radius
+        y, z = self.front, z_out - np.sign(z_out) * c
+        return Manifold.batch_hull([
+            box(-w + c, w - c, y + c, rear - c, min(0, z_out), max(0, z_out)),
+            box(-w + c, w - c, y, rear, min(0, z), max(0, z)),
+            box(-w, w, y + c, rear - c, min(0, z), max(0, z))])
+
+    @property
+    def front(self) -> float:
+        """Front face of the test blocks."""
+        return -(self.knuckle_r + self.radial_gap + self.wall)
+
+    @cached_property
+    def bottom(self) -> Manifold:
+        return self.cut_bottom(self.test_block(-self.foot - 1))
+
+    @cached_property
+    def lid(self) -> Manifold:
+        """In place on the closed bottom; print it upside down."""
+        return self.cut_lid(self.test_block(self.radius + 4))
 
 
-def cone(r: float, shift: float = 0.0) -> Manifold:
-    """The +X cone or its hollow, by the radius of its base; it runs on inward."""
-    k = 1.0
-    return Manifold.cylinder(CONE + k, r * (CONE + k) / CONE, 0, 360).rotate((0, 90, 0)).translate(
-        (HALF - k + shift, 0, 0))
+# ---------------------------------------------------------------- checks
+class Check(NamedTuple):
+    what: str
+    ok: bool | None     # None: a warning only
+    detail: str
 
 
-def across(uv: list[tuple[float, float]], x0: float, x1: float) -> Manifold:
-    """Outline drawn along (u) and across (v) the slot, as a solid from x0 to x1."""
-    return outline(uv).extrude(x1 - x0).rotate((90, 0, 90)).translate((x0, 0, 0)).rotate((WAY_OUT, 0, 0))
-
-
-def slot() -> Manifold:
-    """The +X slot, no deeper than the cone."""
-    at = float(np.sqrt((HOLLOW_R - GAP + FIT) ** 2 - LIP ** 2))     # where it meets the hollow
-    side = [(at + 0.3, LIP), (at + 3, LIP + FLARE), (9, LIP + FLARE)]
-    wide = across([(0, -LIP), *((u, -v) for u, v in side), *side[::-1], (0, LIP)], X0 - 1, X1 + 1)
-    hollow = cone(HOLLOW_R, FIT)
-    return wide ^ Manifold.batch_hull([hollow, go(hollow, 15)])
-
-
-def ears() -> Manifold:
-    block = box(X0, X1, -9, REAR, -FOOT, 0) ^ box(X0, X1, -R, R, -FOOT, 0) - bevel(60, -1)
-    disc = rod(R, X0, X1 - SOFT) + Manifold.cylinder(SOFT, R, R - SOFT, 128).rotate(
-        (0, 90, 0)).translate((X1 - SOFT, 0, 0))
-    disc = disc ^ box(X0, X1, -9, REAR, -9, 9)
-    return both(block + disc - cone(HOLLOW_R, FIT) - slot())
-
-
-def cones() -> Manifold:
-    """Both cones, for the closed lid."""
-    wide, slim = LIP + BITE / 2, LIP - 0.05
-    u = float(np.sqrt(CONE_R ** 2 - wide ** 2))     # the flats are widest here
-    flats = across([(-9, -slim), (-u, -slim), (u, -wide), (9, -wide), (9, wide), (u, wide), (-u, slim), (-9, slim)],
-                   -20, 20)
-    return both(turn(cone(CONE_R).trim_by_plane((1, 0, 0), HALF - 0.01) ^ flats, -SNAP))
-
-
-def cut_bottom(m: Manifold, half: float) -> Manifold:
-    knuckle = rod(ROOM_R, -X0, X0)
-    space = both(box(X0, X1, -R, 9, -FOOT, 9))
-    return m - bevel(half, -1) - Manifold.batch_hull([knuckle, go(knuckle, 15)]) - space + ears()
-
-
-def cut_lid(m: Manifold, half: float) -> Manifold:
-    room = both(rod(ROOM_R, X0 - GAP, LID_X + 0.15))
-    knuckle = rod(R, -HALF, HALF) ^ box(-HALF, HALF, -9, REAR, -9, 9)
-    return m - bevel(half, 1) - room + knuckle + cones()
-
-
-def opening_needed(ear: Manifold, lid_cones: Manifold, dist: float) -> float:
-    """How far the lips are in the way of the +X cone here, both sides together."""
-    c = go(lid_cones, dist).trim_by_plane((1, 0, 0), 0)
-    n = np.array([0, -np.sin(np.radians(WAY_OUT)), np.cos(np.radians(WAY_OUT))])
-    one, two = (ear.trim_by_plane((1, 0, 0), 0).trim_by_plane(tuple(s * n), 0) for s in (1, -1))
-
-    def clear(s: float) -> bool:
-        return bool((one.translate(tuple(n * s / 2)) ^ c).volume()
-                    + (two.translate(tuple(-n * s / 2)) ^ c).volume() < 1e-3)
-    lo, hi = 0.0, 8.0
-    if clear(lo):
+def smallest(clear: Callable[[float], bool], most: float) -> float:
+    """The smallest shift that makes things clear, 0 if they already are."""
+    if clear(0.0):
         return 0.0
-    while hi - lo > 0.005:
+    lo, hi = 0.0, most
+    while hi - lo > 0.002:
         mid = (lo + hi) / 2
         lo, hi = (lo, mid) if clear(mid) else (mid, hi)
     return hi
 
 
-def overhang(m: Manifold) -> float:
-    """Area of the undersides that lean out more than 46 degrees, printed as it stands.
+def flats_blocked(h: Hinge, lid_angle: float, dist: float) -> float:
+    """How far the slot's sides are in the way of the +X cone here, both together."""
+    c = h.along_slot(turn(h.cones, lid_angle), dist).trim_by_plane((1, 0, 0), 0)
+    sides_end = h.x_knuckle + h.depth * (1 - h.slot_share) - 0.1    # not the point: see points_blocked()
+    c = c.trim_by_plane((-1, 0, 0), -sides_end)
+    a = np.radians(h.way_out)
+    n = np.array([0, -np.sin(a), np.cos(a)])
+    ear = h.ears.trim_by_plane((1, 0, 0), 0)
+    one, two = (ear.trim_by_plane(tuple(s * n), 0) for s in (1, -1))
+    return smallest(lambda s: bool((one.translate(tuple(n * s / 2)) ^ c).volume()
+                                   + (two.translate(tuple(-n * s / 2)) ^ c).volume() < 1e-5), h.diameter)
+
+
+def points_blocked(h: Hinge, dist: float) -> float:
+    """How far the grooves are in the way of the points here, both together."""
+    far = h.diameter + 1
+    strip = across_slot([(-far, -0.4), (far, -0.4), (far, 0.4), (-far, 0.4)], h.x_knuckle - 1, h.x_end, h.way_out)
+    point = h.along_slot(turn(h.cones, h.insertion_angle) ^ strip, dist)
+    return 2 * smallest(lambda s: bool((point.translate((-s, 0, 0)) ^ h.ears).volume() < 1e-6), 1.0)
+
+
+def blocked_at(h: Hinge, lid_angle: float) -> float:
+    """What keeps the cones in at this lid angle: the worst place on the way out."""
+    return max(flats_blocked(h, lid_angle, d) for d in (0.3, 0.6, 1.0, 1.5, 2.0, 3.0, 4.0))
+
+
+def play(h: Hinge) -> float:
+    """How far the cones can shift in their hollows, at worst."""
+    def free(lid_angle: float, way: float) -> float:
+        c, reached = turn(h.cones, lid_angle), 0.0
+        for d in (0.02, 0.05, 0.1, 0.15, 0.2, 0.3):
+            if (go(c, d, way) ^ h.ears).volume() > 1e-3:
+                break
+            reached = d
+        return reached
+    return max(free(t, a) for t in sorted({0, 20, 45, 70, h.open_angle, h.insertion_angle}) for a in range(0, 360, 15))
+
+
+def overhang(m: Manifold, limit: float = 46) -> float:
+    """Area of the undersides that lean out more than limit degrees, printed as it stands.
 
     The face on the bed does not count."""
-    q = m.to_mesh()
-    t = trimesh.Trimesh(q.vert_properties[:, :3], q.tri_verts, process=False)
-    steep = t.face_normals[:, 2] < -np.sin(np.radians(46))
+    t = mesh(m)
+    steep = t.face_normals[:, 2] < -np.sin(np.radians(limit))
     return float(t.area_faces[steep & (t.triangles_center[:, 2] > t.bounds[0, 2] + 0.01)].sum())
 
 
-def test_block(z_out: float) -> Manifold:
-    """Just enough of the case around the hinge to hold it; outer edges chamfered."""
-    c, w, y = 1.0, LID_X + 3.0, -ROOM_R - 3.0
-    z = z_out - np.sign(z_out) * c
-    return Manifold.batch_hull([
-        box(-w + c, w - c, y + c, REAR - c, min(0, z_out), max(0, z_out)),
-        box(-w + c, w - c, y, REAR, min(0, z), max(0, z)),
-        box(-w, w, y + c, REAR - c, min(0, z), max(0, z))])
+def check(h: Hinge) -> list[Check]:
+    out: list[Check] = []
+
+    def add(what: str, ok: object, detail: str) -> None:
+        out.append(Check(what, bool(ok), detail))
+
+    for name, m in (("bottom", h.bottom), ("lid", h.lid)):
+        add(f"{name} is one solid", len(m.decompose()) == 1, f"{m.volume() / 1000:.1f} cm3")
+    hit, at = max(((turn(h.lid, t) ^ h.bottom).volume(), t) for t in np.arange(0, h.open_angle - 0.5, 1.0))
+    add(f"turns freely to {h.open_angle - 1:g} deg", hit < 0.05, f"worst overlap {hit:.3f} mm3 at {at:.0f} deg")
+    hit = (turn(h.lid, h.open_angle + 4) ^ h.bottom).volume()
+    add(f"stops at {h.open_angle:g} deg", hit > 1, f"overlap {hit:.0f} mm3 four degrees further")
+
+    body = turn(h.lid - both(rod(h.cone_r + 0.2, h.x_knuckle, h.x_knuckle + 4)), h.insertion_angle)
+    hit = max((h.along_slot(body, float(d)) ^ h.bottom).volume() for d in np.arange(0, 16, 0.5))
+    add(f"body clear going in at {h.insertion_angle:g} deg", hit < 0.05, f"{hit:.2f} mm3 in the way")
+    path = np.r_[0, 0.05, np.arange(0.1, 1, 0.1), np.arange(1, h.diameter + 1, 0.25)]
+    snaps: list[tuple[str, Callable[[float], float], float]] = [
+        ("flats", lambda d: flats_blocked(h, h.insertion_angle, d), h.flats_overlap),
+        ("points", lambda d: points_blocked(h, d), h.points_overlap)]
+    for what, blocked, wanted in snaps:
+        over = np.array([blocked(float(d)) for d in path])
+        if wanted == 0:
+            add(f"no snap of the {what}", over.max() < 0.02, f"{over.max():.2f} mm")
+            continue
+        last, start = path[over >= 0.9 * over.max()].min(), path[over > 0.005].max(initial=0)
+        add(f"snap of the {what}", over[0] < 0.01 and abs(over.max() - wanted) < max(0.02, 0.12 * wanted) and last < 0.25,
+            f"{over.max():.2f} mm, starts {start:.1f} mm before home, lets go in the last {last:.2f} mm")
+
+    hold = {t: blocked_at(h, t) for t in sorted({*range(0, int(h.open_angle) + 1, 10), int(h.open_angle)})}
+    away = min(v for t, v in hold.items() if abs(t - h.insertion_angle) >= 20)
+    add("held at other angles", away > 3 * h.flats_overlap,
+        "blocked by " + ", ".join(f"{v:.1f} at {t}" for t, v in hold.items()))
+    loose = play(h)
+    add("little play", loose < 0.2 + h.cone_gap, f"{loose:.2f} mm at most")
+    seen = (rod(h.radius, h.x_ear, h.x_end) - rod(h.hollow_r, h.x_ear, h.x_end)) ^ h.bevel(1)
+    add("slot hidden when closed", (h.slot() ^ seen).volume() < 1e-3, "none of it may show in the open rear bevel")
+    # Not the round underside of the ears themselves, which leans up to open_angle / 2.
+    steep = overhang(h.ears.trim_by_plane((0, 0, 1), -0.7 * h.radius))
+    add("slots print without support", steep < 0.05, f"{steep:.2f} mm2 leans more than 45 deg")
+    out.append(Check("flats print without support", True if h.flat_lean <= 46 else None,
+                     f"they lean {h.flat_lean:g} deg (slot_lean + insertion_angle)"))
+    return out
 
 
-def test_piece() -> tuple[Manifold, Manifold]:
-    """Both lower than in the real case, for a quick print."""
-    return cut_bottom(test_block(-7.5), 40), cut_lid(test_block(8.0), 40)
+def show(checks: list[Check]) -> bool:
+    for c in checks:
+        print(f"{'warn' if c.ok is None else 'ok  ' if c.ok else 'FAIL'} {c.what}: {c.detail}")
+    return all(c.ok is not False for c in checks)
 
 
-def report(bottom: Manifold, lid: Manifold) -> bool:
-    good = True
+# ---------------------------------------------------------------- command line
+def read_settings(args: list[str]) -> dict[str, list[float]]:
+    """name=value or name=value,value,... for the settings of Hinge."""
+    names = [f.name for f in fields(Hinge)]
+    out: dict[str, list[float]] = {}
+    for arg in args:
+        name, _, values = arg.partition("=")
+        if name not in names:
+            raise SystemExit(f"unknown setting {name!r}; there are: {', '.join(names)}")
+        try:
+            out[name] = [float(v) for v in values.split(",")]
+        except ValueError:
+            raise SystemExit(f"{arg!r}: expected {name}=number") from None
+    return out
 
-    def check(what: str, ok: bool, detail: str) -> None:
-        nonlocal good
-        good &= bool(ok)
-        print(f"{'ok  ' if ok else 'FAIL'} {what}: {detail}")
 
-    for name, m in (("bottom", bottom), ("lid", lid)):
-        check(f"{name} is one solid", len(m.decompose()) == 1, f"{m.volume() / 1000:.1f} cm3")
-    worst = max(((turn(lid, t) ^ bottom).volume(), t) for t in np.arange(0, OPEN - 0.5, 1.0))
-    check(f"turns freely to {OPEN - 1} deg", worst[0] < 0.05, f"worst overlap {worst[0]:.3f} mm3 at {worst[1]:.0f}")
-    stop = (turn(lid, OPEN + 4) ^ bottom).volume()
-    check(f"stops at {OPEN} deg", stop > 1, f"overlap {stop:.0f} mm3 four degrees further")
-    plain = lid - both(rod(CONE_R + 0.2, HALF, HALF + 4))
-    hit = max((go(turn(plain, SNAP), float(d)) ^ bottom).volume() for d in np.arange(0, 16, 0.5))
-    ear, pins = ears(), cones()
-    path = np.r_[np.arange(0, 1, 0.1), np.arange(1, 9, 0.25)]
-    need = np.array([opening_needed(ear, turn(pins, SNAP), float(d)) for d in path])
-    check(f"snaps in at {SNAP} deg", hit < 0.05 and need[0] < 0.01 and BITE - 0.06 < need.max() < BITE + 0.03,
-          f"flats overlap the lips by up to {need.max():.2f} mm, body in the way {hit:.2f} mm3")
-    edge, start = path[need > 0.9 * need.max()].min(), path[need > 0.01].max()
-    check("snappy", start - edge > 4 * edge, f"builds up over {start - edge:.1f} mm, lets go in the last {edge:.1f} mm")
-    steps = (0.6, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0)
-    other = {t: max(opening_needed(ear, turn(pins, t), d) for d in steps) for t in sorted({*range(0, OPEN + 1, 10), SNAP})}
-    print("     overlap by lid angle: " + ", ".join(f"{t}: {v:.1f}" for t, v in other.items()))
-    check("held away from the snap angle", min(v for t, v in other.items() if abs(t - SNAP) >= 20) > 3 * BITE,
-          f"at least {min(v for t, v in other.items() if abs(t - SNAP) >= 20):.1f} mm from 20 deg away")
-    play = max((d, t, a) for t in (0, 20, SNAP, 70, OPEN) for a in range(0, 360, 15)
-               for d in (0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3) if (go(turn(pins, t), d, a) ^ ear).volume() < 1e-3)
-    check("little play", play[0] < 0.2, f"{play[0]:.2f} mm at most, lid at {play[1]} deg")
-    rim = (rod(R, X0, X1) - rod(HOLLOW_R, X0, X1)) ^ bevel(60, 1)
-    check("slot hidden when closed", (slot() ^ rim).volume() < 1e-3, "none of it in the open rear bevel")
-    steep = overhang(ear.trim_by_plane((0, 0, 1), -3))
-    lean = overhang(pins.trim_by_plane((1, 0, 0), HALF + 0.01).rotate((180, 0, 0)))
-    check("no overhang past 45 deg", steep < 0.05 and lean < 0.05, f"ears {steep:.2f} mm2, cones {lean:.2f} mm2")
-    return good
+def one_hinge(args: list[str]) -> Hinge:
+    settings = read_settings(args)
+    if several := [name for name, values in settings.items() if len(values) > 1]:
+        raise SystemExit(f"several values for {several[0]}: use hinge_plate.py")
+    return make({name: values[0] for name, values in settings.items()})
+
+
+def make(settings: dict[str, float]) -> Hinge:
+    try:
+        return replace(Hinge(), **settings)
+    except ValueError as problem:
+        raise SystemExit(f"{settings}: {problem}") from None
+
+
+def main() -> None:
+    h = one_hinge(sys.argv[1:])
+    name = "test" if h == Hinge() else "custom"
+    OUT.mkdir(parents=True, exist_ok=True)
+    export(h.bottom, OUT / f"{name}_bottom.stl")
+    export(h.lid.rotate((180, 0, 0)), OUT / f"{name}_lid.stl")
+    print(f"{OUT.relative_to(Path(__file__).parent).as_posix()}/{name}_bottom.stl and {name}_lid.stl")
+    if not show(check(h)):
+        raise SystemExit("some checks failed")
 
 
 if __name__ == "__main__":
-    bottom, lid = test_piece()
-    ok = report(bottom, lid)
-    out = Path(__file__).parent / "case" / "hinge_test_flats"
-    out.mkdir(parents=True, exist_ok=True)
-    export(bottom, out / "test_bottom.stl")
-    export(lid.rotate((180, 0, 0)), out / "test_lid.stl")
-    if not ok:
-        raise SystemExit("some checks failed")
+    main()

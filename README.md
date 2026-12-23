@@ -23,7 +23,7 @@ uv run layout.py
 uv run preview.py
 ```
 
-`uv sync` also installs the `dev` (mypy) and `preview` (trimesh, matplotlib) groups by default; use `--no-group preview` to skip the latter.
+`uv sync` also installs the `dev` (mypy), `preview` (trimesh, matplotlib) and `case` (hinge scripts) groups by default; use `--no-group preview` to skip one.
 
 ## Type checking
 
@@ -51,3 +51,18 @@ uv run mypy
 - `WALL` (2.0 mm) is the minimum material between voids; labels keep `LABEL_GAP` (1.0 mm). `layout.py` reports any pair closer than this.
 - Sockets stand drive-end up on pegs: nominal across-flats, height nominal / 2. 12-point pegs are two hexes 30° apart.
 - The ratchet shaft, extender, adapter and disc are true cylinders.
+
+## Hinge
+
+A two-part snap hinge for the case. [HINGE.md](HINGE.md) sums up the design and what is still open. All sizes are settings of `Hinge` in `hinge_flats.py`, in mm and degrees.
+
+```
+uv run hinge_flats.py                               # build and check the test pair
+uv run hinge_flats.py rim=1.0 insertion_angle=20    # try other settings, saved as custom_*.stl
+uv run hinge_plate.py rim=0.8,0.9,1.0               # variants on one plate, marked with dots
+uv run hinge_draw.py                                # drawing with sizes
+uv run hinge_study.py                               # map of slot angle against insertion angle
+uv run hinge_escape.py                              # how well it holds, closed and fully open
+```
+
+Output goes to `case/hinge_test_flats/`. To keep a setting, change its default in `Hinge`.

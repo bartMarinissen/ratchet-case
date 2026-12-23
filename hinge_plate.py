@@ -1,81 +1,92 @@
-"""Six test hinges on one plate: three snap sizes times two cone clearances.
+"""Several variants of the hinge on one plate, marked with dots.
 
-Marks are sunk into the front face of both parts:
-  square dots  snap size       (1, 2, 3 = BITES)
-  round dots   cone clearance  (1, 2 = FITS)
-Two square and one round is the design as it stands in hinge_flats.py.
+  uv run hinge_plate.py rim=0.8,0.9,1.0
+  uv run hinge_plate.py diameter=7,8 flats_overlap=0.15,0.2,0.25 insertion_angle=20
+
+One or two settings may have several values; the rest hold for every hinge. Marks are
+sunk into the front face of both parts, counting along the values as given:
+  round dots   the first setting
+  square dots  the second setting
+Writes plate.stl, and plate.txt with what the dots mean.
 """
-import contextlib
-import io
+import sys
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
+from itertools import product
+from typing import Any
 
 import trimesh
 from manifold3d import Manifold
 
-import hinge_flats as hf
-from hinge import box
+from hinge_flats import OUT, Check, Hinge, check, make, read_settings, show
+from hinge_shapes import box, mesh
 
-BITES = [0.15, 0.25, 0.35]
-FITS = [0.0, 0.05]
-DOT, PITCH, SUNK = 1.7, 2.6, 0.6
+DOT, PITCH, SUNK, SPACE = 1.7, 2.6, 0.6, 6.0
 
 
-def marks(count: int, x: float, z: float, square: bool) -> Manifold:
-    y = -hf.ROOM_R - 3.0        # front face of the test blocks
+def marks(h: Hinge, count: int, x: float, z: float, square: bool) -> Manifold:
     out = Manifold()
     for i in range(count):
         c = x + (i - (count - 1) / 2) * PITCH
         if square:
-            out += box(c - DOT / 2, c + DOT / 2, y - 1, y + SUNK, z - DOT / 2, z + DOT / 2)
+            out += box(c - DOT / 2, c + DOT / 2, h.front - 1, h.front + SUNK, z - DOT / 2, z + DOT / 2)
         else:
-            out += Manifold.cylinder(1 + SUNK, DOT / 2, DOT / 2, 48).rotate((-90, 0, 0)).translate((c, y - 1, z))
+            out += Manifold.cylinder(1 + SUNK, DOT / 2, DOT / 2, 48).rotate((-90, 0, 0)).translate((c, h.front - 1, z))
     return out
 
 
-def variant(b: int, f: int) -> tuple[Manifold, Manifold]:
-    hf.BITE, hf.FIT = BITES[b], FITS[f]
-    bottom, lid = hf.test_piece()
-    x = hf.LID_X / 2 + 1
-    for count, at, square in ((f + 1, -x, False), (b + 1, x, True)):
-        bottom -= marks(count, at, -3.4, square)
-        lid -= marks(count, at, 3.8, square)
-    return bottom, lid
-
-
-def checked(bf: tuple[int, int]) -> tuple[bool, str]:
-    text = io.StringIO()
-    with contextlib.redirect_stdout(text):
-        ok = hf.report(*variant(*bf))
-    return ok, text.getvalue()
+def parts(h: Hinge, rounds: int, squares: int) -> tuple[Manifold, Manifold]:
+    """Bottom and lid, marked, as they go on the bed."""
+    x = h.x_end / 2 + 1
+    bottom, lid = (m - marks(h, rounds, -x, z, False) - marks(h, squares, x, z, True)
+                   for m, z in ((h.bottom, -3.4), (h.lid, 3.8)))
+    return bottom, lid.rotate((180, 0, 0))
 
 
 def main() -> None:
-    grid = [(b, f) for f in range(len(FITS)) for b in range(len(BITES))]
-    with ProcessPoolExecutor(4) as pool:
-        results = list(pool.map(checked, grid))
-    for (b, f), (ok, text) in zip(grid, results):
-        wanted = [line.split(": ", 1)[1] for line in text.splitlines() if "snaps in" in line or "little play" in line]
-        print(f"{'ok  ' if ok else 'FAIL'} snap {BITES[b]} ({b + 1} square), clearance {FITS[f]} ({f + 1} round): "
-              + "; play ".join(wanted))
-        if not ok:
-            print(text)
+    settings = read_settings(sys.argv[1:])
+    varied = [name for name, values in settings.items() if len(values) > 1]
+    if not 1 <= len(varied) <= 2:
+        raise SystemExit("give one or two settings several values, such as rim=0.8,0.9,1.0")
+    if most := [name for name in varied if len(settings[name]) > 4]:
+        raise SystemExit(f"{most[0]}: at most 4 values, or the dots do not fit")
+    first, second = settings[varied[0]], settings[varied[1]] if len(varied) > 1 else [None]
+    fixed = {name: values[0] for name, values in settings.items() if name not in varied}
 
-    out = Path(__file__).parent / "case" / "hinge_test_flats"
-    out.mkdir(parents=True, exist_ok=True)
-    plate, solid = [], 0.0
-    for b, f in grid:
-        bottom, lid = variant(b, f)
-        for k, m in enumerate((bottom, lid.rotate((180, 0, 0)))):
+    hinges: dict[tuple[int, int], Hinge] = {}
+    for (i, a), (j, b) in product(enumerate(first), enumerate(second)):
+        hinges[i, j] = make(fixed | {varied[0]: a} | ({} if b is None else {varied[1]: b}))
+    laid = {ij: parts(h, ij[0] + 1, ij[1] + 1 if len(varied) > 1 else 0) for ij, h in hinges.items()}
+    sizes = [m.bounding_box() for pair in laid.values() for m in pair]
+    dx, dy = (max(s[k + 3] - s[k] for s in sizes) + SPACE for k in (0, 1))
+    plate = []
+    for (i, j), pair in laid.items():
+        for k, m in enumerate(pair):
             x0, y0, z0, x1, y1, _ = m.bounding_box()
-            mesh = m.translate((-(x0 + x1) / 2 + b * 28, -(y0 + y1) / 2 - (2 * f + k) * 18, -z0)).to_mesh()
-            solid += m.volume()
-            plate.append(trimesh.Trimesh(mesh.vert_properties[:, :3], mesh.tri_verts, process=False))
-    whole = trimesh.util.concatenate(plate)
-    whole.export(out / "six_pairs.stl")
-    print(f"six_pairs.stl: {len(plate)} parts, {whole.extents.round(0)} mm, {solid / 1000:.0f} cm3")
-    if not all(ok for ok, _ in results):
+            plate.append(mesh(m.translate((i * dx - (x0 + x1) / 2, -(2 * j + k) * dy - (y0 + y1) / 2, -z0))))
+    whole: Any = trimesh.util.concatenate(plate)
+    OUT.mkdir(parents=True, exist_ok=True)
+    whole.export(OUT / "plate.stl")
+
+    key = [f"{shape} dots, {name}: " + ", ".join(f"{n} = {v:g}" for n, v in enumerate(settings[name], 1))
+           for shape, name in zip(("round", "square"), varied)]
+    key += [f"all: {name} = {v:g}" for name, v in fixed.items()]
+    (OUT / "plate.txt").write_text("\n".join(key) + "\n", encoding="utf8")
+    print(f"plate.stl: {len(plate)} parts, {whole.extents[0]:.0f} x {whole.extents[1]:.0f} mm", *key, sep="\n")
+
+    with ProcessPoolExecutor(min(5, len(hinges))) as pool:
+        results: list[list[Check]] = list(pool.map(check, map(plain, hinges.values())))
+    good = True
+    for (i, j), checks in zip(hinges, results):
+        dots = f"{i + 1} round" + (f", {j + 1} square" if len(varied) > 1 else "")
+        print(f"{dots}: {'all checks passed' if all(c.ok for c in checks) else ''}")
+        good &= show([c for c in checks if not c.ok])
+    if not good:
         raise SystemExit("some checks failed")
+
+
+def plain(h: Hinge) -> Hinge:
+    """A copy without the shapes already made, which cannot go to another process."""
+    return Hinge(**{name: getattr(h, name) for name in Hinge.__dataclass_fields__})
 
 
 if __name__ == "__main__":

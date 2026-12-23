@@ -10,6 +10,7 @@ dependencies = [
 ]
 
 [dependency-groups]
+# hinge_*.py
 case = [
     "manifold3d>=4.0.0",
     "numpy>=2.5.3",
@@ -28,12 +29,16 @@ preview = [
 [tool.uv]
 # Scripts at the repo root, not an installable package.
 package = false
-default-groups = ["dev", "preview"]
+default-groups = ["dev", "preview", "case"]
 
 [tool.mypy]
-files = ["inventory.py", "parts.py", "layout.py", "preview.py"]
+files = [
+    "inventory.py", "parts.py", "layout.py", "preview.py",
+    "hinge_shapes.py", "hinge_flats.py", "hinge_plate.py", "hinge_draw.py", "hinge_study.py",
+    "hinge_escape.py",
+]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["mpl_toolkits.*"]
+module = ["mpl_toolkits.*", "manifold3d.*"]
 ignore_missing_imports = true
