@@ -41,9 +41,10 @@ class Hinge:
     knuckle_width: float = 6.0      # along the axis
     ear_width: float = 5.0          # along the axis, each
     # Movement
-    open_angle: float = 110         # the bevelled rear edges then meet and stop the lid
-    insertion_angle: float = 15     # lid angle at which the cones fit the slots
-    slot_lean: float = 30           # how far the slots lean forward from straight up
+    open_angle: float = 105         # the bevelled rear edges then meet and stop the lid
+    bevel_shift: float = 7.5        # degrees the lid is bevelled less than half of that, and the bottom more
+    insertion_angle: float = 55     # lid angle at which the cones fit the slots
+    slot_lean: float = -10          # how far the slots lean forward from straight up; negative: backward
     # Snap
     flats_overlap: float = 0.2      # squeeze across the flats just before home
     flats_travel: float = 3.3       # distance from home where that squeeze starts
@@ -116,7 +117,7 @@ class Hinge:
     @property
     def lid_bevel(self) -> float:
         """Angle of the lid's rear bevel above the parting plane; the bottom's is the rest."""
-        return self.open_angle / 2
+        return self.open_angle / 2 - self.bevel_shift
 
     @property
     def flat_lean(self) -> float:
@@ -186,7 +187,7 @@ class Hinge:
     def bevel(self, up: int, half: float = 200) -> Manifold:
         """Takes the rear edge off a half, so the lid can swing to open_angle."""
         far = self.radius + 5
-        z = up * float(np.tan(np.radians(self.open_angle / 2))) * far
+        z = up * float(np.tan(np.radians(self.lid_bevel if up > 0 else self.open_angle - self.lid_bevel))) * far
         wedge = [(0.0, 0.0), (far, 0.0), (far, z)]
         return along_x(wedge if up > 0 else wedge[::-1], -half, half)
 
@@ -336,7 +337,7 @@ def check(h: Hinge) -> list[Check]:
     add("little play", loose < 0.2 + h.cone_gap, f"{loose:.2f} mm at most")
     seen = (rod(h.radius, h.x_ear, h.x_end) - rod(h.hollow_r, h.x_ear, h.x_end)) ^ h.bevel(1)
     add("slot hidden when closed", (h.slot() ^ seen).volume() < 1e-3, "none of it may show in the open rear bevel")
-    # Not the round underside of the ears themselves, which leans up to open_angle / 2.
+    # Not the round underside of the ears themselves, which leans up to the bottom's bevel.
     steep = overhang(h.ears.trim_by_plane((0, 0, 1), -0.7 * h.radius))
     add("slots print without support", steep < 0.05, f"{steep:.2f} mm2 leans more than 45 deg")
     out.append(Check("flats print without support", True if h.flat_lean <= 46 else None,

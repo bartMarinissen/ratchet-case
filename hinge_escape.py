@@ -3,7 +3,7 @@
   uv run hinge_escape.py                      the cases in CASES
   uv run hinge_escape.py -7,52,110 0,45,110   slot angle, insertion angle, opening angle
 
-The slot splits each ear in two jaws. For the lid closed, and again fully open, this
+The rear bevels of lid and bottom are even here. The slot splits each ear in two jaws. For the lid closed, and again fully open, this
 looks for the way out, in any direction, for which the jaws have to open least. The hold
 is that opening, both jaws together, in mm. It compares angles; it is not a force.
 
@@ -89,7 +89,7 @@ def both_ends(h: Hinge) -> tuple[float, float]:
 
 def main() -> None:
     cases = [tuple(float(v) for v in arg.split(",")) for arg in sys.argv[1:]] or CASES
-    hinges = [replace(Hinge(), slot_lean=s, insertion_angle=i, open_angle=o) for s, i, o in cases]
+    hinges = [replace(Hinge(), slot_lean=s, insertion_angle=i, open_angle=o, bevel_shift=0) for s, i, o in cases]
     print("slot angle  insertion angle  opening angle  overhang  hold closed  hold fully open")
     with ProcessPoolExecutor(5) as pool:
         for h, (closed, opened) in zip(hinges, pool.map(both_ends, hinges)):

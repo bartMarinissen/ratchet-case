@@ -41,7 +41,7 @@ class Row(NamedTuple):
 def furthest_back(h: Hinge) -> float:
     """The most backward slot, in whole degrees, that stays out of the open rear bevel."""
     half = math.degrees(math.asin(h.half_slot(h.hollow_r) / h.hollow_r))     # widest at the hollow
-    return -math.floor(90 - h.open_angle / 2 - half)
+    return -math.floor(90 - h.lid_bevel - half)
 
 
 def case(h: Hinge) -> Row:
@@ -67,9 +67,9 @@ def sweep(base: Hinge) -> list[Row]:
 
 
 def main() -> None:
-    base = one_hinge(sys.argv[1:])
+    base = one_hinge(["bevel_shift=0", *sys.argv[1:]])
     rows = sweep(base)
-    name = "sweep.csv" if base == Hinge() else "custom_sweep.csv"
+    name = "sweep.csv" if base == Hinge(bevel_shift=0) else "custom_sweep.csv"
     with open(OUT / name, "w", newline="", encoding="utf8") as f:
         out = csv.writer(f)
         out.writerow(Row._fields)

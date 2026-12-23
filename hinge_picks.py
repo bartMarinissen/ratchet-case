@@ -16,7 +16,7 @@ from hinge_shapes import turn
 from hinge_sweep import Row, case
 
 PICKS = {
-    "G lid bevel 52.5° (even)": Idea(slot_lean=-8, insertion_angle=53, open_angle=105),
+    "G lid bevel 52.5° (even)": Idea(slot_lean=-8, insertion_angle=53, open_angle=105, bevel_shift=0),
     "H lid bevel 45°": Idea(slot_lean=-10, insertion_angle=55, open_angle=105, bevel_shift=7.5),
     "I lid bevel 40°": Idea(slot_lean=-15, insertion_angle=55, open_angle=105, bevel_shift=12.5),
     "J lid bevel 30°": Idea(slot_lean=-25, insertion_angle=55, open_angle=105, bevel_shift=22.5),

@@ -1,4 +1,4 @@
-"""New ideas that keep the slot hidden, against the current design: ideas.csv.
+"""New ideas that keep the slot hidden, against even bevels and full flats: ideas.csv.
 
   uv run hinge_ideas.py                 about a minute on four cores
   uv run hinge_ideas.py off-centre      only the ideas whose name starts so
@@ -14,7 +14,6 @@ uneven       the lid loses less of its rear edge and the bottom more; together t
 overhang above 45 degrees that is the length that prints over nothing.
 """
 import csv
-import math
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
@@ -23,7 +22,7 @@ from functools import cached_property
 from manifold3d import Manifold
 
 from hinge_flats import OUT, Hinge
-from hinge_shapes import across_slot, along_x, both, go, turn
+from hinge_shapes import across_slot, both, go, turn
 from hinge_sweep import case
 
 
@@ -53,24 +52,14 @@ class Idea(Hinge):
         return both(turn(whole ^ self.aside(flats), -self.insertion_angle))
 
     @property
-    def lid_bevel(self) -> float:
-        return self.open_angle / 2 - self.bevel_shift
-
-    def bevel(self, up: int, half: float = 200) -> Manifold:
-        far = self.radius + 5
-        z = up * math.tan(math.radians(self.lid_bevel if up > 0 else self.open_angle - self.lid_bevel)) * far
-        wedge = [(0.0, 0.0), (far, 0.0), (far, z)]
-        return along_x(wedge if up > 0 else wedge[::-1], -half, half)
-
-    @property
     def ledge(self) -> float:
         return self.depth * (1 - self.slot_share) - self.offset
 
 
 IDEAS: dict[str, dict[str, float]] = {
-    "current": {},
-    "narrow": {"slot_share": 0.36},
-    "off-centre": {"offset": 0.8},
+    "current": {"bevel_shift": 0.0},
+    "narrow": {"bevel_shift": 0.0, "slot_share": 0.36},
+    "off-centre": {"bevel_shift": 0.0, "offset": 0.8},
     "uneven": {"bevel_shift": 10.0},
 }
 # Slot, insertion, opening. The slot of "uneven" goes 10 degrees further back.

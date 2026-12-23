@@ -2,7 +2,7 @@
 
 23 December 2026
 
-The case gets a snap-in lid hinge of two printed parts, with no pins or screws. The current design has not been test printed. **The slot and insertion angles are still open**: the ones in the code hold poorly when closed, and version H [below](#wider-study-with-the-opening-angle) looks better.
+The case gets a snap-in lid hinge of two printed parts, with no pins or screws. The angles are chosen: version H [below](#wider-study-with-the-opening-angle). It has not been test printed.
 
 ## How it works
 
@@ -25,18 +25,24 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 | Snap of the points | 0.1 mm, both together |
 | Radial clearance | 0.25 mm |
 | Side clearance | 0.125 mm |
-| Cones | 89° in a 90° hollow, no clearance |
+| Cones | 89° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
+| Opening angle | 105° |
+| Rear bevels | lid 45°, bottom 60° |
+| Slot angle | 10° backward |
+| Insertion angle | 55° |
 
-## Open: the angles
+## How the angles were chosen
+
+### First comparison, even bevels
 
 *Hold* is how far an ear has to open before the cone gets out by the easiest route. It compares versions and is not a force. *Overhang* is that of the flats when the lid is printed upside down.
 
 | slot angle | insertion angle | opening angle | overhang | hold closed | hold fully open |
 |---|---|---|---|---|---|
-| 30° forward (in the code) | 15° | 110° | 45° | 0.4 mm | 5.8 mm |
+| 30° forward (first version) | 15° | 110° | 45° | 0.4 mm | 5.8 mm |
 | 12° backward | 15° | 100° | 3° | 0.5 mm | 2.9 mm |
 | 12° backward | 57° | 100° | 45° | 2.8 mm | 1.9 mm |
-| **7° backward (proposed)** | **52°** | **110°** | **45°** | **2.6 mm** | **2.8 mm** |
+| 7° backward | 52° | 110° | 45° | 2.6 mm | 2.8 mm |
 | straight up | 45° | 110° | 45° | 2.1 mm | 2.9 mm |
 
 In all five the slot is hidden when closed and the lid's rear wall needs no notches.
@@ -48,7 +54,7 @@ What limits the choice:
 - **Closed hold** depends mostly on the insertion angle. At 15° the closed lid is almost lined up with the slot, whatever the slot angle.
 - **Overhang** stays at 45° or less only if slot angle + insertion angle (backward counts as negative) is at most 45° or at least 135°.
 - **Notches** in the lid's rear wall are needed once that sum passes 2 × the lid's bevel angle minus 2°, because the ears then pass through the wall ([drawing](case/hinge_test_flats/why_notches.png)). With even bevels that is the opening angle minus 2°. Taking more off the lid and less off the bottom raises it by 2° per degree.
-- **Hiding the slot** limits the backward tilt to about 7° at 110° opening, or 12° at 100°.
+- **Hiding the slot** limits the backward tilt to about 7° at 110° opening, or 12° at 100°, with even bevels.
 
 `hinge_study.py` maps all slot and insertion angles at 110° ([map](case/hinge_test_flats/study.png)). Its hold figures, and "held at other angles" in the checks, only count pulling along or near the slot. They overstate the hold: use `hinge_escape.py` for that.
 
@@ -59,7 +65,7 @@ Requirements: the slot is hidden when closed, and the lid opens 95° to 120° (m
 | at 105° | slot | insertion | bevel lid / bottom | flats overhang | slot seen | hold closed | hold open | ears steeper than 60° |
 |---|---|---|---|---|---|---|---|---|
 | G even bevels | 8° back | 53° | 52.5° / 52.5° | 45° | 0.21 mm | 2.7 mm | 2.7 mm | 0 mm² |
-| **H** | 10° back | 55° | 45° / 60° | 45° | 0 | 2.7 mm | 2.6 mm | 0 mm² |
+| **H (chosen)** | 10° back | 55° | 45° / 60° | 45° | 0 | 2.7 mm | 2.6 mm | 0 mm² |
 | I | 15° back | 55° | 40° / 65° | 40° | 0 | 2.7 mm | 2.6 mm | 3 mm² |
 | J | 25° back | 55° | 30° / 75° | 30° | 0 | 2.7 mm | 2.5 mm | 9 mm² |
 
@@ -88,9 +94,8 @@ All four pass every check and need no notches. The 0.21 mm of G is a glimpse thr
 
 ## Next
 
-1. Print H. Its `bevel_shift` is a setting of `Idea` in `hinge_ideas.py`, not yet of `Hinge`.
-2. Pick the angles, set them as defaults in `Hinge`, and print a test pair. `test_bottom.stl` and `test_lid.stl` still have the 30° / 15° version.
-3. Design the latch on the same snap-in principle.
-4. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
+1. Print the test pair, `test_bottom.stl` and `test_lid.stl`.
+2. Design the latch on the same snap-in principle.
+3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
 
 The commands are in the [README](README.md#hinge).
