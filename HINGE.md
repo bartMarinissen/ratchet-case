@@ -213,9 +213,10 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 - **A catch keeps the latch from swinging open.** A post on the box sticks through the latch, between two prongs with a ball each, that click into dimples in the post. To open, pull at the bottom edge.
 - **Prongs:** 0.8 mm wide, as thick as the latch, fixed at both ends. The ends turn out by 60°, so a prong bows without being stretched. Full thickness all along: thinned from the back, they also twist.
 - **Post:** a hexagon from the front; its underside slopes, 51° from upright, to print without support.
-- **Ears:** the slits are 17 mm deep here, not 19, which keeps their foot away from the notches. The legs are 4.0 mm, not 4.5, to make up for the shorter length.
-- **Calculated** with 3D finite elements, 2000 MPa and friction 0.3, not tested: ears 1.7% strain at the foot of the slit while going on, about 15 N per ear; prongs 1.6% at the ball, 1.4% in the corners, about 5 N at the bottom edge to open. The beam formula in the checks says 25 N per ear, because it leaves out that the foot gives.
-- **At 100 N on the case** the tip of the notch sees about 43 MPa, close to what PETG takes. That is pessimistic, since the tooth was taken as rigid, but it is the weakest spot.
+- **Ears:** the slits are 16 mm deep and 3.0 mm wide here, not 19 and 2.3, which keeps their foot away from the notches and makes it rounder. The flanges fill the wider slits: 2.7 mm. The legs are 4.0 mm, not 4.5, to make up for the shorter length.
+- **Length:** 25.5 mm below the axis, with the teeth at 22. That leaves 1.5 mm to the underside of the case, plus the bevel, for a fingernail.
+- **Calculated** with 3D finite elements, 2000 MPa and friction 0.3, not tested: ears 1.8% strain at the foot of the slit while going on, about 20 N per ear; prongs 1.6% at the ball, 1.4% in the corners, about 5 N at the bottom edge to open. The beam formula in the checks says 25 N per ear, because it leaves out that the foot gives.
+- **At 100 N on the case** the legs see about 12 MPa and the part between slit and notch about 16. The peak at the notch itself is not known: it came out at 37 to 48 MPa, but right beside the face that was held rigid, which exaggerates it.
 - **To tune after printing:** `click`, how far each prong bends (0.25 mm).
 
 ## Next
