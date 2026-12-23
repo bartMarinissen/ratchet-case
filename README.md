@@ -70,6 +70,8 @@ uv run hinge_ideas.py                               # narrower slot, off-centre 
 uv run hinge_picks.py                               # versions that open to 105 degrees, checked and drawn
 uv run hinge_behind.py                              # hinge that sticks out behind, for any opening angle
 uv run hinge_behind_draw.py                         # drawings of it
+uv run latch.py                                     # how the latch attaches to the lid: test pair
+uv run latch_draw.py                                # drawing for several insertion angles
 ```
 
-Output goes to `case/hinge_test_flats/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/` and `case/latch_test/`. To keep a setting, change its default in `Hinge`.

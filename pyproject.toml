@@ -42,6 +42,7 @@ files = [
     "hinge_shapes.py", "hinge_flats.py", "hinge_plate.py", "hinge_draw.py", "hinge_study.py",
     "hinge_escape.py", "hinge_sweep.py", "hinge_ideas.py", "hinge_picks.py",
     "hinge_behind.py", "hinge_behind_draw.py",
+    "latch.py", "latch_draw.py",
 ]
 strict = true
 

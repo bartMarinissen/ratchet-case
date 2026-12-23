@@ -137,10 +137,31 @@ Above 180° is only roughed out: the slot shows, and at 200° with 25 mm halves 
 - L tapers the undersides of ears and knuckle at 45°, which costs nothing extra: the opening above the ears is there already.
 - The open hold is twice that of H, because the lid is far from its insertion angle.
 
+## Latch: how it attaches to the lid
+
+First model in `latch.py`; not printed, insertion angle not chosen. How it holds the case shut is left for later: the lower part is only a plain plate.
+
+- The hinge turned inside out. The latch lies in a recess in the lid's front, flush with it, and is as wide as the recess (40 mm).
+- Fixed cones on the side walls of the recess point inward, into hollows in the ends of the latch. Their flats are vertical, so they print without support.
+- The slots are in the latch, and the latch goes on straight up, from the parting plane. The insertion angle is how far it is swung out then; it is also the slot's angle in the latch.
+- The axis is 4.25 mm above the parting plane, so ears and cones are entirely in the lid.
+- Size and snap are those of the hinge.
+
+| insertion angle | hold closed | hold swung out 45° | slot seen from the front | lid open above the axis |
+|---|---|---|---|---|
+| 45° | 3.9 mm | 0.2 mm | 0.7 mm | 2.2 mm |
+| 60° | over 4 mm | 0.9 mm | 2.3 mm | 2.8 mm |
+| 75° | over 4 mm | 2.1 mm | 2.9 mm | 3.6 mm |
+| 90° | over 4 mm | 3.9 mm | 3.0 mm | 4.6 mm |
+
+![The four angles](case/latch_test/angles.png)
+
+Still unsure: the ends of the latch are backed by a solid bar and the cones by the lid's walls, so both give less than the hinge's ears. The same overlaps may snap harder.
+
 ## Next
 
 1. Print the test pair, `test_bottom.stl` and `test_lid.stl`.
-2. Design the latch on the same snap-in principle.
+2. Choose the latch's insertion angle, print its test pair, then design how it holds the case shut.
 3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
 
 The commands are in the [README](README.md#hinge).
