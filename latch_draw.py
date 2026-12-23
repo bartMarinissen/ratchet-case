@@ -1,4 +1,4 @@
-"""Drawing of how the latch attaches to the lid, for several tilts of the flats: tilts.png.
+"""Drawing of how the latch attaches to the lid, cut from the model: latch.png.
 
   uv run latch_draw.py
 """
@@ -16,9 +16,6 @@ from hinge_behind_draw import from_behind
 from hinge_draw import BOTTOM, LID, pair
 from hinge_shapes import go, turn
 from latch import OUT, Latch, hold
-
-TILTS = (0, 30, 45)
-WEAKEST = {0: 135, 30: 105, 45: 100}      # angle at which each holds least, between closed and open
 
 
 def section(ax: Any, l: Latch, angle: float, down: float, title: str) -> None:
@@ -52,18 +49,19 @@ def along(ax: Any, l: Latch) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    fig = plt.figure(figsize=(17, 21))
-    grid = fig.add_gridspec(4, 4)
-    for i, tilt in enumerate(TILTS):
-        l, weak = Latch(flat_tilt=tilt), WEAKEST[tilt]
-        section(fig.add_subplot(grid[i, 0]), l, l.insertion_angle, 8, f"flats tilted {tilt}°\ngoing on at {l.insertion_angle:g}°")
-        for col, (angle, name) in enumerate(((0, "closed"), (weak, f"{weak}°, weakest"), (180, "open 180°")), 1):
-            section(fig.add_subplot(grid[i, col]), l, angle, 0, f"{name}\nhold {hold(l, angle):.1f} mm")
-    corner(fig.add_subplot(grid[3, 0]), Latch(), 0)
-    corner(fig.add_subplot(grid[3, 1]), Latch(), 180)
-    along(fig.add_subplot(grid[3, 2:]), Latch())
+    l = Latch()
+    fig = plt.figure(figsize=(17, 11))
+    grid = fig.add_gridspec(2, 4)
+    section(fig.add_subplot(grid[0, 0]), l, l.insertion_angle, 8, f"going on at {l.insertion_angle:g}°\nlid open or loose")
+    for col, (angle, name) in enumerate(((0, "closed"), (60, "60°"), (l.swing, f"{l.swing:g}°, against the stop")), 1):
+        held = hold(l, angle)
+        section(fig.add_subplot(grid[0, col]), l, angle, 0,
+                f"{name}\nhold {f'{held:.1f}' if held < 9 else 'over 4'} mm")
+    corner(fig.add_subplot(grid[1, 0]), l, 0)
+    corner(fig.add_subplot(grid[1, 1]), l, l.swing)
+    along(fig.add_subplot(grid[1, 2:]), l)
     fig.tight_layout()
-    fig.savefig(OUT / "tilts.png", dpi=100)
+    fig.savefig(OUT / "latch.png", dpi=100)
 
 
 if __name__ == "__main__":

@@ -3,20 +3,19 @@
   uv run latch.py                       build and check the test pair
   uv run latch.py insertion_angle=-30   the same with other settings
 
-The latch lies in a recess in the front of the lid, open at the top, and is as wide as
-that recess. Fixed cones on the recess's side walls point inward, into hollows in the ends
+The latch lies in a recess in the front of the lid and is as wide as that recess. Fixed cones on the recess's side walls point inward, into hollows in the ends
 of the latch. Their flats lean back by flat_tilt; the latch goes on along them, from the
 front and below. The slots are in the latch, turned so that they line up with the flats at
 insertion_angle. Below 0 that is swung inward, which only the open or loose lid allows.
 
-Half a turn from insertion_angle the slots line up again, the other way round. The latch
-would then have to leave up and to the rear, where the back of the recess is in the way.
+Half a turn from insertion_angle the slots line up again, the other way round. The lid
+above the recess stops the latch before that, at swing.
 
 The snap is that of hinge_flats.py. How the latch holds the case shut is not designed
 yet: its lower part is only a plain plate.
 
 Frame as in hinge_shapes.py: origin on the axis, front of the case at y = -radius.
-Angle 0 is the latch hanging down, closed; it swings out to the front, then up.
+Angle 0 is the latch hanging down, closed; it swings out to the front.
 """
 import sys
 from dataclasses import dataclass, replace
@@ -39,8 +38,8 @@ class Latch:
     """Settings in mm and degrees."""
     width: float = 40               # of the recess; the latch fills it but for snap.side_gap
     insertion_angle: float = -45    # how far the latch is swung out to go on; negative: inward
-    flat_tilt: float = 30           # the top of the cones' flats leans this far to the rear
-    swing: float = 180              # it then lies against the back of the recess
+    flat_tilt: float = 45           # the top of the cones' flats leans this far to the rear
+    swing: float = 110              # its front then lies against the lid above the recess
     plate: float = 3.5              # thickness below the axis
     length: float = 14              # of the plate, below the axis
     chin: float = 45                # overhang of the top edge, with the latch printed on its front
@@ -137,6 +136,12 @@ def corner_lost(l: Latch) -> float:
     return float((l.pocket ^ CrossSection.square((20, 20)).translate((deep, -l.axis_height))).area())
 
 
+def lip(l: Latch) -> float:
+    """Height of the lid's front edge above the recess, which stops the latch."""
+    front = l.pocket ^ CrossSection.square((0.01, 40)).translate((-l.snap.radius, 0))
+    return l.lid_height - l.axis_height - float(front.bounds()[3])
+
+
 def check(l: Latch) -> list[Check]:
     out: list[Check] = []
     for name, m in (("lid", l.lid), ("latch", l.latch)):
@@ -157,6 +162,7 @@ def check(l: Latch) -> list[Check]:
     on = [(go(there, d, l.way_off) ^ l.lid).volume() for d in (0.0, 0.3, 9.0)]
     out.append(Check("squeezes just before home, not at home", on[0] < 0.05 and on[1] > 0.1 and on[2] < 0.05,
                      ", ".join(f"{v:.2f}" for v in on) + " mm3 at 0, 0.3 and 9 mm from home"))
+    out.append(Check("stop is thick enough", lip(l) >= 1.5, f"front edge of the lid above the latch: {lip(l):.1f} mm"))
     lost = corner_lost(l)
     out.append(Check("lid whole behind the recess", True if lost < 0.01 else None, f"{lost:.1f} mm2 cut away"))
     steep = overhang(l.lid.rotate((180, 0, 0)))

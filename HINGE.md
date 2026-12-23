@@ -139,37 +139,42 @@ Above 180° is only roughed out: the slot shows, and at 200° with 25 mm halves 
 
 ## Latch: how it attaches to the lid
 
-Model in `latch.py`; not printed. How it holds the case shut is left for later: the lower part is only a plain plate.
+Model in `latch.py`; angles chosen, not printed. How it holds the case shut is left for later: the lower part is only a plain plate.
+
+![The latch on the lid](case/latch_test/latch.png)
 
 - The hinge turned inside out. The latch lies in a recess in the lid's front, flush with it, and is as wide as the recess (40 mm).
-- The recess is open at the top, so the latch swings up 180°, against the back of the recess.
 - Fixed cones on the side walls of the recess point inward, into hollows in the ends of the latch. The slots are in the latch.
-- The latch goes on with the lid open or loose, swung **inward**: insertion angle -45°. The slot then faces the back of the recess when closed, so it does not show.
-- The flats lean back by a tilt, and the latch goes on along them, from the front and below.
 - The axis is 4.25 mm above the parting plane, so cones and hollows are entirely in the lid. Size and snap are those of the hinge.
 
-Half a turn from the insertion angle, at 135°, slot and flats line up again. With upright flats the latch then lifts off through the open top. With tilted flats that way out points at the back of the recess, which blocks it. Hold in mm, at -45°:
+| | |
+|---|---|
+| Insertion angle | -45°: swung inward, with the lid open or loose |
+| Tilt of the cones' flats | 45°, top to the rear; the most that prints without support |
+| Slot in the latch | at 90° to its body; faces the back of the recess when closed, so it does not show |
+| Swing | 110°, stopped by the lid above the recess |
 
-| tilt of the flats | closed | weakest between closed and open | open 180° |
-|---|---|---|---|
-| 0° | 2.1 | 0.2 at 135° | 3.8 |
-| 30° (as in the code) | 2.1 | 1.0 at 105° | 4.9 |
-| 40° | 2.1 | 1.3 at 100° | 4.9 |
-| 45° | 2.1 | 1.7 at 95° to 100° | 4.9 |
+**Why it stops at 110°:** at 135°, half a turn from the insertion angle, slot and flats line up again. The lid above the recess stops the latch before that, and also blocks the way out. Hold in mm:
 
-![Tilt of the flats](case/latch_test/tilts.png)
+| stop | closed | 30° | 60° to 80° | 90° | 100° | 110° | 120° | lid's front edge |
+|---|---|---|---|---|---|---|---|---|
+| 100° | 2.1 | 2.8 | over 4 | 4.9 | 4.2 | | | 2.7 mm |
+| **110°** | 2.1 | 2.8 | over 4 | 4.9 | 4.2 | 3.6 | | 1.8 mm |
+| 120° | 2.1 | 2.8 | 3.6 or more | 4.9 | 4.2 | 3.6 | 3.3 | 0.5 mm |
+| none, open at the top (180°) | 2.1 | 2.8 | 2.8 | 2.1 | 1.7 | 2.5 | 3.3 | |
 
-- **45° is the most** that prints without support.
-- **Closed hold** depends on the insertion angle only: 2.1 mm at -45°, 1.0 mm at -30°. Beyond about -47° the latch needs a corner cut from the lid, behind the recess.
-- **A higher axis** would close the step above the latch, but leaves less room to swing inward: with the knuckle level with the lid's top (axis at 8 mm) about -30° without cutting that corner.
-- **Outward insertion angles** (45° to 90°) were tried first, with upright flats. The slot shows from the front, and they lie within the 180° swing.
+Tried before:
+
+- **Outward insertion angles** (45° to 90°): the slot shows from the front.
+- **Swinging 180°**: with upright flats the latch lifts out at 135° (hold 0.2 mm); 30° tilt gives 1.0 mm at the weakest point, 45° gives 1.7 mm.
+- **Insertion at -30°**: closed hold drops to 1.0 mm. Beyond about -47° the latch needs a corner cut from the lid behind the recess.
 
 Still unsure: the ends of the latch are backed by a solid bar and the cones by the lid's walls, so both give less than the hinge's ears. The same overlaps may snap harder.
 
 ## Next
 
 1. Print the test pair, `test_bottom.stl` and `test_lid.stl`.
-2. Choose the tilt of the latch's flats, print its test pair, then design how it holds the case shut.
+2. Print the latch's test pair, `case/latch_test/test_lid.stl` and `test_latch.stl`, then design how it holds the case shut.
 3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
 
 The commands are in the [README](README.md#hinge).
