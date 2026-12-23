@@ -54,7 +54,7 @@ uv run mypy
 
 ## Hinge
 
-A two-part snap hinge for the case. [HINGE.md](HINGE.md) sums up the design and what is still open. All sizes are settings of `Hinge` in `hinge_flats.py`, in mm and degrees.
+A two-part snap hinge for the case. [HINGE.md](HINGE.md) sums up the design and what is still open. The flush hinge is the one to use; all its sizes are settings of `Hinge` in `hinge_flats.py`, in mm and degrees.
 
 ```
 uv run hinge_flats.py                               # build and check the test pair
@@ -66,8 +66,14 @@ uv run hinge_escape.py                              # how well it holds, closed 
 uv run hinge_sweep.py                               # slot, insertion and opening angle together
 uv run hinge_ideas.py                               # narrower slot, off-centre flats, uneven bevels
 uv run hinge_picks.py                               # versions that open to 105 degrees, checked and drawn
-uv run hinge_behind.py                              # hinge that sticks out behind, for any opening angle
+```
+
+The second option sticks out behind the case and opens to 180° or more. `axis_out` is how far its axis lies behind the rear wall, in mm.
+
+```
+uv run hinge_behind.py                              # build and check the test pair, axis 1 mm out
+uv run hinge_behind.py axis_out=0                   # axis in line with the wall: opens to 180 degrees
 uv run hinge_behind_draw.py                         # drawings of it
 ```
 
-Output goes to `case/hinge_test_flats/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/` and, for the second option, `case/hinge_test_behind/`. To keep a setting, change its default in `Hinge`.

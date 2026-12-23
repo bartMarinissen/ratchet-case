@@ -68,6 +68,11 @@ def render(ax: Any, parts: list[tuple[Manifold, Any]], around: float, above: flo
     ax.set_title(title, fontsize=13)
 
 
+def from_behind(ax: Any, h: Behind, size: int = 700) -> None:
+    """Closed, from behind and above. Also used by the drawings of the latch."""
+    render(ax, [(h.bottom, BOTTOM), (h.lid, LID)], 28, 25, 30, (0, h.wall_y - 4, 0), "closed, from behind", size)
+
+
 STEEP = matplotlib.colormaps["YlOrRd"]
 
 

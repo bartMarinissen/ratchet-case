@@ -2,7 +2,10 @@
 
 23 December 2026
 
-The case gets a snap-in lid hinge of two printed parts, with no pins or screws. The angles are chosen: version H [below](#wider-study-with-the-opening-angle). It has not been test printed.
+The case gets a snap-in lid hinge of two printed parts, with no pins or screws. It has not been test printed. There are two designs:
+
+- **Flush hinge, version H: the one to use.** Nothing sticks out, and the lid opens to 105°. Everything below is about this one, unless it says otherwise. Model: `hinge_flats.py`.
+- **[Hinge that sticks out behind](#second-option-a-hinge-that-sticks-out-behind): the second option**, for when the lid has to open to 180° or more. It sticks out 4 mm or more. Model: `hinge_behind.py`.
 
 ## How it works
 
@@ -14,7 +17,7 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 
 ![Current hinge, as in the code](case/hinge_test_flats/hinge.png)
 
-## Settled
+## Settled, flush hinge
 
 | | |
 |---|---|
@@ -92,9 +95,9 @@ All four pass every check and need no notches. The 0.21 mm of G is a glimpse thr
 | Closed 9 mm ears, slot straight up, lid in at 45° (`six_pairs.stl`) | no result yet | replaced by the 8 mm version |
 | `hinge_flats.py`: the current design | no | passes all checks in the model |
 
-## Exploring: a hinge that is not flush
+## Second option: a hinge that sticks out behind
 
-On the branch `non-flush-hinge`, in `hinge_behind.py`. Version H above stays the flush design. Nothing is printed.
+The flush hinge above is preferred. This one opens to 180° or more instead of 105°, and holds better when fully open. In return it sticks out behind the case, and its round undersides print worse. The snap and the 8 mm diameter are the same. Model: `hinge_behind.py`; nothing is printed.
 
 Requirements:
 
@@ -151,7 +154,7 @@ Under ears and knuckle only the first layer is that bad; the next reaches 0.5 to
 
 ## Next
 
-1. Print the test pair, `test_bottom.stl` and `test_lid.stl`.
+1. Print the flush hinge's test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`.
 2. Design the latch on the same snap-in principle.
 3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
 

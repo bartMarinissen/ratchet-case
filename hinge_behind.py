@@ -1,5 +1,8 @@
 """Hinge that sticks out behind the case, set by how far its axis lies behind the rear wall.
 
+The second option: the flush hinge of hinge_flats.py is preferred. This one opens to 180
+degrees or more.
+
   uv run hinge_behind.py                       build and check the test pair, axis 1 mm out
   uv run hinge_behind.py axis_out=0            the same with the axis in line with the wall
 
