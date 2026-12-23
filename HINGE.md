@@ -117,7 +117,7 @@ The current version, with a lid of 12 mm and a bottom of 24 mm (roughly the heig
 
 ![Other distances of the axis](case/hinge_test_behind/axis_out.png)
 
-- **Printing:** the slot leans 60° and the flats 65°, both over about 1.6 mm. The undersides of ears and knuckle curve down slightly below where they leave the wall. All of that is past the usual 45°.
+- **Printing:** the round undersides of ears and knuckle are the worst overhang, not the slot or the flats ([below](#overhang)).
 - **On a table** the lid's front edge touches first, at about 188° for a case 87 mm deep.
 
 ### Set by the distance of the axis
@@ -133,6 +133,21 @@ The current version, with a lid of 12 mm and a bottom of 24 mm (roughly the heig
 The slot angle is 45° + 15° per mm, which hides the slot equally well at 0, 1 and 2 mm. Lid of 12 mm, bottom of 24 mm.
 
 **No stop bump under the hinge.** When the lid is forced too far, it turns on its far rear edge, about 11 mm from the axis. That is what we want: a bump just under the ears halves that distance and so doubles the pull on the hinges.
+
+### Overhang
+
+![Overhang of both parts as printed](case/hinge_test_behind/overhang.png)
+
+How far a 0.2 mm layer reaches out past the one below it, at worst:
+
+| | axis_out 0 | axis_out 1 mm |
+|---|---|---|
+| Underside of the ears | 1.2 mm | 2.3 mm |
+| Underside of the knuckle | 0.9 mm | 1.9 mm |
+| Flats of the cones | 1.3 mm | 0.5 mm |
+| Slot in the ears | 45°, none | 0.3 mm |
+
+Under ears and knuckle only the first layer is that bad; the next reaches 0.5 to 0.6 mm.
 
 ## Next
 
