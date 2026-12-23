@@ -147,6 +147,8 @@ The rear walls stay straight; leaning the bottom's wall inward was tried and rej
 
 ![Past 180 degrees](case/hinge_test_behind/beyond180.png)
 
+![The 190 degree version, closed](case/hinge_test_behind/closed190.png)
+
 - **The slot** leans 1.5° further forward per degree past 180°, to stay hidden as well as K's. Found for these heights only; at 200° with halves of 25 mm most of the slot shows.
 - **Overhang** moves from the flats in the lid to the slot in the ears.
 - At 200° the slot runs on as a shallow groove in the bottom's top face, under the lid.

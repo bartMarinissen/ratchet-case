@@ -1,4 +1,4 @@
-"""Drawings of the hinge that sticks out behind: open180.png, placement.png and beyond180.png.
+"""Drawings of the hinge that sticks out behind: open180.png, placement.png, beyond180.png and closed190.png.
 
   uv run hinge_behind_draw.py
 """
@@ -36,14 +36,16 @@ def sections(ax: Any, h: Behind, angle: float, out: float, title: str) -> None:
     ax.axis("off")
 
 
-def from_behind(ax: Any, h: Behind, size: int = 700) -> None:
-    """Closed, seen from behind and above; each pixel shows the nearest face."""
-    a, e = np.radians(28), np.radians(25)
+def from_behind(ax: Any, h: Behind, size: int = 700, around: float = 28, above: float = 25, span: float = 30,
+                title: str = "closed, from behind") -> None:
+    """Closed, seen from behind, `span` mm across; each pixel shows the nearest face."""
+    a, e = np.radians(around), np.radians(above)
     right = np.array([-np.cos(a), np.sin(a), 0])
     view = np.array([np.sin(a) * np.cos(e), np.cos(a) * np.cos(e), np.sin(e)])     # towards the viewer
     up = np.cross(view, right)
     image, depth = np.ones((size, size, 3)), np.full((size, size), -np.inf)
-    scale = size / 30
+    scale = size / span
+    middle = (h.lid_height - h.bottom_height) / 2 if span > 25 else 0     # close up: the axis
     for m, colour in ((h.bottom, BOTTOM), (h.lid, LID)):
         t = mesh(m)
         rgb = np.array(matplotlib.colors.to_rgb(colour))
@@ -51,7 +53,7 @@ def from_behind(ax: Any, h: Behind, size: int = 700) -> None:
         for tri, normal, bright in zip(t.triangles, t.face_normals, light):
             if normal @ view <= 1e-6:
                 continue
-            tri = tri - np.array([0, h.wall_y - 4, 0])
+            tri = tri - np.array([0, h.wall_y - 4, middle])
             p = np.c_[tri @ right, -(tri @ up)] * scale + size / 2
             lo, hi = np.maximum(np.floor(p.min(0)), 0).astype(int), np.minimum(np.ceil(p.max(0)), size - 1).astype(int)
             if (hi < lo).any():
@@ -70,7 +72,7 @@ def from_behind(ax: Any, h: Behind, size: int = 700) -> None:
             image[part][near] = np.clip(rgb * bright, 0, 1)
     ax.imshow(image)
     ax.axis("off")
-    ax.set_title("closed, from behind", fontsize=13)
+    ax.set_title(title, fontsize=13)
 
 
 def main() -> None:
@@ -104,6 +106,16 @@ def main() -> None:
             ax.set_ylim(top - 33, top)
     fig.tight_layout()
     fig.savefig(OUT / "beyond180.png", dpi=90)
+
+    h = BEYOND[1][1]
+    fig, row = plt.subplots(1, 3, figsize=(18, 6.6))
+    for ax, around, above, span, title in ((row[0], 30, 25, 44, "from behind and above"),
+                                           (row[1], 90, 0, 44, "from the side"),
+                                           (row[2], 20, 40, 21, "close up, from higher")):
+        from_behind(ax, h, 1300, around, above, span, title)
+    fig.suptitle("Opens 190°, closed", fontsize=16)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.savefig(OUT / "closed190.png", dpi=110)
 
 
 if __name__ == "__main__":
