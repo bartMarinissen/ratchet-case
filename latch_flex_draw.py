@@ -41,7 +41,7 @@ def along(ax: Any, l: FlexLatch, dist: float, flexed: float, title: str) -> None
 
 
 def fin(ax: Any, l: FlexLatch, angle: float, title: str) -> None:
-    """Across the axis, just inside the ear's inner face: where ear meets fin, it is blocked."""
+    """Across the axis, just inside the ear's inner face: where ear meets bar, it is blocked."""
     x = l.x_in + 0.3
     ear = cut(turn(l.latch, angle), x)
     blade = cut(l.fins.translate((0.6, 0, 0)), x)
@@ -64,9 +64,9 @@ def main() -> None:
     end = l.latch.trim_by_plane((1, 0, 0), 6).translate((-13, 0, 7))
     view(axs[0, 0], "Latch from the front: the two slits", 0.7, up.rotate((0, 0, 180)))
     view(axs[0, 1], "Latch from behind", 0.7, up)
-    view(axs[1, 0], "One ear from behind: hollow, slot, slit and dip", 1.0, end.rotate((0, 0, 15)))
+    view(axs[1, 0], "One ear from behind: hollow, slot, slit and grooves", 1.0, end.rotate((0, 0, 15)))
     under = l.lid.trim_by_plane((1, 0, 0), 4).translate((-14, 0, 0)).rotate((180, 0, 0)).translate((0, 0, 3))
-    view(axs[1, 1], "Lid upside down, one end: cone and fin", 1.1, lid=under.rotate((0, 0, 15)))
+    view(axs[1, 1], "Lid upside down, one end: cone and bars", 1.1, lid=under.rotate((0, 0, 15)))
     fig.tight_layout()
     fig.savefig(OUT / "parts.png", dpi=110)
 
@@ -75,9 +75,9 @@ def main() -> None:
         by = l.needs(dist)
         along(ax, l, dist, by, f"{dist:g} mm from home: ear pushed in {by:.1f} mm" if dist else "home, still at -45°: ear sprung back")
     for ax, angle, name in zip(axs[1], (l.insertion_angle, 0.0, 60.0, l.swing), ("going on", "closed", "60°", "against the stop")):
-        fin(ax, l, angle, f"{name}: ear can move {l.allows(angle):.1f} mm")
+        fin(ax, l, angle, f"{name}: ear can move {l.allows(angle):.1f} mm\nblocking area {l.blocking(angle):.1f} mm²")
     fig.suptitle("Top: one end cut along the axis and slot, lid orange, ear light grey.   "
-                 "Bottom: cut across the axis, just inside the ear; red is where the fin blocks it.", fontsize=14)
+                 "Bottom: cut across the axis, just inside the ear; red is where the bars block it.", fontsize=14)
     fig.tight_layout()
     fig.savefig(OUT / "working.png", dpi=90)
 
