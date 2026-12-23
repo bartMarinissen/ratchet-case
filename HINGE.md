@@ -94,7 +94,7 @@ All four pass every check and need no notches. The 0.21 mm of G is a glimpse thr
 
 ## Exploring: a hinge that is not flush
 
-On the branch `non-flush-hinge`. Version H above stays the flush design. `hinge_behind.py` is a first model; no version is chosen and nothing is printed.
+Version H above stays the flush design. `hinge_behind.py` is a first model; no version is chosen and nothing is printed.
 
 Requirements:
 
