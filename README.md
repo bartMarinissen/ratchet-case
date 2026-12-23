@@ -74,4 +74,4 @@ uv run latch.py                                     # how the latch attaches to 
 uv run latch_draw.py                                # drawing of it
 ```
 
-Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/` and `case/latch_test/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/` and `case/latch_slot-less/`. To keep a setting, change its default in `Hinge`.

@@ -1,5 +1,7 @@
 """How the latch attaches to the lid: the snap hinge turned inside out.
 
+This is the version called "slot-less", locked: leave the defaults as they are.
+
   uv run latch.py                       build and check the test pair
   uv run latch.py insertion_angle=-30   the same with other settings
 
@@ -30,7 +32,7 @@ from hinge_escape import escape, jaws
 from hinge_flats import Check, Hinge, flats_blocked, overhang, points_blocked, show
 from hinge_shapes import both, box, export, go, outline, turn
 
-OUT = Path(__file__).parent / "case" / "latch_test"
+OUT = Path(__file__).parent / "case" / "latch_slot-less"
 
 
 @dataclass(frozen=True)

@@ -139,9 +139,11 @@ Above 180° is only roughed out: the slot shows, and at 200° with 25 mm halves 
 
 ## Latch: how it attaches to the lid
 
-Model in `latch.py`; angles chosen, not printed. How it holds the case shut is left for later: the lower part is only a plain plate.
+### Version "slot-less" (locked)
 
-![The latch on the lid](case/latch_test/latch.png)
+Model in `latch.py`, output in `case/latch_slot-less/`; not printed. How it holds the case shut is left for later: the lower part is only a plain plate.
+
+![The latch on the lid](case/latch_slot-less/latch.png)
 
 - The hinge turned inside out. The latch lies in a recess in the lid's front, flush with it, and is as wide as the recess (40 mm).
 - Fixed cones on the side walls of the recess point inward, into hollows in the ends of the latch. The slots are in the latch.
@@ -180,7 +182,7 @@ Still unsure: the ends of the latch are backed by a solid bar and the cones by t
 ## Next
 
 1. Print the test pair, `test_bottom.stl` and `test_lid.stl`.
-2. Print the latch's test pair, `case/latch_test/test_lid.stl` and `test_latch.stl`, then design how it holds the case shut.
+2. Print the latch's test pair, `case/latch_slot-less/test_lid.stl` and `test_latch.stl`, then design how it holds the case shut.
 3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
 
 The commands are in the [README](README.md#hinge).
