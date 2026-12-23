@@ -179,10 +179,24 @@ Tried before:
 
 Still unsure: the ends of the latch are backed by a solid bar and the cones by the lid's walls, so both give less than the hinge's ears. The same overlaps may snap harder.
 
+### Version with flexing ears
+
+Model in `latch_flex.py`, output in `case/latch_flex/`; not printed. For PETG. Angles, stop and outlines are those of "slot-less".
+
+![Latch and lid](case/latch_flex/parts.png)
+![Going on, and the fins](case/latch_flex/working.png)
+
+- Two slits in the front of the latch, 1.9 mm wide and 18 mm down from the axis, cut its ends loose. Each end is an ear on a leg 4.4 mm thick that bends inward.
+- **Snap:** the slots get less deep towards the hollows. That pushes each ear in by 0.8 mm, most at 1 mm from home; there it springs back. This is the only snap: the flats pass the slots with 0.35 mm of room on each side.
+- **Fins:** a fin of 1.6 mm on the lid sits in each slit and keeps it from closing. When the latch goes on, the fin lies over a dip in the ear's inner face, so the ear can move 1.1 mm. As soon as the latch turns away from there the fin is past the dip, and the ear can move only 0.1 to 0.2 mm.
+- **Why the fins matter:** cones and hollows are at 45°, so any pull on the latch also pushes the ears in.
+- **Strain** about 1.6% at the foot of the leg, and about 20 N to flex one ear. Both by a plain beam formula with 2000 MPa for printed PETG; not tested.
+- The plate is 22 mm long below the axis, for the legs. A thinner ear or longer slit makes it softer.
+
 ## Next
 
 1. Print the test pair, `test_bottom.stl` and `test_lid.stl`.
-2. Print the latch's test pair, `case/latch_slot-less/test_lid.stl` and `test_latch.stl`, then design how it holds the case shut.
+2. Print the latch's test pairs, from `case/latch_flex/` and `case/latch_slot-less/`, then design how it holds the case shut.
 3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
 
 The commands are in the [README](README.md#hinge).
