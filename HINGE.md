@@ -2,7 +2,7 @@
 
 23 December 2026
 
-The case gets a snap-in lid hinge of two printed parts, with no pins or screws. The current design has not been test printed. **The slot and insertion angles are still open**: the ones in the code hold poorly when closed, and versions C and D [below](#wider-study-with-the-opening-angle) look better.
+The case gets a snap-in lid hinge of two printed parts, with no pins or screws. The current design has not been test printed. **The slot and insertion angles are still open**: the ones in the code hold poorly when closed, and version H [below](#wider-study-with-the-opening-angle) looks better.
 
 ## How it works
 
@@ -54,27 +54,28 @@ What limits the choice:
 
 ### Wider study, with the opening angle
 
-Requirements: the slot is hidden when closed, and the lid opens 95° to 120° (more does not allow a flush hinge). Only the hold closed and fully open count. `hinge_sweep.py` covers the three angles, `hinge_ideas.py` new ideas, `hinge_picks.py` the best combinations:
+Requirements: the slot is hidden when closed, and the lid opens 95° to 120° (more does not allow a flush hinge). Only the hold closed and fully open count. `hinge_sweep.py` covers the three angles, `hinge_ideas.py` new ideas, `hinge_picks.py` checks the versions at 105° opening:
 
-| | slot | insertion | opening | bevel lid / bottom | cone | flats overhang | hold closed | hold open |
+| at 105° | slot | insertion | bevel lid / bottom | flats overhang | slot seen | hold closed | hold open | ears steeper than 60° |
 |---|---|---|---|---|---|---|---|---|
-| A earlier proposal | 7° back | 52° | 110° | 55° / 55° | 2.9 mm | 45° | 2.6 mm | 2.8 mm |
-| B narrower | 12° back | 57° | 110° | 55° / 55° | 2.4 mm | 45° | 3.1 mm | 2.6 mm |
-| **C as B, opens 120°** | 11° back | 56° | 120° | 55° / 65° | 2.4 mm | 45° | 3.1 mm | 3.4 mm |
-| **D forward** | 45° forward | 75° | 120° | 62° / 58° | 2.4 mm | 60° | 3.4 mm | 3.8 mm |
-| E further forward | 50° forward | 80° | 120° | 66° / 54° | 2.4 mm | 50° | 3.4 mm | 3.2 mm |
-| F as E, opens 110° | 50° forward | 80° | 110° | 66° / 44° | 2.4 mm | 50° | 3.4 mm | 2.1 mm |
+| G even bevels | 8° back | 53° | 52.5° / 52.5° | 45° | 0.21 mm | 2.7 mm | 2.7 mm | 0 mm² |
+| **H** | 10° back | 55° | 45° / 60° | 45° | 0 | 2.7 mm | 2.6 mm | 0 mm² |
+| I | 15° back | 55° | 40° / 65° | 40° | 0 | 2.7 mm | 2.6 mm | 3 mm² |
+| J | 25° back | 55° | 30° / 75° | 30° | 0 | 2.7 mm | 2.5 mm | 9 mm² |
 
-![The six versions](case/hinge_test_flats/picks.png)
+![The four versions](case/hinge_test_flats/picks.png)
 
-None needs notches. All pass the checks, except that the slots of E and F lean 5° more than the 45° that prints without support. D, E and F get a warning for the overhang of the flats.
+All four pass every check and need no notches. The 0.21 mm of G is a glimpse through the gap between lid and ear.
 
+- **A flatter lid bevel** lets the slot lean further back. That lowers the overhang of the flats and hides the slot better, but the hold stays the same: at 105° it balances at about 55° insertion.
+- The bottom's bevel gets steeper by as much, and with it the underside of the ears: harder to print.
+- **Narrower flats are ruled out.** They would raise the closed hold to about 3.5 mm, with a thinner cone.
 - **Hiding the slot** also limits the insertion angle, to 70° to 80° at any opening angle: beyond that the lid's pocket uncovers the slot.
 - **Closed hold** stops growing at about 60° insertion; after that only a narrower slot helps. The thinner cone is weaker, which the hold does not show.
 - **Opening further** improves the open hold and costs nothing in closed hold.
-- **Uneven bevels** work both ways: less off the lid hides a slot that leans further back (C), more off the lid saves notches with a forward slot (D, E, F). Less off the lid makes the undersides of the ears flatter, so harder to print.
+- **Uneven bevels** work both ways: less off the lid hides a slot that leans further back, more off the lid saves notches with a forward slot. Less off the lid makes the undersides of the ears flatter, so harder to print.
 - **Forward slots** leave the lid a thin rear edge, and the ears show from behind.
-- **Off-centre flats** halve the length of the overhanging flat, from 1.6 to 0.8 mm, for slightly less hold. Only of use with a forward slot. Not combined with D yet.
+- **Off-centre flats** halve the length of the overhanging flat, from 1.6 to 0.8 mm, for slightly less hold. Only of use with a forward slot.
 
 ## Tried so far
 
@@ -87,7 +88,7 @@ None needs notches. All pass the checks, except that the slots of E and F lean 5
 
 ## Next
 
-1. Print C and D, to compare them and to see whether 60° overhang works on such short flats. Their settings (`offset`, `bevel_shift`) are in `Idea` in `hinge_ideas.py`, not yet in `Hinge`.
+1. Print H. Its `bevel_shift` is a setting of `Idea` in `hinge_ideas.py`, not yet of `Hinge`.
 2. Pick the angles, set them as defaults in `Hinge`, and print a test pair. `test_bottom.stl` and `test_lid.stl` still have the 30° / 15° version.
 3. Design the latch on the same snap-in principle.
 4. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
