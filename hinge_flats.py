@@ -114,6 +114,11 @@ class Hinge:
         return 90 + self.slot_lean
 
     @property
+    def lid_bevel(self) -> float:
+        """Angle of the lid's rear bevel above the parting plane; the bottom's is the rest."""
+        return self.open_angle / 2
+
+    @property
     def flat_lean(self) -> float:
         """How far the flats lean from vertical when the lid is printed upside down."""
         total = abs(self.slot_lean + self.insertion_angle) % 180

@@ -63,6 +63,9 @@ uv run hinge_plate.py rim=0.8,0.9,1.0               # variants on one plate, mar
 uv run hinge_draw.py                                # drawing with sizes
 uv run hinge_study.py                               # map of slot angle against insertion angle
 uv run hinge_escape.py                              # how well it holds, closed and fully open
+uv run hinge_sweep.py                               # slot, insertion and opening angle together
+uv run hinge_ideas.py                               # narrower slot, off-centre flats, uneven bevels
+uv run hinge_picks.py                               # the best of those, checked and drawn (2 minutes)
 ```
 
 Output goes to `case/hinge_test_flats/`. To keep a setting, change its default in `Hinge`.
