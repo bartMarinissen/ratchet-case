@@ -1,23 +1,20 @@
 """Hinge that sticks out behind the case, by as little as the opening angle allows.
 
   uv run hinge_behind.py                              build and check the test pair
-  uv run hinge_behind.py open_angle=200 lid_height=20 the same with other settings
+  uv run hinge_behind.py axis_out=2 slot_lean=75      the same with other settings
 
-Same snap as hinge_flats.py. What is new is where the axis lies. `wall_y` is the case's
-rear wall, seen from the axis:
+Same snap as hinge_flats.py. The axis lies axis_out behind the rear wall, and how far the
+lid opens follows from that: until its rear edge meets the bottom's wall, or the other way
+round. Ears and knuckle are plain cylinders.
+
+With axis_out=None the axis goes where open_angle needs it:
   up to 180 deg   the rear edges are bevelled, as in the flush hinge. The bevels may take
                   bevel_share of the height of lid and bottom, which limits how deep the
                   axis can lie; a hinge that fits under them entirely is flush.
-  180 deg         no bevels; the axis lies in the rear wall. The rear walls meet, flat.
-  over 180 deg    the axis lies behind the wall, or the lower of lid and bottom would
-                  hit the other's wall.
-
-Ears and knuckle are plain cylinders. Where they leave the wall their undersides, as
-printed, would start out level; from 180 deg a tangent at `chin` degrees from vertical
-replaces that part.
+  180 deg         the axis lies in the rear wall. The rear walls meet, flat.
+  over 180 deg    the axis lies behind the wall.
 """
 import sys
-from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path
@@ -26,7 +23,7 @@ import numpy as np
 from manifold3d import CrossSection, Manifold
 
 from hinge_flats import Check, Hinge, check, show
-from hinge_shapes import along_x, both, box, export, outline, rod, turn
+from hinge_shapes import along_x, both, box, export, rod, turn
 
 OUT = Path(__file__).parent / "case" / "hinge_test_behind"
 
@@ -36,25 +33,22 @@ def shift(c: CrossSection, dist: float, angle: float) -> CrossSection:
     return c.translate((dist * float(np.cos(a)), dist * float(np.sin(a))))
 
 
-def swept(c: CrossSection, angles: Iterable[float]) -> CrossSection:
-    """Everything a convex outline passes through while it turns about the axis."""
-    steps = [c.rotate(float(a)) for a in angles]
-    out = steps[0]
-    for one, two in zip(steps, steps[1:]):
-        out += CrossSection.batch_hull([one, two])
-    return out
-
-
 @dataclass(frozen=True)
 class Behind(Hinge):
-    open_angle: float = 180
+    axis_out: float | None = 1      # axis this far behind the rear wall; sets open_angle
+    open_angle: float = 180         # only counts with axis_out=None
     bevel_shift: float = 0
     insertion_angle: float = 55
-    slot_lean: float = 45
-    lid_height: float = 13.6        # outside, above the parting plane
-    bottom_height: float = 13.6     # outside, below it
+    slot_lean: float = 60
+    lid_height: float = 12          # outside, above the parting plane
+    bottom_height: float = 24       # outside, below it
     bevel_share: float = 0.5        # of those heights that a bevel may take
-    chin: float = 80                # overhang where ears and knuckle leave the wall
+
+    def __post_init__(self) -> None:
+        if self.axis_out is not None:
+            past = 2 * np.degrees(np.arctan(self.axis_out / min(self.lid_height, self.bottom_height)))
+            object.__setattr__(self, "open_angle", 180 + float(past))
+        super().__post_init__()
 
     # ------------------------------------------------ where the axis lies
     @property
@@ -65,6 +59,8 @@ class Behind(Hinge):
     @property
     def wall_y(self) -> float:
         """Rear wall of the case; the hinge sticks out radius - wall_y."""
+        if self.axis_out is not None:
+            return -self.axis_out
         if self.open_angle >= 180:
             half = np.radians(self.open_angle - 180) / 2
             return -min(self.lid_height, self.bottom_height) * float(np.tan(half))
@@ -83,52 +79,22 @@ class Behind(Hinge):
         wedge = [(0.0, 0.0), (far, 0.0), (far, z)]
         return along_x(wedge if up > 0 else wedge[::-1], -half, half)
 
-    # ------------------------------------------------ outlines, in the YZ plane
-    def tip(self, r: float) -> float:
-        """Height above or below the parting plane at which the chin meets the wall."""
-        c = np.radians(self.chin)
-        return float((r - self.wall_y * np.cos(c)) / np.sin(c))
-
-    def outline(self, r: float, up: int) -> CrossSection:
-        """Of the knuckle (up=1) or an ear (up=-1): a cylinder that runs on into the wall."""
-        if self.open_angle < 180:
-            return CrossSection.circle(r, 180)      # it rests on the bevel
-        y, z = self.wall_y, up * self.tip(r)
-        root = [(y, 0.0), (y, z), (y - 2, z + up * 2 / np.tan(np.radians(self.chin))), (y - 2, 0.0)]
-        shape = CrossSection.batch_hull([CrossSection.circle(r, 180), outline(root if up > 0 else root[::-1])])
-        # The arm may not cut the corner through the other half.
-        other = [(-50.0, 0.0), (y, 0.0), (y, -up * 50.0), (-50.0, -up * 50.0)]
-        shape = shape - outline(other if up < 0 else other[::-1]) + CrossSection.circle(r, 180)
-        return shape
-
+    # ------------------------------------------------ parts
     def pocket(self, r: float, up: int) -> CrossSection:
         """Room for the knuckle in the bottom (up=1) or for an ear in the lid (up=-1).
 
         Seen from the half it is cut in: all that passes as the lid opens and comes out."""
-        far = 50.0
-        behind = CrossSection([[(self.wall_y, -far), (far, -far), (far, far), (self.wall_y, far)]])
-        turns = np.linspace(0, -up * self.open_angle, int(self.open_angle) + 1)
         out_way = self.way_out if up > 0 else self.way_out + self.insertion_angle + 180
-        room = CrossSection()
-        for part in (CrossSection.circle(r, 180), self.outline(r, up) ^ behind):
-            part = part.hull().offset(self.radial_gap, quality=180)
-            there = part.rotate(-up * self.insertion_angle if up > 0 else 0)
-            room += swept(part, turns) + CrossSection.batch_hull([there, shift(there, 25, out_way)])
-        return room
+        part = CrossSection.circle(r + self.radial_gap, 180)
+        return CrossSection.batch_hull([part, shift(part, 25, out_way)])
 
     @staticmethod
     def solid(c: CrossSection, x0: float, x1: float) -> Manifold:
         return c.extrude(x1 - x0).rotate((90, 0, 90)).translate((x0, 0, 0))
 
-    # ------------------------------------------------ parts
     @cached_property
     def ears(self) -> Manifold:
-        x0, x1, c = self.x_ear, self.x_end, self.ear_chamfer
-        full = self.outline(self.radius, -1)
-        end = Manifold.batch_hull([
-            self.solid(full, x1 - c - 0.01, x1 - c), self.solid(full.offset(-c, quality=180), x1 - 0.01, x1)])
-        # The hull would fill the corner between ear and wall, where the lid goes.
-        whole = self.solid(full, x0, x1 - c) + (end ^ self.solid(full, x0, x1))
+        whole = rod(self.radius, self.x_ear, self.x_end)
         return both(whole - self.cone(self.hollow_r, self.cone_gap) - self.slot())
 
     def cut_bottom(self, m: Manifold, bevel: bool = True) -> Manifold:
@@ -136,14 +102,14 @@ class Behind(Hinge):
         m = m - self.bevel(-1) if bevel else m
         space = self.solid(self.pocket(self.knuckle_r, 1), -self.x_ear, self.x_ear)
         # Hollow and slot reach into the case too, so take the ears' place out first.
-        place = both(self.solid(self.outline(self.radius, -1), self.x_ear, self.x_end - self.ear_chamfer))
+        place = both(rod(self.radius, self.x_ear, self.x_end))
         # A slot that leans far forward runs on over the top of the case as a shallow groove.
         return m - space - place - both(self.slot()) + self.ears
 
     def cut_lid(self, m: Manifold, bevel: bool = True) -> Manifold:
         m = m - self.bevel(1) if bevel else m
         space = both(self.solid(self.pocket(self.radius, -1), self.x_knuckle, self.x_end + self.end_gap))
-        return m - space + self.solid(self.outline(self.knuckle_r, 1), -self.x_knuckle, self.x_knuckle) + self.cones
+        return m - space + rod(self.knuckle_r, -self.x_knuckle, self.x_knuckle) + self.cones
 
     @property
     def front(self) -> float:

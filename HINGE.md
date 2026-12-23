@@ -94,67 +94,33 @@ All four pass every check and need no notches. The 0.21 mm of G is a glimpse thr
 
 ## Exploring: a hinge that is not flush
 
-On the branch `non-flush-hinge`. Version H above stays the flush design. `hinge_behind.py` is a first model; version K is chosen for 180°. Nothing is printed.
+On the branch `non-flush-hinge`, in `hinge_behind.py`. Version H above stays the flush design. Nothing is printed.
 
 Requirements:
 
-- The hinge may stick out behind the case, but as little as possible. The model works out how much from the opening angle and the heights of lid and bottom.
-- Starting point: 180° opening.
-- The ears stay sleek, something like just a cylinder. No large flanges for extra strength.
+- The axis lies 1 mm behind the case's rear wall. The opening angle is whatever follows.
+- The outside of the ears is a plain cylinder: no added flats, tapers or flanges. A little weaker is fine.
+- The rear walls stay straight.
 - As before: the slot is hidden when closed, the flats keep their full width, and only the hold closed and fully open counts.
 
-### How far it sticks out
+The current version, with a lid of 12 mm and a bottom of 24 mm (roughly the heights of the tool layout):
 
-8 mm hinge, lid and bottom equally high, bevels at most half that height (`bevel_share`, a guess):
+| | |
+|---|---|
+| Sticks out | 5 mm (8 mm hinge) |
+| Opens | 189.5°, until the lid's rear edge meets the bottom's wall |
+| Slot | 60° forward; a 0.3 mm glimpse of it shows through the gap above the ears |
+| Insertion angle | 55° |
+| Hold closed / open | 2.7 / 5.0 mm |
 
-| height of each half | 105° | 120° | 135° | 150° | 165° | 180° | 190° | 200° |
-|---|---|---|---|---|---|---|---|---|
-| 10 mm | 0.2 | 1.1 | 1.9 | 2.7 | 3.3 | 4.0 | 4.9 | 5.8 |
-| 13.6 mm | 0 | 0.1 | 1.2 | 2.2 | 3.1 | 4.0 | 5.2 | 6.4 |
-| 20 mm | 0 | 0 | 0 | 1.3 | 2.7 | 4.0 | 5.7 | 7.5 |
-| 30 mm | 0 | 0 | 0 | 0 | 2.0 | 4.0 | 6.6 | 9.3 |
+![Closed](case/hinge_test_behind/closed.png)
 
-- **Below 180°** the rear edges are bevelled. Higher halves leave room for a taller bevel, so the axis can lie deeper.
-- **At 180°** there are no bevels. The axis lies in the rear wall and the rear walls meet flat, as the stop. It sticks out by half the hinge's diameter, whatever the heights.
-- **Above 180°** the axis moves back by the lower height × tan(half the angle past 180°). [More below](#past-180).
-- If the lid is higher than the bottom, a case standing on a table stops the lid before 180°.
+![Other distances of the axis](case/hinge_test_behind/axis_out.png)
 
-![Placement at several opening angles](case/hinge_test_behind/placement.png)
-
-### At 180°: K, chosen over L
-
-| | slot | insertion | hold closed / open | flats overhang | opening above the ears | slot when closed |
-|---|---|---|---|---|---|---|
-| K | 45° forward | 55° | 2.7 / 5.7 mm | 80° | 0.3 mm | hidden but for a 0.3 mm glimpse through the gap |
-| L | 45° forward | 90° | 2.8 / 5.8 mm | 45° | 2.0 mm | in plain view |
-
-![K and L](case/hinge_test_behind/open180.png)
-
-- **A hidden slot and flats that print without support exclude each other** at 180°. Hiding needs an insertion angle of about 55° at most, with the slot 45° forward; clean flats need slot + insertion of 135°. With the slot at 45°, the most that prints, that is 90° insertion.
-- K's flats overhang by about 1.6 mm, nearly level. Its ears and knuckle are practically plain cylinders, so their undersides also start almost level.
-- L tapers the undersides of ears and knuckle at 45°, which costs nothing extra: the opening above the ears is there already.
-- The open hold is twice that of H, because the lid is far from its insertion angle.
-
-### Past 180°
-
-The rear walls stay straight; leaning the bottom's wall inward was tried and rejected. So the axis moves back, or the lid's rear corner would hit the bottom's rear wall. Heights here: lid 12 mm, bottom 24 mm, roughly those of the tool layout.
-
-| opening | sticks out | slot | insertion | hold closed / open | slot seen when closed | flats overhang | slot overhang |
-|---|---|---|---|---|---|---|---|
-| 180° (K) | 4.0 mm | 45° forward | 55° | 2.7 / 5.7 mm | 0.3 mm | 80° | 45° |
-| 190° | 5.0 mm | 60° forward | 55° | 2.7 / 5.0 mm | 0.3 mm | 65° | 60° |
-| 200° | 6.1 mm | 75° forward | 55° | 2.7 / 4.2 mm | 0.3 mm | 50° | 75° |
-
-![Past 180 degrees](case/hinge_test_behind/beyond180.png)
-
-![The 190 degree version, closed](case/hinge_test_behind/closed190.png)
-
-- **The slot** leans 1.5° further forward per degree past 180°, to stay hidden as well as K's. Found for these heights only; at 200° with halves of 25 mm most of the slot shows.
-- **Overhang** moves from the flats in the lid to the slot in the ears.
-- At 200° the slot runs on as a shallow groove in the bottom's top face, under the lid.
-- **The ears** still reach into the case. Only once the axis lies further back than the ears' 4 mm radius do they need an arm, a bridge from the wall to the cylinder. At 200° that takes a lid of about 23 mm.
-- **The stop** is weaker than at 180°: only the lid's rear edge touches the bottom's wall.
-- **On a table** the lid's front edge touches first, at about 188° for a case 87 mm deep. Further only works in the hand or over the table's edge.
+- **Printing:** the slot leans 60° and the flats 65°, both over about 1.6 mm. The undersides of ears and knuckle curve down slightly below where they leave the wall. All of that is past the usual 45°.
+- **On a table** the lid's front edge touches first, at about 188° for a case 87 mm deep.
+- **The axis further out** needs a slot that leans further forward to stay hidden: 45° in line with the wall, 60° at 1 mm, 75° at 2 mm.
+- **Other opening angles:** with `axis_out=None` the model places the axis for a given `open_angle`. Below 180° that takes bevels, and higher halves let it lie deeper ([drawing](case/hinge_test_behind/placement.png)).
 
 ## Next
 
