@@ -66,6 +66,8 @@ uv run hinge_escape.py                              # how well it holds, closed 
 uv run hinge_sweep.py                               # slot, insertion and opening angle together
 uv run hinge_ideas.py                               # narrower slot, off-centre flats, uneven bevels
 uv run hinge_picks.py                               # versions that open to 105 degrees, checked and drawn
+uv run hinge_behind.py                              # hinge that sticks out behind, for any opening angle
+uv run hinge_behind_draw.py                         # drawings of it
 ```
 
 Output goes to `case/hinge_test_flats/`. To keep a setting, change its default in `Hinge`.
