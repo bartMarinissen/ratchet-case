@@ -1,4 +1,4 @@
-"""Drawings of the latch with flexing ears: parts.png and working.png.
+"""Drawings of the latch with flexing ears: parts.png, positions.png and working.png.
 
   uv run latch_flex_draw.py
 """
@@ -9,7 +9,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from manifold3d import CrossSection, Manifold
+import numpy as np
+from manifold3d import CrossSection, Manifold, OpType
 
 from hinge_behind import cut
 from hinge_behind_draw import from_behind
@@ -56,9 +57,34 @@ def flange(ax: Any, l: FlexLatch, angle: float, title: str) -> None:
     ax.axis("off")
 
 
+def bottom(l: FlexLatch) -> CrossSection:
+    """The bottom half with the room the latch needs to swing; just a sketch."""
+    room = CrossSection.batch_boolean([l.profile.rotate(-float(a)).offset(0.25, quality=64) for a in np.arange(0, l.swing + 1)], OpType.Add)
+    return CrossSection.square((14, 24)).translate((-l.snap.radius, -l.axis_height - 24)) - room
+
+
+def positions(l: FlexLatch) -> None:
+    """Side profiles, cut through the end of the latch."""
+    x = l.width / 2 - l.snap.side_gap - 0.03
+    lid, half = cut(l.lid, x), bottom(l)
+    fig, axs = plt.subplots(1, 5, figsize=(25, 6))
+    for ax, angle, dist, title in zip(axs, (l.insertion_angle, l.insertion_angle, 0.0, 60.0, l.swing), (8.0, 0.0, 0.0, 0.0, 0.0),
+                                      ("going on (lid open)", "fully on, -45° (lid open)", "closed", "60°", "110°, at the stop")):
+        if angle >= 0:
+            draw(ax, half, "#c9ced4")
+        draw(ax, cut(go(turn(l.latch, angle), dist, l.way_off), x), BOTTOM)
+        draw(ax, lid, LID)
+        ax.set(aspect="equal", xlim=(-28, 21), ylim=(-29, 19))
+        ax.set_title(title, fontsize=15)
+        ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(OUT / "positions.png", dpi=80)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     l = FlexLatch()
+    positions(l)
     fig, axs = plt.subplots(2, 2, figsize=(14, 13))
     up = l.latch.translate((0, 0, 7))
     end = l.latch.trim_by_plane((1, 0, 0), 6).translate((-13, 0, 7))

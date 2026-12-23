@@ -37,6 +37,8 @@ MODULUS = 2000.0        # MPa, printed PETG, roughly
 @dataclass(frozen=True)
 class FlexLatch(Latch):
     """Settings in mm and degrees, besides those of Latch."""
+    axis_height: float = 3.0        # as low as the cones allow without hanging below the lid
+    plate: float = 4.7              # as thick as passes the lid's lower corner going on
     length: float = 23
     flex: float = 0.8               # of each ear, at the axis, along it
     ramp: float = 4.0               # distance from home where the ears start to flex
@@ -231,6 +233,9 @@ def check(l: FlexLatch) -> list[Check]:
         ", ".join(f"{l.blocking(a):.1f} at {a:g}" for a in (0, 15, 30, 60, 90, l.swing)) + " deg, mm2 per ear")
     web = l.ear - l.dip - l.snap.depth
     add("ear thick enough behind the dip", web >= 0.99, f"{web:.2f} mm left at the hollow")
+    low = l.axis_height + l.cones.trim_by_plane((-1, 0, 0), -l.width / 2).trim_by_plane((1, 0, 0), -l.width / 2).bounding_box()[2]
+    add("cones end above the lid's edge", low > 0, f"by {low:.2f} mm")
+    add("lid's lower corner stays whole", l.bevel < 0.01, f"bevel of {l.bevel:.2f} mm")
     add("strain", l.strain < 0.025, f"{l.strain:.1%} at most, {l.push:.0f} N per ear")
     add("legs strong enough", l.pull(100) < 20, f"{l.leg * l.plate:.1f} mm2 each, {l.pull(100):.0f} MPa at 100 N on the case")
 

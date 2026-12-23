@@ -181,9 +181,10 @@ Still unsure: the ends of the latch are backed by a solid bar and the cones by t
 
 ### Version with flexing ears
 
-Model in `latch_flex.py`, output in `case/latch_flex/`; not printed. For PETG. Angles, stop and outlines are those of "slot-less".
+Model in `latch_flex.py`, output in `case/latch_flex/`; not printed. For PETG. Angles and stop are those of "slot-less"; the axis is lower and the body thicker.
 
 ![Latch and lid](case/latch_flex/parts.png)
+![Side profiles](case/latch_flex/positions.png)
 ![Going on, and the flange](case/latch_flex/working.png)
 
 - Two slits in the front of the latch, 2.3 mm wide and 19 mm down from the axis, cut its ends loose. Each end is an ear on a leg that bends inward.
@@ -193,19 +194,12 @@ Model in `latch_flex.py`, output in `case/latch_flex/`; not printed. For PETG. A
 - **Why the flange matters:** cones and hollows are at 45°, so any pull on the latch also pushes the ears in.
 - **Why this shape:** all that the flange covers while the latch goes on must be a dip, and a dip does not block. From there to closed the latch turns 45°, so a wedge of 45° about the axis has then just left its dip, and all of it blocks: 5.1 mm² per ear closed, 6 mm² from 15° on. A wider wedge, or a tip past the axis, adds nothing when closed. It points the way the latch goes on, so its dip needs no extra width.
 - **Tried before:** a smaller wedge from the roof (4.1 mm²), and two bars across two grooves (8.3 mm²), dropped as too fiddly.
-- **Strain** about 1.5% at most, and about 19 N to flex one ear.
-- **The legs carry the whole pull** that keeps the case shut: 15.8 mm² each, about 15 MPa at 100 N on the case. Two thirds and more of that is bending, because the legs lie in front of the axis. A thicker plate helps most: 4.5 instead of 3.5 mm would give 8 MPa.
-- **Thickness of the body** (`plate`, now 3.5 mm): above about 4 mm it hits the lid's lower rear corner while going on. The model then bevels that corner at 45°. All of these pass the checks:
-
-  | body | bevel on the lid | to flex one ear | stress at 100 N |
-  |---|---|---|---|
-  | 3.5 mm | none | 19 N | 15 MPa |
-  | 4.0 mm | 0.2 mm | 22 N | 11 MPa |
-  | 4.5 mm | 0.9 mm | 24 N | 8 MPa |
-  | 5.5 mm | 2.3 mm | 30 N | 5 MPa |
-  | 7.0 mm | 4.2 mm | 38 N | 2 MPa |
-
-  The bevel comes out of the 2 mm wall between the recess and the sockets. ([Drawing](case/latch_flex/thickness.png))
+- **Strain** about 1.5% at most, and about 25 N to flex one ear.
+- **The legs carry the whole pull** that keeps the case shut: 21.2 mm² each, about 7 MPa at 100 N on the case. Much of that is bending, because the legs lie in front of the axis; so a thicker body helps most.
+- **Axis 3.0 mm above the lid's edge** (`axis_height`), as low as it can go without cheeks on the lid, which would widen the room the latch takes from the box. The cones reach (1.461 + √(3.046² − 1.461²)) / √2 = 2.92 mm below the axis: half the thickness between the flats, and the radius of a cone at its thick end.
+- **Body 4.7 mm thick** (`plate`), as thick as passes the lid's lower rear corner while going on at -45°: 4 − 0.25 + (4.391 − axis_height) / √2. The numbers are the hinge radius, the clearance and the depth of the recess behind the axis. Thicker, and the model bevels that corner, out of the 2 mm wall to the sockets.
+- **Room taken**, from the front of the box: 8.4 mm in the lid; in the bottom 7 mm at its top edge and 5 mm below that.
+- **Axis lower still, with cheeks:** at 0.25 mm a full 8 mm body fits, with a notch for the lid's corner, and both halves lose about 8.3 mm. Not chosen, because of the cheeks.
 - These are plain beam formulas with 2000 MPa for printed PETG; not tested.
 - The plate is 23 mm long below the axis, for the legs. A thinner ear or longer slit makes it softer.
 
