@@ -119,8 +119,38 @@ The current version, with a lid of 12 mm and a bottom of 24 mm (roughly the heig
 
 - **Printing:** the slot leans 60° and the flats 65°, both over about 1.6 mm. The undersides of ears and knuckle curve down slightly below where they leave the wall. All of that is past the usual 45°.
 - **On a table** the lid's front edge touches first, at about 188° for a case 87 mm deep.
-- **The axis further out** needs a slot that leans further forward to stay hidden: 45° in line with the wall, 60° at 1 mm, 75° at 2 mm.
-- **Other opening angles:** with `axis_out=None` the model places the axis for a given `open_angle`. Below 180° that takes bevels, and higher halves let it lie deeper ([drawing](case/hinge_test_behind/placement.png)).
+
+### Set by the distance of the axis
+
+`axis_out` is the distance from the rear wall to the axis. The rest follows from it:
+
+| axis_out | sticks out | opens | slot, forward |
+|---|---|---|---|
+| 0 mm (K) | 4 mm | 180° | 45° |
+| 0.1 mm, with a 0.2 mm bump | 4.1 mm | 180° | 46.5° |
+| 1 mm | 5 mm | 189.5° | 60° |
+| 2 mm | 6 mm | 199° | 75° |
+
+The slot angle is 45° + 15° per mm, which hides the slot equally well at 0, 1 and 2 mm. Lid of 12 mm, bottom of 24 mm.
+
+### A stop bump under the hinge, for 180°
+
+With the axis 0.1 mm out, the walls stand 0.2 mm apart at 180°. A rounded ridge 0.2 mm high on the bottom's wall, just under the ears, fills that and stops the lid (`axis_out=0.1 bump=0.2`). Forced further, the lid turns on the ridge instead of on its far edge:
+
+![The stop at 180 degrees, and forced further](case/hinge_test_behind/stop.png)
+
+| | no bump, axis 0 | bump 0.2, axis 0.1 | bump 0.4, axis 0.2 | bump 0.8, axis 0.4 |
+|---|---|---|---|---|
+| turns on a point below the axis | 11 mm | 5.7 mm | 5.7 mm | 5.7 mm |
+| until | - | 2° too far | 4° too far | 8° too far or more |
+| cones dragged to the rear at 2° too far | 0.38 mm | 0.20 mm | 0.20 mm | 0.20 mm |
+| at 8° too far | 1.53 mm | 1.33 mm | 1.13 mm | 0.79 mm |
+| pull on the hinges per 10 N on the lid's front edge | 79 N | 154 N | 154 N | 154 N |
+
+- After that the lid's far edge touches as well, and takes over.
+- **Forced by a given angle**, the bump halves how far the cones are dragged. **Pushed with a given force**, it doubles the pull on the hinges, because the lever is half as long.
+- Standing on a table, the table stops the lid at about 8° too far.
+- Parts are taken as rigid, the lid as 87 mm deep; the pull is that of all hinges together.
 
 ## Next
 
