@@ -10,6 +10,11 @@ dependencies = [
 ]
 
 [dependency-groups]
+case = [
+    "manifold3d>=4.0.0",
+    "numpy>=2.5.3",
+    "trimesh>=5.1.0",
+]
 dev = [
     "mypy",
 ]
