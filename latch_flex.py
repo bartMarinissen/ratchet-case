@@ -8,6 +8,9 @@ an ear on a leg that bends inward, along the axis. The slots in the ears get les
 towards the hollows, so going on pushes each ear in by `flex`; at home it springs back.
 That is the only snap: the flats on the cones pass the slots freely.
 
+The slits jog outward below the ear. So the ear is thick, for the hollow and the dip, and the
+leg below it thin enough to bend. The legs also carry the whole pull that keeps the case shut.
+
 A flange on the lid sits in each slit, between ear and middle, and keeps it from closing.
 It is a wedge that points at the axis from the rear top corner of the recess, the way the
 latch goes on. At insertion_angle it lies over a dip of the same shape in the ear, so there
@@ -37,14 +40,17 @@ class FlexLatch(Latch):
     length: float = 23
     flex: float = 0.8               # of each ear, at the axis, along it
     ramp: float = 4.0               # distance from home where the ears start to flex
-    ear: float = 5.3                # thickness of ear and leg, along the axis
+    ear: float = 6.0                # thickness of the ear, along the axis
+    leg: float = 4.5                # and of the leg below it
+    jog_from: float = 3.5           # the slits jog outward from this far below the axis
+    jog_angle: float = 30           # from straight down
     slit_depth: float = 19          # from the axis down to the end of the slits
     flange: float = 2.0             # thickness of the lid's flanges, along the axis
     flange_gap: float = 0.15        # on each side of a flange
     flange_tip: float = 0.4         # radius
     dip: float = 1.2                # depth of the dip in the ear
     dip_gap: float = 0.3            # room around the flange in its dip; a flexing ear tilts
-    flats_gap: float = 0.7          # slot wider than the flats, both sides together; a flexing ear tilts
+    flats_gap: float = 0.9          # slot wider than the flats, both sides together; a flexing ear tilts
     snap: Hinge = Hinge(slot_lean=0, insertion_angle=0, flats_overlap=0)
 
     # ------------------------------------------------ sizes that follow
@@ -66,15 +72,48 @@ class FlexLatch(Latch):
         share = self.snap.slot_share + self.flats_gap / 2 / self.snap.hollow_r
         return replace(self.snap, points_overlap=2 * overlap, points_travel=self.ramp, slot_share=share)
 
+    @cached_property
+    def bending(self) -> tuple[float, float, float]:
+        """Of the ear and leg as a beam, for 1 N on the ear at the axis: how far it moves, how
+        much it tilts, and the largest strain. No notch effect."""
+        down = (np.arange(400) + 0.5) * self.slit_depth / 400
+        step = self.slit_depth / 400
+        slope = float(np.tan(np.radians(self.jog_angle)))
+        thick = np.clip(self.ear - (down - self.jog_from) * slope, self.leg, self.ear)
+        wide = np.array([(self.profile ^ CrossSection.square((40, 0.01)).translate((-20, -z))).area() / 0.01 for z in down])
+        curve = down / (MODULUS * wide * thick ** 3 / 12)
+        return float((curve * down).sum() * step), float(curve.sum() * step), float((curve * thick / 2).max())
+
     @property
     def strain(self) -> float:
-        """At the foot of the leg with the ear flexed; a plain beam, no notch effect."""
-        return 1.5 * self.ear * self.flex / self.slit_depth ** 2
+        """The largest, with the ear flexed."""
+        return self.flex * self.bending[2] / self.bending[0]
 
     @property
     def push(self) -> float:
-        """N to flex one ear; the leg counts as thick as the plate over its whole height."""
-        return MODULUS * self.plate * self.ear ** 3 / 4 * self.flex / self.slit_depth ** 3
+        """N to flex one ear."""
+        return self.flex / self.bending[0]
+
+    def pull(self, force: float) -> float:
+        """MPa in the legs when the case is pulled open with this many N. The legs lie in front
+        of the axis, so the pull bends them too; it is taken to act in line with the axis."""
+        off = self.snap.radius - self.plate / 2
+        return force / 2 / (self.leg * self.plate) * (1 + 6 * off / self.plate)
+
+    @cached_property
+    def slit_outline(self) -> CrossSection:
+        """Of the +X slit, seen from the front: x and z. The same width all along."""
+        r, x = self.slit / 2, self.x_in - self.slit / 2
+        a, out = np.radians(self.jog_angle), self.ear - self.leg
+        # Ear and leg must keep their thickness, so the bends of the middle line shift a bit.
+        shift = r * float(np.tan(a / 2))
+        z = -self.jog_from - shift
+        line = [(x, 20.0), (x, z), (x + out, z - out / float(np.tan(a))), (x + out, r - self.slit_depth)]
+        dots = [CrossSection.circle(r, 64).translate(p) for p in line]
+        path = CrossSection()
+        for one, two in zip(dots, dots[1:]):
+            path += CrossSection.batch_hull([one, two])
+        return path.offset(0.8, quality=64).offset(-0.8, quality=64)     # rounds the inner corners
 
     # ------------------------------------------------ parts
     def wedge(self, grow: float = 0.0) -> CrossSection:
@@ -98,10 +137,8 @@ class FlexLatch(Latch):
         h, half = self.slots, self.width / 2 - self.snap.side_gap
         m = self.solid(self.profile, half)
         holes = turn(self.at_end(h.cone(h.hollow_r, h.cone_gap) + h.slot()), self.flat_tilt - self.insertion_angle)
-        x1, r = self.x_in, self.slit / 2
-        slit = box(x1 - 2 * r, x1, -20, 20, r - self.slit_depth, 20)
-        slit += Manifold.cylinder(40, r, r, 48).rotate((90, 0, 0)).translate((x1 - r, 20, r - self.slit_depth))
-        dip = self.slab(self.wedge(self.dip_gap), x1 - 0.01, x1 + self.dip)
+        slit = self.slit_outline.extrude(40).rotate((90, 0, 0)).translate((0, 20, 0))
+        dip = self.slab(self.wedge(self.dip_gap), self.x_in - 0.01, self.x_in + self.dip)
         return m - both(holes + slit + dip)
 
     @cached_property
@@ -118,13 +155,14 @@ class FlexLatch(Latch):
     @cached_property
     def pieces(self) -> tuple[Manifold, Manifold]:
         """The +X ear with its leg, and the rest."""
-        end = box(self.x_in - 0.001, 50, -20, 20, -self.slit_depth, 20)
-        return self.latch ^ end, self.latch - end
+        loose = self.latch.trim_by_plane((0, 0, 1), self.slit / 2 - self.slit_depth).decompose()
+        ear = max(loose, key=lambda m: m.bounding_box()[3])
+        return ear, self.latch - ear
 
     def bent(self, by: float) -> Manifold:
-        """The +X ear, pushed in by this much at the axis. Right near the axis only: the end of
-        a bent leg tilts as if it turned about a point a third of the way up from its foot."""
-        x, z = self.x_in + self.ear / 2, -self.slit_depth * 2 / 3
+        """The +X ear, pushed in by this much at the axis. Right near the axis only: it turns
+        about the point that gives it the tilt of the bent leg."""
+        x, z = self.x_in + self.ear / 2, -self.bending[0] / self.bending[1]
         angle = float(np.degrees(np.arctan(by / -z)))
         return self.pieces[0].translate((-x, 0, -z)).rotate((0, -angle, 0)).translate((x, 0, z))
 
@@ -178,7 +216,8 @@ def check(l: FlexLatch) -> list[Check]:
         ", ".join(f"{l.blocking(a):.1f} at {a:g}" for a in (0, 15, 30, 60, 90, l.swing)) + " deg, mm2 per ear")
     web = l.ear - l.dip - l.snap.depth
     add("ear thick enough behind the dip", web >= 0.99, f"{web:.2f} mm left at the hollow")
-    add("strain", l.strain < 0.025, f"{l.strain:.1%} at the foot of the leg, {l.push:.0f} N per ear")
+    add("strain", l.strain < 0.025, f"{l.strain:.1%} at most, {l.push:.0f} N per ear")
+    add("legs strong enough", l.pull(100) < 20, f"{l.leg * l.plate:.1f} mm2 each, {l.pull(100):.0f} MPa at 100 N on the case")
 
     add("stop is thick enough", lip(l) >= 1.5, f"front edge of the lid above the latch: {lip(l):.1f} mm")
     steep = overhang(l.lid.rotate((180, 0, 0)))
