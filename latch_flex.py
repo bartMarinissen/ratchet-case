@@ -129,6 +129,21 @@ class FlexLatch(Latch):
         ear = (self.profile - self.wedge(self.dip_gap)).rotate(-angle)
         return float((flange ^ ear).area())
 
+    @cached_property
+    def pocket(self) -> CrossSection:
+        """As in Latch, with the lower rear corner bevelled where a thick plate needs the room."""
+        room = super().pocket
+        plate = CrossSection.square((60, 60)).translate((self.plate - self.snap.radius + self.snap.radial_gap - 60, -60))
+        return room + plate.rotate(-self.insertion_angle)
+
+    @property
+    def bevel(self) -> float:
+        """How far that bevel reaches to the rear and up, in mm; 0 if there is none."""
+        def back(z: float) -> float:
+            line = self.pocket ^ CrossSection.square((80, 0.001)).translate((-60, z))
+            return float(line.bounds()[2])
+        return max(0.0, back(0.001 - self.axis_height) - back(-0.001))
+
     def slab(self, c: CrossSection, x0: float, x1: float) -> Manifold:
         return self.solid(c, (x1 - x0) / 2).translate(((x0 + x1) / 2, 0, 0))
 

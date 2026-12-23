@@ -195,6 +195,17 @@ Model in `latch_flex.py`, output in `case/latch_flex/`; not printed. For PETG. A
 - **Tried before:** a smaller wedge from the roof (4.1 mm²), and two bars across two grooves (8.3 mm²), dropped as too fiddly.
 - **Strain** about 1.5% at most, and about 19 N to flex one ear.
 - **The legs carry the whole pull** that keeps the case shut: 15.8 mm² each, about 15 MPa at 100 N on the case. Two thirds and more of that is bending, because the legs lie in front of the axis. A thicker plate helps most: 4.5 instead of 3.5 mm would give 8 MPa.
+- **Thickness of the body** (`plate`, now 3.5 mm): above about 4 mm it hits the lid's lower rear corner while going on. The model then bevels that corner at 45°. All of these pass the checks:
+
+  | body | bevel on the lid | to flex one ear | stress at 100 N |
+  |---|---|---|---|
+  | 3.5 mm | none | 19 N | 15 MPa |
+  | 4.0 mm | 0.2 mm | 22 N | 11 MPa |
+  | 4.5 mm | 0.9 mm | 24 N | 8 MPa |
+  | 5.5 mm | 2.3 mm | 30 N | 5 MPa |
+  | 7.0 mm | 4.2 mm | 38 N | 2 MPa |
+
+  The bevel comes out of the 2 mm wall between the recess and the sockets. ([Drawing](case/latch_flex/thickness.png))
 - These are plain beam formulas with 2000 MPa for printed PETG; not tested.
 - The plate is 23 mm long below the axis, for the legs. A thinner ear or longer slit makes it softer.
 
