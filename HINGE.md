@@ -92,6 +92,18 @@ All four pass every check and need no notches. The 0.21 mm of G is a glimpse thr
 | Closed 9 mm ears, slot straight up, lid in at 45° (`six_pairs.stl`) | no result yet | replaced by the 8 mm version |
 | `hinge_flats.py`: the current design | no | passes all checks in the model |
 
+## Exploring: a hinge that is not flush
+
+On the branch `non-flush-hinge`. Version H above stays the flush design. Nothing is designed yet.
+
+Requirements:
+
+- The hinge may stick out behind the case.
+- The ears stay sleek, something like just a cylinder. No large flanges for extra strength.
+- As before: the slot is hidden when closed, the flats keep their full width, and only the hold closed and fully open counts.
+
+To look at again, because they followed from a flush hinge: the opening angle of at most 120°, the rear bevels as the stop, and the limits these put on the slot and insertion angles.
+
 ## Next
 
 1. Print the test pair, `test_bottom.stl` and `test_lid.stl`.
