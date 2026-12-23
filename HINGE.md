@@ -116,7 +116,7 @@ Requirements:
 
 - **Below 180°** the rear edges are bevelled. Higher halves leave room for a taller bevel, so the axis can lie deeper.
 - **At 180°** there are no bevels. The axis lies in the rear wall and the rear walls meet flat, as the stop. It sticks out by half the hinge's diameter, whatever the heights.
-- **Above 180°** the axis moves back by the lower height × tan(half the angle past 180°), if the walls stay straight. [Leaning the bottom's wall](#past-180) avoids that.
+- **Above 180°** the axis moves back by the lower height × tan(half the angle past 180°). [More below](#past-180).
 - If the lid is higher than the bottom, a case standing on a table stops the lid before 180°.
 
 ![Placement at several opening angles](case/hinge_test_behind/placement.png)
@@ -137,20 +137,21 @@ Requirements:
 
 ### Past 180°
 
-Past 180° the lid's rear corner swings into the bottom's rear wall. Two ways to make room, here with a lid of 12 mm and a bottom of 24 mm (rough heights, from the tool layout):
+The rear walls stay straight; leaning the bottom's wall inward was tried and rejected. So the axis moves back, or the lid's rear corner would hit the bottom's rear wall. Heights here: lid 12 mm, bottom 24 mm, roughly those of the tool layout.
 
-| | sticks out | slot angle | slot seen when closed | hold closed / open | cost |
-|---|---|---|---|---|---|
-| 190°, axis moved back | 5.0 mm | 45° | 2.4 mm | 2.7 / 5.0 mm | |
-| 200°, axis moved back | 6.1 mm | 45° | 3.1 mm (all) | 2.7 / 4.2 mm | parts still overlap by 0.2 mm³ |
-| **190°, bottom's wall leans 10°** | 4.0 mm | 45° | 0.3 mm, as K | 2.7 / 5.0 mm | wall 2.1 mm further in, 12 mm down |
-| 200°, bottom's wall leans 20° | 4.0 mm | 50° | 0.4 mm | 2.7 / 4.2 mm | wall 4.4 mm further in, 12 mm down; slot overhangs 50° |
+| opening | sticks out | slot | insertion | hold closed / open | slot seen when closed | flats overhang | slot overhang |
+|---|---|---|---|---|---|---|---|
+| 180° (K) | 4.0 mm | 45° forward | 55° | 2.7 / 5.7 mm | 0.3 mm | 80° | 45° |
+| 190° | 5.0 mm | 60° forward | 55° | 2.7 / 5.0 mm | 0.3 mm | 65° | 60° |
+| 200° | 6.1 mm | 75° forward | 55° | 2.7 / 4.2 mm | 0.3 mm | 50° | 75° |
 
 ![Past 180 degrees](case/hinge_test_behind/beyond180.png)
 
-- The leaning wall lies flat against the lid's wall when open, so the stop stays as good as at 180°. The other way only the lid's corner touches.
-- The lid keeps its straight wall. If it leans too, the slot shows (2.7 mm at 200° with 10° each).
-- Below the point the lid reaches, the bottom's wall could go straight down again. Not modelled.
+- **The slot** leans 1.5° further forward per degree past 180°, to stay hidden as well as K's. Found for these heights only; at 200° with halves of 25 mm most of the slot shows.
+- **Overhang** moves from the flats in the lid to the slot in the ears.
+- At 200° the slot runs on as a shallow groove in the bottom's top face, under the lid.
+- **The ears** still reach into the case. Only once the axis lies further back than the ears' 4 mm radius do they need an arm, a bridge from the wall to the cylinder. At 200° that takes a lid of about 23 mm.
+- **The stop** is weaker than at 180°: only the lid's rear edge touches the bottom's wall.
 - **On a table** the lid's front edge touches first, at about 188° for a case 87 mm deep. Further only works in the hand or over the table's edge.
 
 ## Next

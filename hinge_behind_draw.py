@@ -22,10 +22,8 @@ PLACES = [(120, 13.6), (150, 13.6), (180, 13.6), (200, 13.6), (150, 25.0), (200,
 # Rough heights of the real case, from the tool layout.
 REAL = Behind(lid_height=12, bottom_height=24)
 BEYOND = [("K, 180°", REAL),
-          ("190°, axis moved back", replace(REAL, open_angle=190, lean_walls=0)),
-          ("200°, axis moved back", replace(REAL, open_angle=200, lean_walls=0)),
-          ("190°, bottom's wall leans 10°", replace(REAL, open_angle=190)),
-          ("200°, bottom's wall leans 20°", replace(REAL, open_angle=200, slot_lean=50))]
+          ("190°, slot 60° forward", replace(REAL, open_angle=190, slot_lean=60)),
+          ("200°, slot 75° forward", replace(REAL, open_angle=200, slot_lean=75))]
 
 
 def sections(ax: Any, h: Behind, angle: float, out: float, title: str) -> None:
@@ -90,19 +88,20 @@ def main() -> None:
 
     fig, grid = plt.subplots(2, len(PLACES), figsize=(20, 9))
     for (over, under), (angle, high) in zip(grid.T, PLACES):
-        h = Behind(open_angle=angle, lid_height=high, bottom_height=high, lean_walls=0)
+        h = Behind(open_angle=angle, lid_height=high, bottom_height=high)
         sections(over, h, 0, 0, f"opens {angle:g}°, halves {high:g} mm high\nsticks out {h.stick_out:.1f} mm")
         sections(under, h, angle, 0, "")
     fig.tight_layout()
     fig.savefig(OUT / "placement.png", dpi=90)
 
-    fig, grid = plt.subplots(2, len(BEYOND), figsize=(18, 10))
-    for (over, under), (name, h) in zip(grid.T, BEYOND):
+    fig, grid = plt.subplots(3, len(BEYOND), figsize=(11, 14))
+    for (over, middle, under), (name, h) in zip(grid.T, BEYOND):
         sections(over, h, 0, 0, f"{name}\nsticks out {h.stick_out:.1f} mm")
         sections(under, h, h.open_angle, 0, "")
-        for ax in (over, under):
-            ax.set_xlim(-11, 15)
-            ax.set_ylim(-26, 13)
+        sections(middle, h, h.insertion_angle, 4.5, f"going in at {h.insertion_angle:g}°")
+        for ax, top in ((over, 13), (middle, 19), (under, 5)):
+            ax.set_xlim(-14, 19)
+            ax.set_ylim(top - 33, top)
     fig.tight_layout()
     fig.savefig(OUT / "beyond180.png", dpi=90)
 
