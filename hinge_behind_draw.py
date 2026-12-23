@@ -1,7 +1,8 @@
-"""Drawings of the hinge that sticks out behind: open180.png and placement.png.
+"""Drawings of the hinge that sticks out behind: open180.png, placement.png and beyond180.png.
 
   uv run hinge_behind_draw.py
 """
+from dataclasses import replace
 from typing import Any
 
 import matplotlib
@@ -17,6 +18,14 @@ from hinge_shapes import mesh, turn
 VERSIONS = [("K: slot hidden", Behind()),
             ("L: prints without support", Behind(insertion_angle=90, chin=45))]
 PLACES = [(120, 13.6), (150, 13.6), (180, 13.6), (200, 13.6), (150, 25.0), (200, 25.0)]
+
+# Rough heights of the real case, from the tool layout.
+REAL = Behind(lid_height=12, bottom_height=24)
+BEYOND = [("K, 180°", REAL),
+          ("190°, axis moved back", replace(REAL, open_angle=190, lean_walls=0)),
+          ("200°, axis moved back", replace(REAL, open_angle=200, lean_walls=0)),
+          ("190°, bottom's wall leans 10°", replace(REAL, open_angle=190)),
+          ("200°, bottom's wall leans 20°", replace(REAL, open_angle=200, slot_lean=50))]
 
 
 def sections(ax: Any, h: Behind, angle: float, out: float, title: str) -> None:
@@ -81,11 +90,21 @@ def main() -> None:
 
     fig, grid = plt.subplots(2, len(PLACES), figsize=(20, 9))
     for (over, under), (angle, high) in zip(grid.T, PLACES):
-        h = Behind(open_angle=angle, lid_height=high, bottom_height=high)
+        h = Behind(open_angle=angle, lid_height=high, bottom_height=high, lean_walls=0)
         sections(over, h, 0, 0, f"opens {angle:g}°, halves {high:g} mm high\nsticks out {h.stick_out:.1f} mm")
         sections(under, h, angle, 0, "")
     fig.tight_layout()
     fig.savefig(OUT / "placement.png", dpi=90)
+
+    fig, grid = plt.subplots(2, len(BEYOND), figsize=(18, 10))
+    for (over, under), (name, h) in zip(grid.T, BEYOND):
+        sections(over, h, 0, 0, f"{name}\nsticks out {h.stick_out:.1f} mm")
+        sections(under, h, h.open_angle, 0, "")
+        for ax in (over, under):
+            ax.set_xlim(-11, 15)
+            ax.set_ylim(-26, 13)
+    fig.tight_layout()
+    fig.savefig(OUT / "beyond180.png", dpi=90)
 
 
 if __name__ == "__main__":

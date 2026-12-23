@@ -9,8 +9,10 @@ rear wall, seen from the axis:
                   bevel_share of the height of lid and bottom, which limits how deep the
                   axis can lie; a hinge that fits under them entirely is flush.
   180 deg         no bevels; the axis lies in the rear wall. The rear walls meet, flat.
-  over 180 deg    the axis lies behind the wall, or the lower of lid and bottom would
-                  hit the other's wall.
+  over 180 deg    lean_walls=1: the bottom's rear wall leans inward, by what goes past 180
+                  less lid_lean. The axis stays in line with the lid's straight wall.
+                  lean_walls=0: straight walls. The axis lies behind them, or the lower of
+                  lid and bottom would hit the other's wall.
 
 Ears and knuckle are plain cylinders. Where they leave the wall their undersides, as
 printed, would start out level; from 180 deg a tangent at `chin` degrees from vertical
@@ -54,6 +56,8 @@ class Behind(Hinge):
     lid_height: float = 13.6        # outside, above the parting plane
     bottom_height: float = 13.6     # outside, below it
     bevel_share: float = 0.5        # of those heights that a bevel may take
+    lean_walls: float = 1           # over 180 degrees: 1 leans the bottom's rear wall, 0 moves the axis back
+    lid_lean: float = 0             # degrees of that lean given to the lid; uncovers the slot
     chin: float = 80                # overhang where ears and knuckle leave the wall
 
     # ------------------------------------------------ where the axis lies
@@ -62,11 +66,28 @@ class Behind(Hinge):
         """Angles of the bevels of lid and bottom; none from 180 degrees."""
         return (self.lid_bevel, self.open_angle - self.lid_bevel) if self.open_angle < 180 else (0.0, 0.0)
 
+    def wall_lean(self, up: int) -> float:
+        """Degrees the rear wall of the lid (up=1) or bottom (up=-1) leans inward."""
+        if self.open_angle <= 180 or not self.lean_walls:
+            return 0.0
+        return self.lid_lean if up > 0 else self.open_angle - 180 - self.lid_lean
+
+    def chin_of(self, up: int) -> float:
+        """The tangent runs on to a leaning wall. Level there, or the lid needs a larger opening."""
+        return 90.0 if self.wall_lean(up) else self.chin
+
+    def outside(self, up: int) -> CrossSection:
+        """Everything behind the rear wall of the lid (up=1) or the bottom (up=-1)."""
+        far, y = 50.0, self.wall_y
+        slope = far * float(np.tan(np.radians(self.wall_lean(up))))
+        high, low = (y - slope if up > 0 else y), (y - slope if up < 0 else y)
+        return CrossSection([[(y, 0), (low, -far), (far, -far), (far, far), (high, far)]])
+
     @property
     def wall_y(self) -> float:
         """Rear wall of the case; the hinge sticks out radius - wall_y."""
         if self.open_angle >= 180:
-            half = np.radians(self.open_angle - 180) / 2
+            half = np.radians(self.open_angle - 180) / 2 if not self.lean_walls else 0.0
             return -min(self.lid_height, self.bottom_height) * float(np.tan(half))
         return min(self.radius, *(self.bevel_share * high / float(np.tan(np.radians(b)))
                                   for high, b in zip((self.lid_height, self.bottom_height), self.bevels)))
@@ -77,24 +98,26 @@ class Behind(Hinge):
 
     def bevel(self, up: int, half: float = 200) -> Manifold:
         if self.open_angle >= 180:
-            return Manifold()
+            side = CrossSection([[(-50, 0), (50, 0), (50, 50), (-50, 50)]])
+            behind = self.outside(up) ^ (side if up > 0 else side.mirror((0, 1)))
+            return self.solid(behind, -half, half) if self.wall_lean(up) else Manifold()
         far = self.radius + 5
         z = up * float(np.tan(np.radians(self.bevels[0 if up > 0 else 1]))) * far
         wedge = [(0.0, 0.0), (far, 0.0), (far, z)]
         return along_x(wedge if up > 0 else wedge[::-1], -half, half)
 
     # ------------------------------------------------ outlines, in the YZ plane
-    def tip(self, r: float) -> float:
+    def tip(self, r: float, up: int) -> float:
         """Height above or below the parting plane at which the chin meets the wall."""
-        c = np.radians(self.chin)
+        c = np.radians(self.chin_of(up))
         return float((r - self.wall_y * np.cos(c)) / np.sin(c))
 
     def outline(self, r: float, up: int) -> CrossSection:
         """Of the knuckle (up=1) or an ear (up=-1): a cylinder that runs on into the wall."""
         if self.open_angle < 180:
             return CrossSection.circle(r, 180)      # it rests on the bevel
-        y, z = self.wall_y, up * self.tip(r)
-        root = [(y, 0.0), (y, z), (y - 2, z), (y - 2, 0.0)]
+        y, z = self.wall_y, up * self.tip(r, up)
+        root = [(y, 0.0), (y, z), (y - 3, z + up * 3 / np.tan(np.radians(self.chin_of(up)))), (y - 3, 0.0)]
         shape = CrossSection.batch_hull([CrossSection.circle(r, 180), outline(root if up > 0 else root[::-1])])
         # The arm may not cut the corner through the other half.
         other = [(-50.0, 0.0), (y, 0.0), (y, -up * 50.0), (-50.0, -up * 50.0)]
@@ -105,12 +128,10 @@ class Behind(Hinge):
         """Room for the knuckle in the bottom (up=1) or for an ear in the lid (up=-1).
 
         Seen from the half it is cut in: all that passes as the lid opens and comes out."""
-        far = 50.0
-        behind = CrossSection([[(self.wall_y, -far), (far, -far), (far, far), (self.wall_y, far)]])
         turns = np.linspace(0, -up * self.open_angle, int(self.open_angle) + 1)
         out_way = self.way_out if up > 0 else self.way_out + self.insertion_angle + 180
         room = CrossSection()
-        for part in (CrossSection.circle(r, 180), self.outline(r, up) ^ behind):
+        for part in (CrossSection.circle(r, 180), self.outline(r, up) ^ self.outside(up)):
             part = part.hull().offset(self.radial_gap, quality=180)
             there = part.rotate(-up * self.insertion_angle if up > 0 else 0)
             room += swept(part, turns) + CrossSection.batch_hull([there, shift(there, 25, out_way)])
