@@ -146,22 +146,22 @@ Model in `latch.py`; angles chosen, not printed. How it holds the case shut is l
 - The hinge turned inside out. The latch lies in a recess in the lid's front, flush with it, and is as wide as the recess (40 mm).
 - Fixed cones on the side walls of the recess point inward, into hollows in the ends of the latch. The slots are in the latch.
 - The axis is 4.25 mm above the parting plane, so cones and hollows are entirely in the lid. Size and snap are those of the hinge.
-- All outlines are circles and lines tangent to them. Latch: a circle of 8 mm, its front face, and a 45° line down to the plate. Recess: a circle 0.25 mm larger, the stop, and a straight back. At the insertion angle the 45° line lies along that back.
+- The outlines are circles and lines tangent to them. Latch: a circle of 8 mm, its front face, and a 45° line down to the plate; a flat along the top edge makes a corner with the front, 0.14 mm outside the circle. Recess: a circle 0.25 mm clear of that corner, the stop, and a straight back.
 
 | | |
 |---|---|
 | Insertion angle | -45°: swung inward, with the lid open or loose |
 | Tilt of the cones' flats | 45°, top to the rear; the most that prints without support |
 | Slot in the latch | at 90° to its body; faces the back of the recess when closed, so it does not show |
-| Swing | 110°, stopped by the lid above the recess |
+| Swing | 110°, stopped by the lid above the recess; with the clearance it touches at about 114° |
 
 **Why it stops at 110°:** at 135°, half a turn from the insertion angle, slot and flats line up again. The lid above the recess stops the latch before that, and also blocks the way out. Hold in mm:
 
 | stop | closed | 30° | 60° to 80° | 90° | 100° | 110° | 120° | lid's front edge |
 |---|---|---|---|---|---|---|---|---|
-| 100° | 2.1 | 2.8 | over 4 | 4.9 | 4.2 | | | 2.7 mm |
-| **110°** | 2.1 | 2.8 | over 4 | 4.9 | 4.2 | 3.6 | | 1.8 mm |
-| 120° | 2.1 | 2.8 | 3.6 or more | 4.9 | 4.2 | 3.6 | 3.3 | 0.5 mm |
+| 100° | 2.1 | 2.8 | over 4 | 4.9 | 4.2 | | | 2.6 mm |
+| **110°** | 2.1 | 2.8 | over 4 | 4.9 | 4.2 | 3.6 | | 1.6 mm |
+| 120° | 2.1 | 2.8 | 3.6 or more | 4.9 | 4.2 | 3.6 | 3.3 | 0.4 mm |
 | none, open at the top (180°) | 2.1 | 2.8 | 2.8 | 2.1 | 1.7 | 2.5 | 3.3 | |
 
 Tried before:
@@ -173,7 +173,7 @@ Tried before:
 **Printing**, without support:
 
 - **Lid, upside down:** the cones grow out of the side walls at 45° and their flats lean 45°. In layers of 0.2 mm nothing reaches more than 0.21 mm past the layer below, and nothing starts in the air.
-- **Latch, on its front:** the round top edge starts level with the bed, so its second layer reaches 0.6 to 0.8 mm out. Expect that edge to be a bit rough. A 45° line there instead of the circle would print cleanly, but needs 0.33 mm more room all round.
+- **Latch, on its front:** the flat along the top edge overhangs 60°, which is good enough there because nothing depends on its exact size. A fully round edge would start level with the bed.
 
 Still unsure: the ends of the latch are backed by a solid bar and the cones by the lid's walls, so both give less than the hinge's ears. The same overlaps may snap harder.
 

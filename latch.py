@@ -42,6 +42,7 @@ class Latch:
     swing: float = 110              # its front then lies against the lid above the recess
     plate: float = 3.5              # thickness below the axis
     length: float = 14              # of the plate, below the axis
+    edge: float = 60                # overhang of the flat along the top edge, printed on its front
     root: float = 45                # slope of the line from the knuckle to the plate's inner side
     lid_height: float = 12          # outside, above the parting plane
     axis_height: float = 4.25       # above the parting plane
@@ -58,22 +59,28 @@ class Latch:
         return -90 - self.flat_tilt
 
     # ------------------------------------------------ outlines, in the YZ plane
+    @property
+    def corner(self) -> tuple[float, float]:
+        """Where the flat along the latch's top edge meets its front; just outside the circle."""
+        r = self.snap.radius
+        return -r, r * float(np.tan(np.radians(90 - self.edge) / 2))
+
     @cached_property
     def profile(self) -> CrossSection:
-        """Of the closed latch: a circle, its front face tangent to it, and at the back a
-        tangent line down to the plate."""
+        """Of the closed latch: a circle, its front face tangent to it, a flat along the
+        top edge so that it prints on its front, and at the back a tangent line to the plate."""
         r, a = self.snap.radius, np.radians(self.root)
         inner = self.plate - r
         # Where the tangent touching the circle at -root degrees meets the plate's inner side.
         z = -(r - inner * float(np.cos(a))) / float(np.sin(a))
-        neck = CrossSection.batch_hull([CrossSection.circle(r, 180), CrossSection([[(-r, z), (inner, z), (inner, z + 0.01)]])])
+        neck = CrossSection.batch_hull([CrossSection.circle(r, 180), CrossSection([[(-r, z), (inner, z), self.corner]])])
         return neck + CrossSection.square((self.plate, self.length)).translate((-r, -self.length))
 
     @cached_property
     def pocket(self) -> CrossSection:
-        """Recess: a circle around the knuckle; tangent to it the stop above, against which
+        """Recess: a circle that clears the latch's corner; tangent to it the stop above, against which
         the latch's front lies at swing, and the back, straight down."""
-        r, far = self.snap.radius + self.snap.radial_gap, 60.0
+        r, far = float(np.hypot(*self.corner)) + self.snap.radial_gap, 60.0
         a = np.radians(180 - self.swing)
         y, z = r * float(np.cos(a)), r * float(np.sin(a))
         room = outline([(y, z), (y - far * float(np.sin(a)), z + far * float(np.cos(a))), (-far, -far), (r, -far), (r, 0)])
@@ -160,9 +167,9 @@ def check(l: Latch) -> list[Check]:
     steep = overhang(l.lid.rotate((180, 0, 0)))
     out.append(Check("lid prints without support", steep < 0.1, f"{steep:.2f} mm2 leans more than 46 deg, upside down"))
     # Lying on its front: -y becomes down.
-    steep = overhang(l.latch.rotate((90, 0, 0)))
-    out.append(Check("latch prints without support", True if steep < 0.1 else None,
-                     f"{steep:.2f} mm2 leans more than 46 deg, on its front"))
+    steep = overhang(l.latch.rotate((90, 0, 0)), max(45, l.edge) + 1)
+    out.append(Check("latch prints without support", steep < 0.1,
+                     f"{steep:.2f} mm2 leans more than the {l.edge:g} deg of its top edge, on its front"))
     return out
 
 
