@@ -12,6 +12,8 @@ This stage is the **negative model**: the voids the tools occupy inside the box.
 - `parts.py` has one function per tool, each returning that tool's void in its own local frame.
 - `layout.py` places the voids, checks spacing, and exports the negative (`negative.step`, `negative.stl`), the label text (`labels.step`, `labels.stl`) and both combined (`negative_labels.stl`).
 - `preview.py` renders `negative_preview.png` from the STL.
+- `HINGE_LAYOUT.md` describes the agreed layout for the case with hinges and a clasp. It is not built yet; `layout.py` still makes the layout for a plain rectangular case.
+- `hinge_layout.py` plans that layout in 2D for any hinge and clasp size, and writes `hinge_layout.png` and `hinge_layout.csv` (positions).
 
 ## Run
 
