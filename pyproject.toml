@@ -18,6 +18,11 @@ case = [
 dev = [
     "mypy",
 ]
+# hinge_layout.py only
+plan = [
+    "shapely",
+    "matplotlib",
+]
 # preview.py only
 preview = [
     "trimesh",
