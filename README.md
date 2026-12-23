@@ -74,6 +74,8 @@ uv run latch.py                                     # how the latch attaches to 
 uv run latch_draw.py                                # drawing of it
 uv run latch_flex.py                                # latch with flexing ears: test pair
 uv run latch_flex_draw.py                           # drawings of it
+uv run latch_catch.py                               # the same latch with what holds the case shut: three test pieces
+uv run latch_catch_draw.py                          # drawing of it
 ```
 
-Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/` and `case/latch_flex/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/` and `case/latch_catch/`. To keep a setting, change its default in `Hinge`.

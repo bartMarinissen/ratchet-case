@@ -203,10 +203,25 @@ Model in `latch_flex.py`, output in `case/latch_flex/`; not printed. For PETG. A
 - These are plain beam formulas with 2000 MPa for printed PETG; not tested.
 - The plate is 23 mm long below the axis, for the legs. A thinner ear or longer slit makes it softer.
 
+### Holding the case shut
+
+Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. Output in `case/latch_catch/`: lid, latch and a piece of the bottom half. Not printed.
+
+![Teeth and catch](case/latch_catch/catch.png)
+
+- **Teeth carry the pull.** One on each side of the recess, 2 mm deep with faces at 45°, in a notch in the latch's side edge. Nothing flexes there. The faces curve about the axis, so a pull does not swing the latch open. Tips and notches have a radius of 0.5 mm.
+- **A catch keeps the latch from swinging open.** A post on the box sticks through the latch, between two prongs with a ball each, that click into dimples in the post. To open, pull at the bottom edge.
+- **Prongs:** 0.8 mm wide, as thick as the latch, fixed at both ends. The ends turn out by 60°, so a prong bows without being stretched. Full thickness all along: thinned from the back, they also twist.
+- **Post:** a hexagon from the front; its underside slopes, 51° from upright, to print without support.
+- **Ears:** the slits are 17 mm deep here, not 19, which keeps their foot away from the notches. The legs are 4.0 mm, not 4.5, to make up for the shorter length.
+- **Calculated** with 3D finite elements, 2000 MPa and friction 0.3, not tested: ears 1.7% strain at the foot of the slit while going on, about 15 N per ear; prongs 1.6% at the ball, 1.4% in the corners, about 5 N at the bottom edge to open. The beam formula in the checks says 25 N per ear, because it leaves out that the foot gives.
+- **At 100 N on the case** the tip of the notch sees about 43 MPa, close to what PETG takes. That is pessimistic, since the tooth was taken as rigid, but it is the weakest spot.
+- **To tune after printing:** `click`, how far each prong bends (0.25 mm).
+
 ## Next
 
 1. Print the test pair, `test_bottom.stl` and `test_lid.stl`.
-2. Print the latch's test pairs, from `case/latch_flex/` and `case/latch_slot-less/`, then design how it holds the case shut.
+2. Print the latch's three test pieces, from `case/latch_catch/`, and tune the click.
 3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
 
 The commands are in the [README](README.md#hinge).
