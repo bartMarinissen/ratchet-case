@@ -50,16 +50,16 @@ def along(ax: Any, l: Latch) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     l = Latch()
-    fig = plt.figure(figsize=(17, 11))
-    grid = fig.add_gridspec(2, 4)
+    fig = plt.figure(figsize=(21, 11))
+    grid = fig.add_gridspec(2, 5)
     section(fig.add_subplot(grid[0, 0]), l, l.insertion_angle, 8, f"going on at {l.insertion_angle:g}°\nlid open or loose")
-    for col, (angle, name) in enumerate(((0, "closed"), (60, "60°"), (l.swing, f"{l.swing:g}°, against the stop")), 1):
+    for col, (angle, name) in enumerate(((l.insertion_angle, "fully on"), (0, "closed"), (60, "60°"), (l.swing, f"{l.swing:g}°, against the stop")), 1):
         held = hold(l, angle)
         section(fig.add_subplot(grid[0, col]), l, angle, 0,
                 f"{name}\nhold {f'{held:.1f}' if held < 9 else 'over 4'} mm")
     corner(fig.add_subplot(grid[1, 0]), l, 0)
     corner(fig.add_subplot(grid[1, 1]), l, l.swing)
-    along(fig.add_subplot(grid[1, 2:]), l)
+    along(fig.add_subplot(grid[1, 2:4]), l)
     fig.tight_layout()
     fig.savefig(OUT / "latch.png", dpi=100)
 

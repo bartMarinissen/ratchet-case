@@ -25,10 +25,10 @@ from pathlib import Path
 import numpy as np
 from manifold3d import CrossSection, Manifold
 
-from hinge_behind import cut, shift, swept
+from hinge_behind import cut
 from hinge_escape import escape, jaws
 from hinge_flats import Check, Hinge, flats_blocked, overhang, points_blocked, show
-from hinge_shapes import both, box, export, go, turn
+from hinge_shapes import both, box, export, go, outline, turn
 
 OUT = Path(__file__).parent / "case" / "latch_test"
 
@@ -42,7 +42,7 @@ class Latch:
     swing: float = 110              # its front then lies against the lid above the recess
     plate: float = 3.5              # thickness below the axis
     length: float = 14              # of the plate, below the axis
-    chin: float = 45                # overhang of the top edge, with the latch printed on its front
+    root: float = 45                # slope of the line from the knuckle to the plate's inner side
     lid_height: float = 12          # outside, above the parting plane
     axis_height: float = 4.25       # above the parting plane
     side_wall: float = 6            # test pair: lid beside the recess
@@ -59,24 +59,25 @@ class Latch:
 
     # ------------------------------------------------ outlines, in the YZ plane
     @cached_property
-    def outlines(self) -> tuple[CrossSection, CrossSection]:
-        """Knuckle and plate, each convex. The knuckle has a flat chin so it prints on its front."""
-        r = self.snap.radius
-        half = np.radians(90 - self.chin) / 2
-        z = r * float(np.tan(half))
-        chin = CrossSection.batch_hull([CrossSection.circle(r, 180), CrossSection.square((0.01, z)).translate((-r, 0))])
-        return chin, CrossSection.square((self.plate, self.length)).translate((-r, -self.length))
+    def profile(self) -> CrossSection:
+        """Of the closed latch: a circle, its front face tangent to it, and at the back a
+        tangent line down to the plate."""
+        r, a = self.snap.radius, np.radians(self.root)
+        inner = self.plate - r
+        # Where the tangent touching the circle at -root degrees meets the plate's inner side.
+        z = -(r - inner * float(np.cos(a))) / float(np.sin(a))
+        neck = CrossSection.batch_hull([CrossSection.circle(r, 180), CrossSection([[(-r, z), (inner, z), (inner, z + 0.01)]])])
+        return neck + CrossSection.square((self.plate, self.length)).translate((-r, -self.length))
 
     @cached_property
     def pocket(self) -> CrossSection:
-        """All that the latch passes, swinging and going on, with clearance."""
-        room = CrossSection()
-        for part in self.outlines:
-            part = part.offset(self.snap.radial_gap, quality=180)
-            there = part.rotate(-self.insertion_angle)
-            room += swept(part, np.arange(-min(0.0, self.insertion_angle), -self.swing - 0.5, -1.0))
-            room += CrossSection.batch_hull([there, shift(there, 25, self.way_off)])
-        return room
+        """Recess: a circle around the knuckle; tangent to it the stop above, against which
+        the latch's front lies at swing, and the back, straight down."""
+        r, far = self.snap.radius + self.snap.radial_gap, 60.0
+        a = np.radians(180 - self.swing)
+        y, z = r * float(np.cos(a)), r * float(np.sin(a))
+        room = outline([(y, z), (y - far * float(np.sin(a)), z + far * float(np.cos(a))), (-far, -far), (r, -far), (r, 0)])
+        return room + CrossSection.circle(r, 180)
 
     # ------------------------------------------------ parts
     def at_end(self, m: Manifold) -> Manifold:
@@ -95,9 +96,8 @@ class Latch:
     def latch(self) -> Manifold:
         """Closed, in place."""
         h = self.snap
-        knuckle, plate = self.outlines
         holes = self.at_end(h.cone(h.hollow_r, h.cone_gap) + h.slot())
-        return self.solid(knuckle + plate, self.width / 2 - h.side_gap) - both(turn(holes, self.flat_tilt - self.insertion_angle))
+        return self.solid(self.profile, self.width / 2 - h.side_gap) - both(turn(holes, self.flat_tilt - self.insertion_angle))
 
     @cached_property
     def block(self) -> Manifold:
@@ -130,12 +130,6 @@ def hold(l: Latch, angle: float) -> float:
                   jaws(latch ^ CrossSection.circle(h.radius + 0.01, 180), 90))
 
 
-def corner_lost(l: Latch) -> float:
-    """mm2 cut from the lid behind the recess, to let the latch swing inward."""
-    deep = l.snap.radius * 1.2
-    return float((l.pocket ^ CrossSection.square((20, 20)).translate((deep, -l.axis_height))).area())
-
-
 def lip(l: Latch) -> float:
     """Height of the lid's front edge above the recess, which stops the latch."""
     front = l.pocket ^ CrossSection.square((0.01, 40)).translate((-l.snap.radius, 0))
@@ -146,8 +140,8 @@ def check(l: Latch) -> list[Check]:
     out: list[Check] = []
     for name, m in (("lid", l.lid), ("latch", l.latch)):
         out.append(Check(f"{name} is one solid", len(m.decompose()) == 1, f"{m.volume() / 1000:.1f} cm3"))
-    hit, at = max(((turn(l.latch, a) ^ l.lid).volume(), a) for a in np.arange(0, l.swing + 0.5, 1.0))
-    out.append(Check(f"swings freely to {l.swing:g} deg", hit < 0.05, f"worst overlap {hit:.3f} mm3 at {at:.0f} deg"))
+    hit, at = max(((turn(l.latch, a) ^ l.lid).volume(), a) for a in np.arange(min(0.0, l.insertion_angle), l.swing + 0.5, 1.0))
+    out.append(Check(f"swings freely, {min(0.0, l.insertion_angle):g} to {l.swing:g} deg", hit < 0.05, f"worst overlap {hit:.3f} mm3 at {at:.0f} deg"))
     hit = (turn(l.latch, l.swing + 6) ^ l.lid).volume()
     out.append(Check(f"stops past {l.swing:g} deg", True if hit > 1 else None, f"overlap {hit:.0f} mm3 six degrees further"))
     there = turn(l.latch, l.insertion_angle)
@@ -163,8 +157,6 @@ def check(l: Latch) -> list[Check]:
     out.append(Check("squeezes just before home, not at home", on[0] < 0.05 and on[1] > 0.1 and on[2] < 0.05,
                      ", ".join(f"{v:.2f}" for v in on) + " mm3 at 0, 0.3 and 9 mm from home"))
     out.append(Check("stop is thick enough", lip(l) >= 1.5, f"front edge of the lid above the latch: {lip(l):.1f} mm"))
-    lost = corner_lost(l)
-    out.append(Check("lid whole behind the recess", True if lost < 0.01 else None, f"{lost:.1f} mm2 cut away"))
     steep = overhang(l.lid.rotate((180, 0, 0)))
     out.append(Check("lid prints without support", steep < 0.1, f"{steep:.2f} mm2 leans more than 46 deg, upside down"))
     # Lying on its front: -y becomes down.

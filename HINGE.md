@@ -146,6 +146,7 @@ Model in `latch.py`; angles chosen, not printed. How it holds the case shut is l
 - The hinge turned inside out. The latch lies in a recess in the lid's front, flush with it, and is as wide as the recess (40 mm).
 - Fixed cones on the side walls of the recess point inward, into hollows in the ends of the latch. The slots are in the latch.
 - The axis is 4.25 mm above the parting plane, so cones and hollows are entirely in the lid. Size and snap are those of the hinge.
+- All outlines are circles and lines tangent to them. Latch: a circle of 8 mm, its front face, and a 45° line down to the plate. Recess: a circle 0.25 mm larger, the stop, and a straight back. At the insertion angle the 45° line lies along that back.
 
 | | |
 |---|---|
@@ -167,7 +168,12 @@ Tried before:
 
 - **Outward insertion angles** (45° to 90°): the slot shows from the front.
 - **Swinging 180°**: with upright flats the latch lifts out at 135° (hold 0.2 mm); 30° tilt gives 1.0 mm at the weakest point, 45° gives 1.7 mm.
-- **Insertion at -30°**: closed hold drops to 1.0 mm. Beyond about -47° the latch needs a corner cut from the lid behind the recess.
+- **Insertion at -30°**: closed hold drops to 1.0 mm. Beyond about -47° the latch runs into the lid behind the recess.
+
+**Printing**, without support:
+
+- **Lid, upside down:** the cones grow out of the side walls at 45° and their flats lean 45°. In layers of 0.2 mm nothing reaches more than 0.21 mm past the layer below, and nothing starts in the air.
+- **Latch, on its front:** the round top edge starts level with the bed, so its second layer reaches 0.6 to 0.8 mm out. Expect that edge to be a bit rough. A 45° line there instead of the circle would print cleanly, but needs 0.33 mm more room all round.
 
 Still unsure: the ends of the latch are backed by a solid bar and the cones by the lid's walls, so both give less than the hinge's ears. The same overlaps may snap harder.
 
