@@ -184,22 +184,16 @@ Still unsure: the ends of the latch are backed by a solid bar and the cones by t
 Model in `latch_flex.py`, output in `case/latch_flex/`; not printed. For PETG. Angles, stop and outlines are those of "slot-less".
 
 ![Latch and lid](case/latch_flex/parts.png)
-![Going on, and the bars](case/latch_flex/working.png)
+![Going on, and the flange](case/latch_flex/working.png)
 
-- Two slits in the front of the latch, 2.3 mm wide and 18 mm down from the axis, cut its ends loose. Each end is an ear on a leg 4.4 mm thick that bends inward.
+- Two slits in the front of the latch, 2.3 mm wide and 19 mm down from the axis, cut its ends loose. Each end is an ear on a leg 5.3 mm thick that bends inward.
 - **Snap:** the slots get less deep towards the hollows. That pushes each ear in by 0.8 mm, most at 1 mm from home; there it springs back. This is the only snap: the flats pass the slots with 0.35 mm of room on each side.
-- **Bars on the lid** keep the slits from closing: two in each slit, 2.0 mm thick and at 45°, one above and one below the axis. At -45° they run along two grooves in the ear's inner face, so there the ear can flex. On the closed latch they cross the grooves and bear on the solid ear, and it can move only 0.1 mm.
-- **Why the bars matter:** cones and hollows are at 45°, so any pull on the latch also pushes the ears in.
-- **Shape of the bars:** found with a solver, for the largest area that blocks the ear when closed, given that all the bars pass over while the ear flexes must become a groove. Blocking area per ear, closed:
-
-  | | area |
-  |---|---|
-  | first version, one wedge from the roof | 4.1 mm² |
-  | **two bars that end level with the axis** | 8.3 mm² |
-  | the same bars at full length | 11 to 12 mm²; the lower one is then about 8 mm long and easily breaks |
-
-- **Strain** about 1.6% at the foot of the leg, and about 20 N to flex one ear. Both by a plain beam formula with 2000 MPa for printed PETG; not tested.
-- The plate is 22 mm long below the axis, for the legs. A thinner ear or longer slit makes it softer.
+- **A flange on the lid** sits in each slit and keeps it from closing: a convex wedge of 45°, 2.0 mm thick, that points at the axis from the rear top corner of the recess. At -45° it lies over a dip of the same shape in the ear, so there the ear can flex. From closed on it faces solid ear, and the ear can move only 0.1 mm.
+- **Why the flange matters:** cones and hollows are at 45°, so any pull on the latch also pushes the ears in.
+- **Why this shape:** all that the flange covers while the latch goes on must be a dip, and a dip does not block. From there to closed the latch turns 45°, so a wedge of 45° about the axis has then just left its dip, and all of it blocks: 5.1 mm² per ear closed, 6 mm² from 15° on. A wider wedge, or a tip past the axis, adds nothing when closed. It points the way the latch goes on, so its dip needs no extra width.
+- **Tried before:** a smaller wedge from the roof (4.1 mm²), and two bars across two grooves (8.3 mm²), dropped as too fiddly.
+- **Strain** about 1.8% at the foot of the leg, and about 30 N to flex one ear. Both by a plain beam formula with 2000 MPa for printed PETG; not tested.
+- The plate is 23 mm long below the axis, for the legs. A thinner ear or longer slit makes it softer.
 
 ## Next
 
