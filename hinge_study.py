@@ -99,7 +99,7 @@ def maps(h: Hinge, rows: list[Row]) -> None:
     def grid(name: str) -> np.ndarray:
         return np.array([getattr(r, name) for r in rows]).reshape(len(LEANS), len(ANGLES)).T
     edge = (LEANS[0] - 2.5, LEANS[-1] + 2.5, ANGLES[0] - 2.5, ANGLES[-1] + 2.5)
-    designed = h.radius * math.tan(math.radians(h.open_angle / 2))
+    designed = h.radius * math.tan(math.radians(h.lid_bevel))
     shows, cut_away, steep = grid("seen") > h.radial_gap, grid("window") > designed + 0.4, grid("lean") > 45.1
     fine = ~(shows | cut_away | steep)
 
@@ -168,7 +168,7 @@ def cuts(base: Hinge, rows: list[Row]) -> None:
 
 
 def main() -> None:
-    base = one_hinge(sys.argv[1:])
+    base = one_hinge(["open_angle=110", "bevel_shift=0", *sys.argv[1:]])
     pairs = [replace(base, slot_lean=s, insertion_angle=a) for s in LEANS for a in ANGLES]
     with ProcessPoolExecutor(5) as pool:
         rows = list(pool.map(study, pairs, chunksize=6))
