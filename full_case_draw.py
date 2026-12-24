@@ -65,14 +65,14 @@ def main() -> None:
     swung = c.opened(c.from_latch(turn(c.latch.latch, 20)), c.hinge.open_angle - 1)
     tools = [(t.real, TOOL) for t in c.tools]
     fig, axes = plt.subplots(2, 2, figsize=(22, 17))
-    render(axes[0, 0], "Closed", [(c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)], 28, 25)
+    render(axes[0, 0], "Closed", [(c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)], 15, 28)
     render(axes[0, 1], "Open, with the tools in", [(c.bottom, BOX), (opened, LID), (swung, LATCH), (c.labels, INK), *tools], 38, 20)
     render(axes[1, 0], "Bottom and labels, as printed", [(c.bottom, BOX), (c.labels, INK)], 65, 0)
     render(axes[1, 1], "Lid, as printed", [(c.lid.rotate((180, 0, 0)), LID)], 65, 0)
     fig.tight_layout()
     fig.savefig(OUT / "case.png", dpi=80)
 
-    places = [("Middle hinge, latch", 4.5), ("3/8\" 12-point, 13 mm", -58.0), ("Ratchet head", 58.0), ("Beside the hinges", 80.0)]
+    places = [("Middle hinge, latch", 4.5), ("3/8\" 12-point, 13 mm", -58.0), ("Ratchet head", 58.0), ("Beside the hinges, round edges", 80.0)]
     fig, axes = plt.subplots(2, 2, figsize=(20, 11))
     for ax, (title, x) in zip(axes.flat, places):
         for m, color in ((c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)):

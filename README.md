@@ -18,12 +18,22 @@
 ```
 uv run --all-groups full_case.py
 uv run --all-groups full_case_draw.py       # the pictures, case.png and sections.png
+uv run --all-groups full_case_rounding.py   # how far the edges can be rounded, and what limits them
 ```
 
 - 24 mm below the parting plane and 12 mm above it. That leaves 2.15 mm under the ratchet's stud and 1.85 mm above its knob.
 - **The pockets in the lid are wider than the tools.** Sockets stick up to 10 mm out of the bottom, so while the lid turns they would hit the front of a straight pocket. Each pocket is swept along the lid's way: up to about 2.5 mm wider at the front, at the parting plane.
 - The lid has a relief of 0.3 mm over the labels, which stand 0.2 mm proud.
-- Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; chamfer and corners are settings of `Case`.
+- **Round edges**, as large as they go without thinning anything that matters. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support.
+
+  | Edge | Radius | Limit |
+  |---|---|---|
+  | Upright | 8 mm | 8.0: the outer hinges, flush with the rear wall |
+  | Underside | 5 mm | 5.2: the latch's teeth (without them 9.1, the 15 mm socket) |
+  | Top | 2.9 mm | 2.96: the pockets 2 mm from the side walls. Beyond that, the wall at their top corner gets thinner than the 1.85 mm above the ratchet's knob |
+
+  The latch itself is not rounded, so its lower edge stands up to 0.9 mm proud of the round underside: something to pull on.
+- Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; the radii are settings of `Case`.
 - Not printed yet, and neither are the hinge's and latch's test pieces.
 
 ![Sections](case/full/sections.png)

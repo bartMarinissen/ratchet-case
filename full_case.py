@@ -80,8 +80,11 @@ class Tool:
 @dataclass(frozen=True)
 class Case:
     """Settings in mm."""
-    chamfer: float = 1.0        # around the top and the underside
-    corner: float = 4.0         # radius of the upright edges
+    # Radii of the outside edges, as large as full_case_rounding.py finds possible.
+    corner: float = 8.0         # upright edges; more would cut into the hinges
+    round_bottom: float = 5.0   # around the underside; more would cut into the latch's teeth
+    round_lid: float = 2.9      # around the top; more would make the walls beside the pockets thinnest
+    bed_overhang: float = 60    # both of these start on the bed at this overhang, not level with it
     relief: float = 0.3         # depth of the lid's relief over the labels, which stand TEXT_PROUD
     relief_margin: float = 0.4  # around them
     plan: Plan = Plan()
@@ -215,19 +218,24 @@ class Case:
         return union(out)
 
     # ------------------------------------------------ the two halves
-    def slab(self, z0: float, z1: float) -> Manifold:
-        """A half without anything in it; z1 is the outside for the lid, z0 for the bottom."""
-        def layer(inset: float, a: float, b: float) -> Manifold:
-            w, r = self.length - 2 * inset, self.corner - inset
-            flat = CrossSection.square((w - 2 * r, self.depth - 2 * inset - 2 * r)).offset(r, quality=96)
-            return flat.extrude(b - a).translate((-w / 2 + r, inset + r, a))
-        c = self.chamfer
-        return Manifold.batch_hull([layer(0, z0 + c * (z0 < 0), z1 - c * (z1 > 0)), layer(c, z0, z1)])
+    def slab(self, up: int, radius: float, corner: float) -> Manifold:
+        """The lid (up=1) or the bottom (up=-1) as a smooth block. The round edge is an arc that
+        ends upright in the walls, and starts at the bed where it leans bed_overhang."""
+        high = self.latch.lid_height if up > 0 else self.latch.bottom_height
+
+        def layer(inset: float, z: float) -> Manifold:
+            w, d, r = self.length - 2 * inset, self.depth - 2 * inset, max(corner - inset, 0.05)
+            flat = CrossSection.square((w - 2 * r, d - 2 * r)).offset(r, quality=128)
+            return flat.extrude(0.001).translate((-w / 2 + r, inset + r, min(z, high - 0.001)))
+        lean = np.radians(np.linspace(0, self.bed_overhang, 25))
+        start = high - radius * np.sin(lean[-1])
+        m = Manifold.batch_hull([layer(0, 0), *(layer(float(radius * (1 - np.cos(a))), float(start + radius * np.sin(a))) for a in lean)])
+        return m if up > 0 else m.mirror((0, 0, 1))
 
     @cached_property
     def blocks(self) -> tuple[Manifold, Manifold]:
         """Bottom and lid as smooth blocks."""
-        return self.slab(-self.latch.bottom_height, 0), self.slab(0, self.latch.lid_height)
+        return self.slab(-1, self.round_bottom, self.corner), self.slab(1, self.round_lid, self.corner)
 
     @cached_property
     def fitted(self) -> tuple[Manifold, Manifold]:
@@ -347,7 +355,10 @@ def check(c: Case) -> list[Check]:
 
     def printing() -> list[Check]:
         out = []
-        limits = (("bottom, upright", bottom, 61), ("lid, upside down", lid.rotate((180, 0, 0)), 46))
+        most = c.bed_overhang + 1
+        above = lid.rotate((180, 0, 0)).trim_by_plane((0, 0, 1), c.round_lid - l.lid_height)
+        limits = (("bottom, upright", bottom, most), ("lid, upside down", lid.rotate((180, 0, 0)), most),
+                  ("lid above its round edge", above, 46))
         for name, m, limit in limits:
             steep = overhang(m, limit)
             out.append(Check(f"overhang of the {name}", None if steep > 0.5 else True, f"{steep:.1f} mm2 leans more than {limit} deg"))
