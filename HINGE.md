@@ -152,10 +152,99 @@ How far a 0.2 mm layer reaches out past the one below it, at worst:
 
 Under ears and knuckle only the first layer is that bad; the next reaches 0.5 to 0.6 mm.
 
+## Latch: how it attaches to the lid
+
+### Version "slot-less" (locked)
+
+Model in `latch.py`, output in `case/latch_slot-less/`; not printed. How it holds the case shut is left for later: the lower part is only a plain plate.
+
+![The latch on the lid](case/latch_slot-less/latch.png)
+
+- The hinge turned inside out. The latch lies in a recess in the lid's front, flush with it, and is as wide as the recess (40 mm).
+- Fixed cones on the side walls of the recess point inward, into hollows in the ends of the latch. The slots are in the latch.
+- The axis is 4.25 mm above the parting plane, so cones and hollows are entirely in the lid. Size and snap are those of the hinge.
+- The outlines are circles and lines tangent to them. Latch: a circle of 8 mm, its front face, and a 45° line down to the plate; a flat along the top edge makes a corner with the front, 0.14 mm outside the circle. Recess: a circle 0.25 mm clear of that corner, the stop, and a straight back.
+
+| | |
+|---|---|
+| Insertion angle | -45°: swung inward, with the lid open or loose |
+| Tilt of the cones' flats | 45°, top to the rear; the most that prints without support |
+| Slot in the latch | at 90° to its body; faces the back of the recess when closed, so it does not show |
+| Swing | 110°, stopped by the lid above the recess; with the clearance it touches at about 114° |
+
+**Why it stops at 110°:** at 135°, half a turn from the insertion angle, slot and flats line up again. The lid above the recess stops the latch before that, and also blocks the way out. Hold in mm:
+
+| stop | closed | 30° | 60° to 80° | 90° | 100° | 110° | 120° | lid's front edge |
+|---|---|---|---|---|---|---|---|---|
+| 100° | 2.1 | 2.8 | over 4 | 4.9 | 4.2 | | | 2.6 mm |
+| **110°** | 2.1 | 2.8 | over 4 | 4.9 | 4.2 | 3.6 | | 1.6 mm |
+| 120° | 2.1 | 2.8 | 3.6 or more | 4.9 | 4.2 | 3.6 | 3.3 | 0.4 mm |
+| none, open at the top (180°) | 2.1 | 2.8 | 2.8 | 2.1 | 1.7 | 2.5 | 3.3 | |
+
+Tried before:
+
+- **Outward insertion angles** (45° to 90°): the slot shows from the front.
+- **Swinging 180°**: with upright flats the latch lifts out at 135° (hold 0.2 mm); 30° tilt gives 1.0 mm at the weakest point, 45° gives 1.7 mm.
+- **Insertion at -30°**: closed hold drops to 1.0 mm. Beyond about -47° the latch runs into the lid behind the recess.
+
+**Printing**, without support:
+
+- **Lid, upside down:** the cones grow out of the side walls at 45° and their flats lean 45°. In layers of 0.2 mm nothing reaches more than 0.21 mm past the layer below, and nothing starts in the air.
+- **Latch, on its front:** the flat along the top edge overhangs 60°, which is good enough there because nothing depends on its exact size. A fully round edge would start level with the bed.
+
+Still unsure: the ends of the latch are backed by a solid bar and the cones by the lid's walls, so both give less than the hinge's ears. The same overlaps may snap harder.
+
+### Version with flexing ears
+
+Model in `latch_flex.py`, output in `case/latch_flex/`; not printed. For PETG. Angles and stop are those of "slot-less"; the axis is lower and the body thicker.
+
+![Latch and lid](case/latch_flex/parts.png)
+![Side profiles](case/latch_flex/positions.png)
+![Going on, and the flange](case/latch_flex/working.png)
+
+- Two slits in the front of the latch, 2.3 mm wide and 19 mm down from the axis, cut its ends loose. Each end is an ear on a leg that bends inward.
+- **The slits zigzag:** below the ear they jog outward at 30°. So the ear is 6.0 mm thick, for the hollow and the dip behind it, and the leg 4.5 mm.
+- **Snap:** the slots get less deep towards the hollows. That pushes each ear in by 0.8 mm, most at 1 mm from home; there it springs back. This is the only snap: the flats pass the slots with 0.45 mm of room on each side.
+- **A flange on the lid** sits in each slit and keeps it from closing: a convex wedge of 45°, 2.0 mm thick, that points at the axis from the rear top corner of the recess. At -45° it lies over a dip of the same shape in the ear, so there the ear can flex. From closed on it faces solid ear, and the ear can move only 0.1 mm.
+- **Why the flange matters:** cones and hollows are at 45°, so any pull on the latch also pushes the ears in.
+- **Why this shape:** all that the flange covers while the latch goes on must be a dip, and a dip does not block. From there to closed the latch turns 45°, so a wedge of 45° about the axis has then just left its dip, and all of it blocks: 5.1 mm² per ear closed, 6 mm² from 15° on. A wider wedge, or a tip past the axis, adds nothing when closed. It points the way the latch goes on, so its dip needs no extra width.
+- **Tried before:** a smaller wedge from the roof (4.1 mm²), and two bars across two grooves (8.3 mm²), dropped as too fiddly.
+- **Strain** about 1.5% at most, and about 25 N to flex one ear.
+- **The legs carry the whole pull** that keeps the case shut: 21.2 mm² each, about 7 MPa at 100 N on the case. Much of that is bending, because the legs lie in front of the axis; so a thicker body helps most.
+- **Axis 3.0 mm above the lid's edge** (`axis_height`), as low as it can go without cheeks on the lid, which would widen the room the latch takes from the box. The cones reach (1.461 + √(3.046² − 1.461²)) / √2 = 2.92 mm below the axis: half the thickness between the flats, and the radius of a cone at its thick end.
+- **Body 4.7 mm thick** (`plate`), as thick as passes the lid's lower rear corner while going on at -45°: 4 − 0.25 + (4.391 − axis_height) / √2. The numbers are the hinge radius, the clearance and the depth of the recess behind the axis. Thicker, and the model bevels that corner, out of the 2 mm wall to the sockets.
+- **Room taken**, from the front of the box: 8.4 mm in the lid; in the bottom 7 mm at its top edge and 5 mm below that.
+- **Axis lower still, with cheeks:** at 0.25 mm a full 8 mm body fits, with a notch for the lid's corner, and both halves lose about 8.3 mm. Not chosen, because of the cheeks.
+- These are plain beam formulas with 2000 MPa for printed PETG; not tested.
+- The plate is 23 mm long below the axis, for the legs. A thinner ear or longer slit makes it softer.
+
+### Holding the case shut
+
+Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. Output in `case/latch_catch/`: lid, latch and a piece of the bottom half. Not printed.
+
+![Teeth and catch](case/latch_catch/catch.png)
+
+- **Teeth carry the pull.** One on each side of the recess, 2 mm deep with faces at 45°, in a notch in the latch's side edge. The faces curve about the axis, so a pull does not swing the latch open. Tips and notches have a radius of 0.5 mm.
+- **They also pull the lid down.** When closed, the undersides of the teeth overlap the notch faces that rest on them by 0.05 mm (`preload`). Over the last third of the way in, 1.6 mm, that stays the same: there the faces are concentric, so the pull does not swing the latch open. Before that it builds up over ramps of 1 in 12, at the front of the tooth and the rear of the notch, from 0.21 mm of room.
+- **What the 0.05 mm does:** the cones are at 45°, so the pull first pushes the ears in, and they can give 0.12 mm before the flanges stop them. So it takes out the play with a few N, like a spring. Beyond 0.12 mm it gets much stiffer.
+- **The latch's back is flat to the top,** except for the ears and a round strip of 2.5 mm beside each slit (`backing`). The flanges lean on those strips when the ears push against them.
+- **A catch keeps the latch from swinging open.** A post on the box sticks through the latch, between two prongs with a ball each, that click into dimples in the post. To open, pull at the bottom edge.
+- **Prongs:** 0.8 mm wide, as thick as the latch, fixed at both ends. The ends turn out by 60°, so a prong bows without being stretched. Full thickness all along: thinned from the back, they also twist.
+- **Post:** a hexagon from the front; its underside slopes, 51° from upright, to print without support.
+- **Ears:** the slits are 19.55 mm deep, level with the bottom of the slits along the prongs, and 2.25 mm wide, with flanges of 1.95 mm. The ears are 7.0 mm wide, not 6.0, and the legs 5.0 mm, not 4.5.
+- **The slits bend back towards the middle** near their end, by 30° and as far as they jogged out: both slanted parts are 4 mm long from corner to corner. All bends have a radius of 4 mm on the middle line. Going on, the strain is 0.8% at the lowest bend and 1.5% at the slit's end. That end lies away from the notches: about 5.5 mm of material between them.
+- **Width:** 50 mm, not 40. Only the plain area between prongs and ear slits is wider; strain and forces are the same.
+- **Length:** 25.5 mm below the axis, with the teeth at 21.25. The middle of post, prongs and slits is at 10.75, halfway up the latch. That leaves 1.5 mm to the underside of the case, plus the bevel, for a fingernail. Tried and dropped: 5 mm longer, which needed a higher bottom half.
+- **Calculated** with 3D finite elements, 2000 MPa and friction 0.3, not tested: ears 1.5% strain at the end of the slit while going on, about 16 N per ear; prongs 1.6% at the ball, 1.4% in the corners, about 5 N at the bottom edge to open. The beam formula in the checks says 25 N per ear, because it leaves out that the foot gives.
+- **At 100 N on the case** the legs see about 12 MPa and the part between slit and notch about 16. The peak at the notch itself is not known: it came out at 37 to 48 MPa, but right beside the face that was held rigid, which exaggerates it.
+- **To tune after printing:** `click`, how far each prong bends (0.25 mm), and `preload` (0.05 mm).
+
+**Still to be decided: chamfers** on the edges of the latch, and of the recess and post around it. The model has none yet, apart from the bevel for a fingernail.
+
 ## Next
 
 1. Print the flush hinge's test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`.
-2. Design the latch on the same snap-in principle.
+2. Print the latch's three test pieces, from `case/latch_catch/`, and tune the click.
 3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
 
 The commands are in the [README](README.md#hinge).

@@ -76,6 +76,12 @@ The second option sticks out behind the case and opens to 180° or more. `axis_o
 uv run hinge_behind.py                              # build and check the test pair, axis 1 mm out
 uv run hinge_behind.py axis_out=0                   # axis in line with the wall: opens to 180 degrees
 uv run hinge_behind_draw.py                         # drawings of it
+uv run latch.py                                     # how the latch attaches to the lid: test pair
+uv run latch_draw.py                                # drawing of it
+uv run latch_flex.py                                # latch with flexing ears: test pair
+uv run latch_flex_draw.py                           # drawings of it
+uv run latch_catch.py                               # the same latch with what holds the case shut: three test pieces
+uv run latch_catch_draw.py                          # drawing of it
 ```
 
-Output goes to `case/hinge_test_flats/` and, for the second option, `case/hinge_test_behind/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/` and `case/latch_catch/`. To keep a setting, change its default in `Hinge`.

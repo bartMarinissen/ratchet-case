@@ -47,8 +47,12 @@ def hold(h: Hinge, lid_angle: float) -> float:
     cone = (lid ^ CrossSection.circle(h.hollow_r + 0.02, 180)).simplify(0.006)
     pocket = (lid - CrossSection.circle(h.radius + 0.1, 180)).simplify(0.006)
     rigid = bottom + CrossSection.circle(h.radius, 180)
-    both_jaws = jaws(bottom ^ CrossSection.circle(h.radius + 0.01, 180), h.way_out)
+    return escape(cone, pocket, rigid, jaws(bottom ^ CrossSection.circle(h.radius + 0.01, 180), h.way_out))
 
+
+def escape(cone: CrossSection, pocket: CrossSection, rigid: CrossSection,
+           both_jaws: list[tuple[CrossSection, float, float]]) -> float:
+    """Least opening of the jaws that lets the cone out; pocket and rigid may not overlap."""
     def opening(i: int, j: int) -> float:
         """How far the jaws must open with the lid moved by i, j steps."""
         move = (i * STEP, j * STEP)
