@@ -4,9 +4,9 @@ The layout of the case. `full_case.py` builds the case from it ([README](README.
 
 ![layout](hinge_layout.png)
 
-246.9 × 97.2 mm outside, with the flush hinge and the 50 mm latch. **The size is a result, not a limit:** `hinge_layout.py` stacks the rows from the front to the back, so with a bigger hinge the box gets bigger.
+247.5 × 97.2 mm outside, with the flush hinge and the 50 mm latch. **The size is a result, not a limit:** `hinge_layout.py` stacks the rows from the front to the back, so with a bigger hinge the box gets bigger.
 
-At the back, voids stay 6 mm from the outside (`back_edge`): the bevels that let the lid open take 4 mm off there, all along the case, and 2 mm of wall has to be left.
+At the back, voids stay 6 mm from the outside (`back_edge`): the bevels that let the lid open take 4 mm off there, all along the case, and 2 mm of wall has to be left. Behind the 12-points it is 6.3 mm (`twelve_edge`) and at the sides 2.3 mm (`side_edge`): the chamfer of a pocket in the lid, 1.5 mm, and the lid's rim, 0.8 mm. At the front, where only labels come close, it is 2 mm (`edge`).
 
 It is a plan view only, with the spacing rules of `layout.py`: 2 mm between voids, and to hinges and clasp (`WALL`); 1 mm around labels (`LABEL_GAP`). `full_case.py` checks the gaps in 3D.
 
@@ -30,13 +30,14 @@ Seen from above, hinges at the back (top of the picture), clasp at the front.
 
 - **Labels** go below their item, or beside it: right of the extender and the adapter, and right of the driver disk, rotated 90°. A label beside a part slips forward if a hinge is in the way.
 - **Fat ends** face away from the ratchet head, except in the 12-points and the adapter.
-- **Top row:** the 12-points on one level line with equal gaps, against the left hinge; then the extender; then the adapter.
-  - The space left of the extender's thick end is kept clear (16.4 mm).
+- **Top row:** the 12-points on one line with equal gaps, against the left hinge; then the extender; then the adapter.
+  - The line of the 12-points drops 3° to the right (`twelve_tilt`). That puts the 3/8 socket 1.3 mm further forward, and saves 0.2 mm of depth. Level, the 12-points would set the depth; now the adapter does. From 7° on the 1/4 socket would.
+  - The space left of the extender's thick end is kept clear (16.0 mm).
   - The thick end is over the low, large metric sockets; the shaft passes in front of the middle hinge. The adapter, 1 mm thinner, is over the high, small ones.
 - **Metric row:** 15 to 10 mm are aligned at the bottom, 2 mm higher than they could be. 9 to 4 mm are aligned at the top. 9 mm is tucked against 10 mm, which shortens the case. This row sets the length.
 - **Middle:** ratchet, then driver disk. The gaps left of the ratchet, between the two, and right of the disk's label are equal.
 - **Finger cutout:** for the ratchet only, directly behind the neck. The extender does not need one.
-- **Imperial row:** sockets that the clasp or its walls would touch are raised. The ones left of them rise to that height in a straight line, starting from 0 at 9/16. The rest are aligned at the bottom.
+- **Imperial row:** sockets that the clasp or its walls would touch are raised. The ones left of them rise to that height in a straight line, starting from 0 at 9/16. The rest are aligned at the bottom. The 5/32 label is 1.5 mm left of its socket (`corner_label`), out of the case's round corner.
 
 ## Hinge depth
 
@@ -46,8 +47,8 @@ There is a second top row, `--top-row between`, with the adapter and 12-points b
 
 | Top row | Outside |
 |---|---|
-| `front` (built) | 246.9 × 97.2 |
-| `between` | 246.9 × 98.2 |
+| `front` (built) | 247.5 × 97.2 |
+| `between` | 247.5 × 98.2 |
 
 ## Clasp
 

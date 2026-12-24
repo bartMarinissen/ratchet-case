@@ -19,6 +19,7 @@ import csv
 from collections.abc import Sequence
 from dataclasses import dataclass, fields, replace
 from functools import lru_cache
+from math import cos, radians, sin
 from pathlib import Path
 from typing import Any
 
@@ -36,16 +37,20 @@ TOL = 2e-3
 
 @dataclass(frozen=True)
 class Plan:
-    edge: float = 2.0           # outer wall
+    edge: float = 2.0           # outer wall at the front, where only labels come close
+    side_edge: float = 2.3      # the same at the sides: the lid's rim and the chamfer of a pocket
     back_edge: float = 6.0      # the same at the back: the bevels that let the lid open take 4 mm off there
+    twelve_edge: float = 6.3    # the same behind the 12-points: their pockets have that chamfer too
     hinge_width: float = 16.55  # of the room for the ears in the lid
     hinge_depth: float = 8.25   # from the back of the case; more makes the box deeper
     hinge_offset: float = 8.0   # side hinges, from the ends of the case
     clasp_width: float = 58.0   # of the recess, 50, and 4 mm of solid wall on each side of it
     clasp_depth: float = 7.0    # of the recess where labels are, at the top of the bottom half
+    corner_label: float = 1.5   # the last imperial label goes this far left, out of the round corner
     metric_raise: float = 2.0   # 15 to 10 mm, up from as low as they can go
     metric_low: int = 6         # this many metric sockets are aligned at the bottom
     twelve_gap: float = 2.0     # between the 12-points
+    twelve_tilt: float = 3.0    # degrees their line drops to the right, so 3/8 needs less depth
     finger_width: float = 35.0
     top_row: str = "front"      # extender in "front" of the middle hinge, or "between" two hinges
 
@@ -154,8 +159,9 @@ def imperial_row(p: Plan, width: float, length: float) -> tuple[list[Thing], Thi
     xs, packed = packed_row(tuple(order))
     stretch = (width - packed) / (len(xs) - 1)
     assert stretch >= 0, "the imperial row is longer than the case"
-    row = [socket(s, p.edge + x + i * stretch, bottom=p.edge + LABEL_ROOM + LABEL_GAP)
+    row = [socket(s, p.side_edge + x + i * stretch, bottom=p.edge + LABEL_ROOM + LABEL_GAP)
            for i, (s, x) in enumerate(zip(order, xs))]
+    row[-1] = replace(row[-1], label=affinity.translate(row[-1].label, -p.corner_label, 0))
     mid = length / 2
     clasp = Thing("clasp", box(mid - p.clasp_width / 2, 0, mid + p.clasp_width / 2, p.clasp_depth))
     over = [i for i, t in enumerate(row) if slack(t, clasp) < -TOL]
@@ -175,7 +181,7 @@ def lower_rows(p: Plan, tuck: float) -> tuple[list[Thing], Thing, float, float, 
     n = p.metric_low
     xs, width = packed_row(tuple(inv.METRIC_6PT))
     xs, width = [x - tuck * (i >= n) for i, x in enumerate(xs)], width - tuck
-    length = width + 2 * p.edge
+    length = width + 2 * p.side_edge
     front, clasp = imperial_row(p, width, length)
 
     # Ratchet, disk and its label, with equal gaps.
@@ -183,15 +189,15 @@ def lower_rows(p: Plan, tuck: float) -> tuple[list[Thing], Thing, float, float, 
     tall = text_size(text)[1]
     gap = (width - inv.RATCHET["length"] - CLR - dia - LABEL_GAP - tall) / 3
     assert gap >= WALL, "no room for ratchet and disk behind each other"
-    tool, neck = ratchet(p.edge + gap)
+    tool, neck = ratchet(p.side_edge + gap)
     tool, = drop([tool], front)
-    right = p.edge + width - gap
+    right = p.side_edge + width - gap
     disk = Thing(text, Point(right - tall - LABEL_GAP - dia / 2, 0).buffer(dia / 2, 64), text,
                  label_box(text, right - tall / 2, 0, turned=True), turned=True)
     disk, = drop([disk], [*front, tool])
 
     below = [*front, tool, disk]
-    metric = [(s, p.edge + x) for s, x in zip(inv.METRIC_6PT, xs)]
+    metric = [(s, p.side_edge + x) for s, x in zip(inv.METRIC_6PT, xs)]
     low = drop([socket(s, x, bottom=0) for s, x in metric[:n]], below)
     low = [t.at(0, p.metric_raise) for t in low]
     high = drop([socket(s, x, top=0) for s, x in metric[n:]], below)
@@ -222,11 +228,15 @@ def top_row(p: Plan, length: float) -> tuple[list[list[Thing]], list[tuple[Thing
     else:
         raise ValueError(f"top_row: {p.top_row}")
 
-    twelve, x = [], twelve_x
-    for s in inv.IMPERIAL_12PT:
+    # On one line with equal gaps; it turns about the first socket.
+    twelve, way, last = [], 0.0, inv.IMPERIAL_12PT[0][3] + CLR
+    tilt = radians(p.twelve_tilt)
+    for i, s in enumerate(inv.IMPERIAL_12PT):
         d = s[3] + CLR
-        twelve.append(replace(socket(s, x + d / 2), name=f"{s[0]} 12-point"))
-        x += d + p.twelve_gap
+        way += (last + d) / 2 + p.twelve_gap if i else 0.0
+        twelve.append(replace(socket(s, twelve_x + inv.IMPERIAL_12PT[0][3] / 2 + CLR / 2 + way * cos(tilt), y=-way * sin(tilt)),
+                              name=f"{s[0]} 12-point"))
+        last = d
     extender = Thing("extender", stepped(ext_x, thick, e["female_od"] + CLR,
                                          ext_len - thick, e["shaft_dia"] + CLR))
     adapter = Thing("adapter", stepped(ad_x, r["stud_len"], r["stud_ac"] + CLR,
@@ -262,7 +272,7 @@ def build(p: Plan) -> tuple[list[Thing], list[Thing], Polygon, float, float, dic
     flat = [Thing("hinge", box(c - half, 0, c + half, p.hinge_depth)) for c in centres]
     needs = {}
     for g in low:
-        tops = [max(t.bounds[3] for t in g) + p.back_edge]
+        tops = [max(t.bounds[3] for t in g) + (p.twelve_edge if g is low[0] else p.back_edge)]
         for h in flat:      # only a hinge right behind the group can push the back out
             if any(h.bounds[0] - WALL < t.bounds[2] - TOL and t.bounds[0] < h.bounds[2] + WALL - TOL
                    for t in g):
@@ -273,7 +283,7 @@ def build(p: Plan) -> tuple[list[Thing], list[Thing], Polygon, float, float, dic
 
     # Then everything as far back as it goes; the 12-points no further than the adapter's axis.
     def back(g: list[Thing], limit: float = 1e9) -> list[Thing]:
-        up = min(depth - p.back_edge - max(t.bounds[3] for t in g), limit)
+        up = min(depth - (p.twelve_edge if g is low[0] else p.back_edge) - max(t.bounds[3] for t in g), limit)
         y = slide(g, hinges, 0.0, up) if up > 0 else 0.0
         return [t.at(0, y) for t in g]
 
@@ -302,7 +312,7 @@ def problems(p: Plan, things: Sequence[Thing], hardware: Sequence[Thing],
     every = [*things, *hardware]
     bad = [f"{a.name} <-> {b.name}: {-slack(a, b):.2f} mm too close"
            for i, a in enumerate(every) for b in every[i + 1:] if slack(a, b) < -3 * TOL]
-    room = box(p.edge, p.edge, length - p.edge, depth - p.back_edge).buffer(3 * TOL)
+    room = box(p.side_edge, p.edge, length - p.side_edge, depth - p.back_edge).buffer(3 * TOL)
     return bad + [f"{t.name}: outside the case" for t in things
                   if not all(room.covers(s) for s in (t.void, t.label) if s is not None)]
 
