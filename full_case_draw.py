@@ -72,7 +72,7 @@ def main() -> None:
     fig.tight_layout()
     fig.savefig(OUT / "case.png", dpi=80)
 
-    places = [("Middle hinge, latch", 4.5), ("3/8\" 12-point, 13 mm", -58.0), ("Ratchet head", 58.0), ("Beside the hinges, round edges", 80.0)]
+    places = [("Middle hinge, latch", 4.5), ("3/8\" 12-point, 13 mm", -58.0), ("Ratchet head, chamfered pockets", 58.0), ("Beside the hinges, round edges", 80.0)]
     fig, axes = plt.subplots(2, 2, figsize=(20, 11))
     for ax, (title, x) in zip(axes.flat, places):
         for m, color in ((c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)):

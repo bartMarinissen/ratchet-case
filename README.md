@@ -23,6 +23,7 @@ uv run --all-groups full_case_rounding.py   # how far the edges can be rounded, 
 
 - 24 mm below the parting plane and 12 mm above it. That leaves 2.15 mm under the ratchet's stud and 1.85 mm above its knob.
 - **The pockets in the lid are wider than the tools.** Sockets stick up to 10 mm out of the bottom, so while the lid turns they would hit the front of a straight pocket. Each pocket is swept along the lid's way: up to about 2.5 mm wider at the front, at the parting plane.
+- **Those pockets have a chamfer** of 0.6 mm around their mouths (`lead_in`), for tools that stand a bit off. With the 0.25 mm of room around a tool that catches 0.85 mm. It leaves a flat rim of 0.8 mm (`rim`) between two pockets, so it is narrower between 9 and 10 mm, which are closer together. Extender, adapter and the ratchet's shaft have none: lying flat, they are round where they go in.
 - The lid has a relief of 0.3 mm over the labels, which stand 0.2 mm proud.
 - **Round edges**, as large as they go without thinning anything that matters. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support.
 
