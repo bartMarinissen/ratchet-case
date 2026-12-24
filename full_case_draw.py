@@ -1,16 +1,20 @@
-"""Pictures of the whole case, from the parts in case/full/: case.png and sections.png.
+"""Pictures of the whole case, from the parts in case/full/: case.png, sections.png and seam.png.
 
   uv run --all-groups full_case.py && uv run --all-groups full_case_draw.py
 """
+from typing import Any
+
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
-from manifold3d import Manifold
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path
+from manifold3d import CrossSection, Manifold, OpType
 
-from full_case import OUT, Case
+from full_case import OUT, Case, rect
 from hinge_behind import cut
 from hinge_draw import LID, draw
 from hinge_shapes import mesh, turn
@@ -59,8 +63,49 @@ def render(ax: Axes, title: str, items: list[tuple[Manifold, str]], elev: float,
     ax.axis("off")
 
 
+def seam(c: Case) -> None:
+    """Where lid and bottom meet: seen from above, and cut in four places."""
+    def outlines(ax: Axes, s: CrossSection, **look: Any) -> None:
+        rings = [np.vstack([p, p[:1]]) for p in map(np.asarray, s.to_polygons())]
+        if rings:       # as one path, so that holes stay open
+            ax.add_patch(PathPatch(Path.make_compound_path(*map(Path, rings)), **({"ec": "none"} | look)))
+    half, back, voids = c.length / 2, c.depth, CrossSection.batch_boolean(
+        [t.void.slice(0.0) for t in c.tools] + [c.finger_cut.slice(0.0)], OpType.Add)
+    fig = plt.figure(figsize=(18, 14))
+    grid = fig.add_gridspec(2, 4, height_ratios=[1.75, 1], hspace=0.12, wspace=0.12)
+    ax = fig.add_subplot(grid[0, :])
+    outlines(ax, c.bottom.project(), fc="#aeb3bd", ec=INK, lw=0.8)
+    outlines(ax, (c.bottom + c.labels).slice(-0.001), fc="#e4e6ea")
+    outlines(ax, voids, fc="#8d95a3")
+    hinges = [rect(x - c.hinge.x_end, x + c.hinge.x_end, c.axis_y - 5, back) for x in c.hinge_xs]
+    outlines(ax, (c.lid.slice(-0.05) ^ c.skirt) - CrossSection.batch_boolean(hinges, OpType.Add), fc=LID)
+    outlines(ax, c.pads(), fc="#b3261e")
+    outlines(ax, c.labels.slice(-0.1), fc=INK)
+    ax.set_title(f"Bottom, from above, {c.length:.1f} x {c.depth:.1f} mm. Orange: the lid's rim hangs over the ledge; red: the lid rests here",
+                 fontsize=15, loc="left")
+    y_side = next(t for t in c.tools if t.name == "15mm socket").void.bounding_box()
+    y0 = (y_side[1] + y_side[4]) / 2
+    places = [("A", "Side, at the 15 mm socket", (-half, y0), (-half - 1, -half + 8), True),
+              ("B", "Front", (80, 0), (-1, 8), False),
+              ("C", "Front, pad beside the latch", (c.latch.width / 2 + 2, 0), (-1, 8), False),
+              ("D", "Back, between the hinges", (60, back - 4), (back - 8.5, back + 0.5), False)]
+    for i, (name, title, (x, y), (low, high), side) in enumerate(places):
+        ax.annotate(name, (x, y), (x - 9 * side, y + (0 if side else 9 if y > 20 else -9)), fontsize=17, weight="bold",
+                    ha="center", va="center", arrowprops={"arrowstyle": "-", "lw": 1.4})
+        one = fig.add_subplot(grid[1, i])
+        for m, color in ((c.bottom, BOX), (c.lid, LID)):
+            section = cut(m.rotate((0, 0, 90)), -y) if side else cut(m, x)
+            draw(one, section, color)
+        one.set(xlim=(low, high), ylim=(-4.5, 4.5), aspect="equal")
+        one.set_title(f"{name}. {title}", fontsize=14)
+    ax.set(xlim=(-half - 13, half + 4), ylim=(-13, back + 9), aspect="equal")
+    ax.axis("off")
+    fig.savefig(OUT / "seam.png", dpi=80, bbox_inches="tight")
+
+
 def main() -> None:
     c = Case()
+    seam(c)
     opened = c.opened(c.lid, c.hinge.open_angle - 1)
     swung = c.opened(c.from_latch(turn(c.latch.latch, 20)), c.hinge.open_angle - 1)
     tools = [(t.real, TOOL) for t in c.tools]

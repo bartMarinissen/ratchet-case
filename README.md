@@ -6,7 +6,7 @@
 
 ## The whole case
 
-246.9 × 97.2 × 36 mm. `full_case.py` puts the layout, the flush hinge and the latch together, checks the result and writes `case/full/`:
+247.5 × 97.2 × 36 mm. `full_case.py` puts the layout, the flush hinge and the latch together, checks the result and writes `case/full/`:
 
 | File | Print it |
 |---|---|
@@ -17,23 +17,30 @@
 
 ```
 uv run --all-groups full_case.py
-uv run --all-groups full_case_draw.py       # the pictures, case.png and sections.png
+uv run --all-groups full_case_draw.py       # the pictures: case.png, sections.png and seam.png
 uv run --all-groups full_case_rounding.py   # how far the edges can be rounded, and what limits them
 ```
 
 - 24 mm below the parting plane and 12 mm above it. That leaves 2.15 mm under the ratchet's stud and 1.85 mm above its knob.
 - **The pockets in the lid are wider than the tools.** Sockets stick up to 10 mm out of the bottom, so while the lid turns they would hit the front of a straight pocket. Each pocket is swept along the lid's way: up to about 2.5 mm wider at the front, at the parting plane.
-- **Those pockets have a chamfer** of 1.5 mm around their mouths (`lead_in`), for tools that stand a bit off. With the 0.25 mm of room around a tool that catches 1.75 mm. Between neighbours the chamfers run into each other, and 0.5 mm of the lid's face is left where a pocket is 2 mm from the outside. Extender, adapter and the ratchet's shaft have none: lying flat, they are round where they go in.
-- The lid has a relief of 0.3 mm over the labels, which stand 0.2 mm proud.
+- **Those pockets have a chamfer** of 1.5 mm around their mouths (`lead_in`), for tools that stand a bit off. With the 0.25 mm of room around a tool that catches 1.75 mm. They start at the floor of the basin (below) and end at its rim, and between neighbours they run into each other. The disk's is 1 mm (`disk_lead_in`), because its pocket is shallow. Extender, adapter and the ratchet's shaft have none: lying flat, they are round where they go in.
+- **The labels are flush** with the bottom's face, 0.6 mm deep.
+- **Lid and bottom touch on two pads only**, 4 mm wide, one on each side of the latch (`pad`), right where it pulls. Everything else keeps clear, so a bump or a slight warp does not hold the lid open. To tune how tight the case closes, change or sand the pads.
+  - The lid's face is a basin, 1 mm deep (`basin`), with a rim of 0.8 mm around it (`rim`).
+  - The edge of the bottom is a ledge, 0.8 mm below its face (`ledge`). The rim hangs down over that step to 0.2 mm above the ledge (`seam`), with 0.3 mm of room sideways (`step_gap`). So the seam is slightly open, but nothing shows through it. It runs around the sides, the front and the back.
+  - Behind the latch and around the hinges there is no ledge. The latch and the hinges' ears cover the gap there, and the rim ends 0.2 mm above the bottom's face.
+
+  ![Where lid and bottom meet](case/full/seam.png)
+
 - **Round edges**, as large as they go without thinning anything that matters. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support.
 
   | Edge | Radius | Limit |
   |---|---|---|
-  | Upright | 8 mm | 8.0: the outer hinges, flush with the rear wall |
-  | Underside | 5 mm | 5.2: the latch's teeth (without them 9.1, the 15 mm socket) |
-  | Top | 2.9 mm | 2.96: the pockets 2 mm from the side walls. Beyond that, the wall at their top corner gets thinner than the 1.85 mm above the ratchet's knob |
+  | Upright | 8 mm | 8.1: the outer hinges, flush with the rear wall |
+  | Underside | 5 mm | 5.2: the latch's teeth (without them 10.9, the 15 mm socket) |
+  | Top | 2.9 mm | 3.7: the pockets 2.3 mm from the side walls. Beyond that, the wall at their top corner gets thinner than the 1.85 mm above the ratchet's knob |
 
-  **Across the corners** these arcs are larger, 13 mm at the underside and 7.5 mm at the top, so the corners are soft like a pillow's. The upright edge is 8 mm where lid and bottom meet and gets rounder from there. It still leans 60° at most. The lid could go to 7.6 mm (the 5/32 socket's pocket) and the underside to 23 (the hinges), but that looks like a boat's hull.
+  **Across the corners** these arcs are larger, 13 mm at the underside and 7.5 mm at the top, so the corners are soft like a pillow's. The upright edge is 8 mm where lid and bottom meet and gets rounder from there. It still leans 60° at most. The lid could go to 8.8 mm (the 5/32 socket's pocket) and the underside to 23 (the hinges), but that looks like a boat's hull.
 
   The latch itself is not rounded, so its lower edge stands up to 0.9 mm proud of the round underside: something to pull on.
 - Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; the radii are settings of `Case`.

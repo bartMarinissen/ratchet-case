@@ -11,6 +11,11 @@ the parting plane. The lid is modelled closed, in place.
 The tools stick up to 10 mm out of the bottom, so while the lid turns they would hit the
 front of their pockets in it. Those pockets are therefore swept along the lid's way: they
 get up to 2.5 mm wider at the parting plane, most for what lies close to the hinges.
+
+How the halves meet: the lid rests on two pads beside the latch, and nowhere else. Its face is
+a shallow basin with a thin rim around it. All around, the edge of the bottom is a ledge a bit
+lower than its face; the rim hangs down over the step, just short of the ledge. So the seam is
+open by `seam`, but nothing shows through it.
 """
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -32,8 +37,7 @@ from hinge_layout import Plan, Thing, build
 from hinge_shapes import both, box, go, mesh, rod, turn
 from latch_catch import CatchLatch
 from layout import (
-    CLR, FINGER_CHAMFER, FINGER_DOWN, FINGER_UP, GRAB, LABEL_GAP, PART_Z, SHAFT_EXTRA, TEXT,
-    TEXT_DEPTH, TEXT_PROUD, WALL,
+    CLR, FINGER_CHAMFER, FINGER_DOWN, FINGER_UP, GRAB, LABEL_GAP, PART_Z, SHAFT_EXTRA, TEXT, WALL,
 )
 
 OUT = Path(__file__).parent / "case" / "full"
@@ -41,6 +45,18 @@ OUT = Path(__file__).parent / "case" / "full"
 
 def union(ms: Sequence[Manifold]) -> Manifold:
     return Manifold.batch_boolean(list(ms), OpType.Add)
+
+
+def flat_union(cs: Sequence[CrossSection]) -> CrossSection:
+    return CrossSection.batch_boolean(list(cs), OpType.Add)
+
+
+def rect(x0: float, x1: float, y0: float, y1: float) -> CrossSection:
+    return CrossSection.square((x1 - x0, y1 - y0)).translate((x0, y0))
+
+
+def plate(c: CrossSection, z0: float, z1: float) -> Manifold:
+    return c.extrude(z1 - z0).translate((0, 0, z0))
 
 
 def solid(part: Part, tolerance: float = 0.01, angle: float = 0.1) -> Manifold:
@@ -80,17 +96,25 @@ class Tool:
 @dataclass(frozen=True)
 class Case:
     """Settings in mm."""
-    # Radii of the outside edges, as large as full_case_rounding.py finds possible.
+    # Radii of the outside edges; full_case_rounding.py finds how large they can be.
     corner: float = 8.0         # upright edges; more would cut into the hinges
     round_bottom: float = 5.0   # around the underside; more would cut into the latch's teeth
-    round_lid: float = 2.9      # around the top; more would make the walls beside the pockets thinnest
+    round_lid: float = 2.9      # around the top; up to 3.7 fits
     # The same across the corners, seen along the diagonal: larger, so they are soft like a pillow's.
     pillow_bottom: float = 13.0 # up to 23 fits, but looks like a boat's hull
     pillow_lid: float = 7.5     # more would thin the wall at the 5/32 socket's pocket
     bed_overhang: float = 60    # both of these start on the bed at this overhang, not level with it
-    relief: float = 0.3         # depth of the lid's relief over the labels, which stand TEXT_PROUD
-    relief_margin: float = 0.4  # around them
+    label_depth: float = 0.6    # the labels are flush with the bottom's face
     lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
+    disk_lead_in: float = 1.0   # the disk's pocket is shallow
+    # Where lid and bottom meet
+    basin: float = 1.0          # the lid's face lies this far above the bottom's
+    rim: float = 0.8            # width of the rim around it: two lines of a 0.4 mm nozzle
+    ledge: float = 0.8          # how far the bottom's edge lies below its face
+    seam: float = 0.2           # height of the gap between rim and ledge
+    step_gap: float = 0.3       # between the rim and the step beside the ledge, sideways
+    pad: float = 4.0            # width of the pads beside the latch; only there the lid touches the ledge
+    pad_depth: float = 6.4      # from the front
     plan: Plan = Plan()
     hinge: Hinge = Hinge()
     latch: CatchLatch = field(default_factory=CatchLatch)
@@ -216,9 +240,9 @@ class Case:
     def labels(self) -> Manifold:
         out = []
         for text, x0, y0, x1, y1 in self.label_boxes:
-            m = solid(parts.label(text, size=TEXT, depth=TEXT_DEPTH), 0.02, 0.4)
+            m = solid(parts.label(text, size=TEXT, depth=self.label_depth), 0.02, 0.4)
             m = m.rotate((0, 0, 90)) if y1 - y0 > x1 - x0 else m
-            out.append(centred(m, (x0 + x1) / 2, (y0 + y1) / 2).translate((0, 0, TEXT_PROUD)))
+            out.append(centred(m, (x0 + x1) / 2, (y0 + y1) / 2))
         return union(out)
 
     # ------------------------------------------------ the two halves
@@ -255,17 +279,67 @@ class Case:
         return (self.slab(-1, self.round_bottom, self.corner, self.pillow_bottom),
                 self.slab(1, self.round_lid, self.corner, self.pillow_lid))
 
+    # ------------------------------------------------ where they meet
     @cached_property
-    def fitted(self) -> tuple[Manifold, Manifold]:
-        """Bottom and lid with hinges and latch, but without room for the tools."""
+    def face(self) -> CrossSection:
+        """The case at the parting plane, up to the hinges' axis: there the bevels start."""
+        return self.blocks[1].slice(0.0005) ^ rect(-999, 999, -9, self.axis_y)
+
+    @cached_property
+    def skirt(self) -> CrossSection:
+        """The part of the rim along the outside, that hangs down over the step."""
+        return self.face - self.face.offset(-self.rim, quality=96)
+
+    def pads(self, grow: float = 0.0) -> CrossSection:
+        w = self.latch.width / 2
+        return flat_union([rect(min(a, b), max(a, b), -grow, self.pad_depth + grow)
+                           for a, b in ((w, w + self.pad + grow), (-w, -w - self.pad - grow))])
+
+    @cached_property
+    def rims(self) -> CrossSection:
+        """All that the basin leaves: the skirt, the pads, and a rim around hinges and latch."""
+        h, l, t = self.hinge, self.latch, self.rim
+        x, y = h.x_end + h.end_gap + t, self.axis_y - h.radius - h.radial_gap - t
+        around = [rect(at - x, at + x, y, self.axis_y) for at in self.hinge_xs]
+        recess = l.snap.radius + float(np.hypot(*l.corner)) + l.snap.radial_gap
+        return flat_union([self.skirt, self.pads(), *around, rect(-l.width / 2 - t, l.width / 2 + t, 0, recess + t)])
+
+    @cached_property
+    def step(self) -> Manifold:
+        """What the ledge takes off the bottom."""
+        assert self.ledge - self.seam > self.seam, "the seam shows"
+        back = rect(-999, 999, self.axis_y - 0.01, self.axis_y + self.ledge)     # or the bevel leaves a sliver
+        inner = self.face.offset(-self.rim - self.step_gap, quality=96)
+        return plate(flat_union([self.face - inner, self.pads(self.step_gap), back]), -self.ledge, 1)
+
+    @cached_property
+    def met(self) -> tuple[Manifold, Manifold]:
+        """The blocks with ledge, basin and rim. Hinges and latch come after this, so that it
+        leaves their cones alone."""
+        bottom, lid = self.blocks
+        lid = lid - plate(self.face - self.rims, -1, self.basin) - plate(self.rims - self.skirt - self.pads(), -1, self.seam)
+        return bottom - self.step, union([lid, plate(self.skirt, self.seam - self.ledge, 0.1), plate(self.pads(), -self.ledge, 0.1)])
+
+    def fit(self, bottom: Manifold, lid: Manifold) -> tuple[Manifold, Manifold]:
+        """Works hinges and latch into them."""
         # The bevels from the middle: from a side hinge they would not reach the other end.
         assert self.length < 400
-        bottom, lid = (m - self.from_hinge(self.hinge.bevel(up)) for m, up in zip(self.blocks, (-1, 1)))
+        bottom, lid = (m - self.from_hinge(self.hinge.bevel(up)) for m, up in zip((bottom, lid), (-1, 1)))
         for x in self.hinge_xs:
             bottom = self.from_hinge(self.hinge.cut_bottom(self.to_hinge(bottom, x), False), x)
             lid = self.from_hinge(self.hinge.cut_lid(self.to_hinge(lid, x), False), x)
         return (self.from_latch(self.latch.cut_bottom(self.to_latch(bottom))),
                 self.from_latch(self.latch.cut_lid(self.to_latch(lid))))
+
+    @cached_property
+    def fitted(self) -> tuple[Manifold, Manifold]:
+        """Bottom and lid with hinges and latch, but without room for the tools."""
+        return self.fit(*self.met)
+
+    @cached_property
+    def outer(self) -> tuple[Manifold, Manifold]:
+        """The same with flat faces, without ledge and basin: to measure walls from."""
+        return self.fit(*self.blocks)
 
     @cached_property
     def lid_voids(self) -> dict[str, Manifold]:
@@ -276,20 +350,20 @@ class Case:
         """Chamfers around the pockets of all that stands upright: sockets, disk and the ratchet's
         head. What lies flat is round, so it finds its own way in.
 
-        They go around the swept pocket: its front is where a tool's top edge comes in. Those of
-        neighbours may run into each other."""
-        c = self.lead_in
-        out = {}
+        They start at the floor of the basin and go around the swept pocket: its front is where a
+        tool's top edge comes in. Those of neighbours may run into each other."""
+        z, out = self.basin, {}
         for name, v in self.lid_voids.items():
             if name in ("extender", "adapter", "finger cutout"):
                 continue
-            mouth = v.slice(0.001)
+            c = self.disk_lead_in if name == "driver disk" else self.lead_in
+            mouth = v.slice(z)
             if name == "ratchet":
                 b, dia = mouth.bounds(), inv.RATCHET["head_dia"]
                 mouth ^= CrossSection.square((200, 200)).translate((b[2] - 0.85 * dia, 0))
             mouth = mouth.hull()
-            wide = mouth.offset(c, quality=96).extrude(0.001)
-            out[name] = Manifold.batch_hull([wide, wide.translate((0, 0, -1)), mouth.extrude(0.001).translate((0, 0, c))])
+            wide = mouth.offset(c, quality=96)
+            out[name] = Manifold.batch_hull([plate(wide, z - 0.001, z), plate(mouth, z + c, z + c + 0.001)])
         return out
 
     @cached_property
@@ -298,9 +372,7 @@ class Case:
 
     @cached_property
     def lid(self) -> Manifold:
-        m = self.relief_margin
-        relief = [box(x0 - m, x1 + m, y0 - m, y1 + m, -1, self.relief) for _, x0, y0, x1, y1 in self.label_boxes]
-        m = self.fitted[1] - union([*self.lid_voids.values(), *self.lead_ins.values(), *relief])
+        m = self.fitted[1] - union([*self.lid_voids.values(), *self.lead_ins.values()])
         # Where chamfers meet, facets without any volume can be left over.
         return union([p for p in m.decompose() if p.volume() > 1e-3])
 
@@ -324,6 +396,7 @@ def check(c: Case) -> list[Check]:
     bottom, lid, latch, labels = c.bottom, c.lid, c.latch_part, c.labels
     real = union([t.real for t in c.tools])
     kept = union([bottom, labels, real])        # all that stays put while the lid turns
+    hinge_cones = union([c.from_hinge(both(rod(h.cone_r + 0.2, h.x_knuckle, h.x_knuckle + 4)), x) for x in c.hinge_xs])
 
     def solids() -> list[Check]:
         return [Check(f"{n} is one solid", len(m.decompose()) == 1, f"{m.volume() / 1000:.0f} cm3")
@@ -346,13 +419,12 @@ def check(c: Case) -> list[Check]:
 
     def straight() -> list[Check]:
         """Would the sweep have been needed?"""
-        plain = c.fitted[1] - union([t.void for t in c.tools])
+        plain = c.outer[1] - union([t.void for t in c.tools])
         hit, at = max(((c.opened(plain, float(a)) ^ real).volume(), a) for a in np.arange(2, 30, 4))
         return [Check("pockets need the sweep", hit > 1, f"straight ones would overlap the tools by {hit:.0f} mm3 at {at:g} deg")]
 
     def going_on() -> list[Check]:
-        ring = [c.from_hinge(both(rod(h.cone_r + 0.2, h.x_knuckle, h.x_knuckle + 4)), x) for x in c.hinge_xs]
-        body = c.to_hinge(lid - union(ring))
+        body = c.to_hinge(lid - hinge_cones)
         there = turn(body, h.insertion_angle)
         hit = max((c.from_hinge(h.along_slot(there, float(d))) ^ kept).volume() for d in np.arange(0, 14, 0.5))
         return [Check(f"lid goes on at {h.insertion_angle:g} deg", hit < 0.1, f"{hit:.2f} mm3 in the way, cones left out")]
@@ -375,7 +447,7 @@ def check(c: Case) -> list[Check]:
     def walls() -> list[Check]:
         low = {t.name: t.void for t in c.tools} | {"finger cutout": c.finger_cut}
         out = []
-        for name, voids, block, half, least in (("bottom", low, c.blocks[0], c.fitted[0], WALL - 0.05), ("lid", c.lid_voids, c.blocks[1], c.fitted[1], 1.2)):
+        for name, voids, block, half, least in (("bottom", low, c.blocks[0], c.outer[0], WALL - 0.05), ("lid", c.lid_voids, c.blocks[1], c.outer[1], 1.2)):
             sign = -1 if name == "bottom" else 1
             here = {k: v.trim_by_plane((0, 0, sign), 0) for k, v in voids.items()}
             gap, where = thinnest(here)
@@ -385,19 +457,40 @@ def check(c: Case) -> list[Check]:
             taken = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, z0 - 5 * (sign < 0), z1 + 5 * (sign > 0)) - half
             gap, where = min((v.min_gap(taken, 6.0), k) for k, v in here.items())
             out.append(Check(f"{name}: walls to the outside, hinges and latch", gap >= 1.8, f"{gap:.2f} mm, {where}"))
+        gap, where = min((v.min_gap(c.step, 6.0), k) for k, v in low.items())
+        out.append(Check("bottom: walls beside the ledge", gap >= 0.8, f"{gap:.2f} mm, {where}"))
         return out
 
     def rims() -> list[Check]:
-        """What the chamfers leave of the lid's face, up to where it ends."""
-        x0, y0, _, x1, y1, z1 = c.blocks[1].bounding_box()
-        taken = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, 0, z1 + 5) - c.fitted[1]
-        side, there = min((v.trim_by_plane((0, 0, 1), 0).min_gap(taken, 6.0), k) for k, v in c.lead_ins.items())
-        return [Check("lid: from the chamfers to the outside, hinges and latch", side >= 0.4, f"{side:.2f} mm, {there}")]
+        """Do pockets and chamfers leave the rim whole?"""
+        whole = plate(c.rims, 0, c.basin)
+        side, there = min((v.min_gap(whole, 6.0), k) for k, v in (c.lid_voids | c.lead_ins).items())
+        cut = sum((v ^ whole).volume() for v in c.lead_ins.values())
+        return [Check("lid: pockets and chamfers stay off the rim", cut < 0.01, f"{cut:.3f} mm3 taken off it; nearest {side:.2f} mm, {there}")]
+
+    def meeting() -> list[Check]:
+        """Closed, the lid may only touch on its pads."""
+        body = lid - hinge_cones
+        on = c.pads(0.01)
+        touch = (body.translate((0, 0, -0.01)) ^ bottom).slice(-c.ledge - 0.005)
+        rest = (body.translate((0, 0, -c.seam + 0.01)) ^ kept) - plate(on, -9, 9)
+        out = [Check("lid rests on the pads", touch.area() > 40 and (touch - on).area() < 0.01, f"{touch.area():.0f} mm2"),
+               Check("and nowhere else", rest.volume() < 0.01, f"{rest.volume():.3f} mm3 in the way of the lid, {c.seam - 0.01:g} mm lower")]
+        # Sideways, what hangs down; the hinges have less play than this, so not beside them.
+        hangs = lid.trim_by_plane((0, 0, -1), 0.05).trim_by_plane((0, -1, 0), -c.axis_y + h.radius + 1).translate((0, 0, 0.05))
+        by = c.step_gap - 0.02
+        hit = max((hangs.translate((x, y, 0)) ^ bottom).volume() for x, y in ((by, 0), (-by, 0), (0, by), (0, -by)))
+        out.append(Check("room beside the step", hit < 0.01, f"{hit:.3f} mm3 overlap with the lid {by:g} mm off to any side"))
+        cones = [c.from_hinge(h.cones, x) for x in c.hinge_xs]
+        cones.append(c.from_latch(l.cones) ^ box(-l.width / 2, l.width / 2, -9, 30, -9, 30))
+        gone = sum((m - lid).volume() for m in cones)
+        out.append(Check("cones of hinges and latch are whole", gone < 0.01, f"{gone:.3f} mm3 missing"))
+        return out
 
     def label_gaps() -> list[Check]:
         top = {t.name: t.void for t in c.tools} | {"finger cutout": c.finger_cut}
         x0, y0, _, x1, y1, _ = c.blocks[0].bounding_box()
-        top["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -TEXT_DEPTH, 0) - c.fitted[0]
+        top["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -c.label_depth, 0) - c.fitted[0]
         gap, where = min((v.min_gap(labels, 3.0), k) for k, v in top.items())
         return [Check("room around the labels", gap >= LABEL_GAP - 0.1, f"{gap:.2f} mm, {where}")]
 
@@ -413,7 +506,7 @@ def check(c: Case) -> list[Check]:
         return out
 
     with ThreadPoolExecutor(4) as pool:
-        jobs = [pool.submit(f) for f in (solids, convex, tools, swing, straight, going_on, latching, walls, rims, label_gaps, printing)]
+        jobs = [pool.submit(f) for f in (solids, convex, tools, swing, straight, going_on, latching, walls, rims, meeting, label_gaps, printing)]
         return [one for job in jobs for one in job.result()]
 
 
