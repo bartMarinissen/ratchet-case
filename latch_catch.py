@@ -56,7 +56,7 @@ class CatchLatch(FlexLatch):
     """Settings in mm, besides those of FlexLatch. Heights are from the axis."""
     length: float = 25.5
     flange: float = 1.95            # with its gaps, the slit is 2.25 mm wide
-    slit_depth: float = 18          # keeps the foot of the ear away from the notch
+    slit_depth: float = 20.3        # level with the bottom of the slits along the prongs
     slit_bend: float = 4.0          # radius of all bends in the slits, on their middle line: stress relief
     leg: float = 4.0                # so that the shorter leg is not strained more
     bottom_height: float = 24       # of the bottom half, below the lid
@@ -239,6 +239,8 @@ def check(l: CatchLatch) -> list[Check]:
     add("swings past teeth and post, balls apart", hit < 0.01, f"worst overlap {hit:.3f} mm3 at {at:.0f} deg")
     hit = max((turn(l.balls, a) ^ l.bottom).volume() for a in np.arange(1, 8, 0.5))
     add("balls catch on the post", hit > 0.1, f"overlap up to {hit:.2f} mm3; each prong has to bend {l.click:g} mm")
+    low = l.slit_outline.bounds()[1], l.slits.bounds()[1]
+    add("ear slits end level with the prongs", abs(low[0] - low[1]) < 0.05, f"at {low[0]:.2f} and {low[1]:.2f} mm")
     room = l.prong_gap - l.click
     add("room for the prongs to bend", room > 0.2, f"{room:.2f} mm left in the slits")
     lift = next(d for d in np.arange(0.05, 2, 0.05) if (l.bare.translate((0, 0, float(d))) ^ l.bottom).volume() > 0.05)
