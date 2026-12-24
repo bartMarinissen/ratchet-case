@@ -56,8 +56,11 @@ class CatchLatch(FlexLatch):
     """Settings in mm, besides those of FlexLatch. Heights are from the axis."""
     length: float = 30.5
     flange: float = 2.7             # with its gaps, the slit is 3 mm wide
-    slit_depth: float = 17          # keeps the foot of the ear away from the notch
-    leg: float = 4.0                # so that the shorter ear is not strained more
+    slit_depth: float = 18.5        # keeps the foot of the ear away from the notch
+    foot: float = 4.0               # radius on the leg's side where the slit's end turns to the middle: stress relief
+    foot_turn: float = 60           # degrees, like the ends of the prongs
+    foot_run: float = 1.0           # straight part after that turn
+    leg: float = 4.0                # so that the shorter leg is not strained more
     bottom_height: float = 29       # of the bottom half, below the lid; the tools need 24
     nail: float = 1.2               # bevel for a fingernail at the latch's lower rear edge
     tooth: float = 2.0              # how far the teeth stick in
@@ -99,6 +102,24 @@ class CatchLatch(FlexLatch):
         """Centre of the +X ball."""
         face = self.post / 2 + self.post_gap
         return face - self.post_gap - self.click + self.ball, self.rear - self.plate / 2, (self.corner_low + self.corner_high) / 2
+
+    @cached_property
+    def foot_line(self) -> np.ndarray:
+        """Middle line of the +X slit's end, from where it starts to turn."""
+        r, bend = self.slit / 2, self.foot - self.slit / 2
+        turns = np.radians(np.linspace(0, self.foot_turn, 40))
+        x, z = -bend * (1 - np.cos(turns)), -bend * np.sin(turns)
+        x = np.append(x, x[-1] - self.foot_run * np.sin(turns[-1]))
+        z = np.append(z, z[-1] - self.foot_run * np.cos(turns[-1]))
+        return np.stack([x + self.x_in + self.ear - self.leg - r, z - z[-1] + r - self.slit_depth], axis=1)
+
+    @cached_property
+    def slit_outline(self) -> CrossSection:
+        line = self.foot_line
+        above = CrossSection.square((60, 60)).translate((-30, line[0, 1]))
+        dots = [CrossSection.circle(self.slit / 2, 128).translate((float(x), float(z))) for x, z in line]
+        parts = [CrossSection.batch_hull([a, b]) for a, b in zip(dots, dots[1:])]
+        return CrossSection.batch_boolean([super().slit_outline ^ above, *parts], OpType.Add)
 
     # ------------------------------------------------ prongs
     @cached_property
