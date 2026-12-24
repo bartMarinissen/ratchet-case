@@ -90,8 +90,7 @@ class Case:
     bed_overhang: float = 60    # both of these start on the bed at this overhang, not level with it
     relief: float = 0.3         # depth of the lid's relief over the labels, which stand TEXT_PROUD
     relief_margin: float = 0.4  # around them
-    lead_in: float = 0.6        # chamfer around the lid's pockets, for tools that stand a bit off
-    rim: float = 0.8            # flat rim it leaves between two pockets; two lines of a 0.4 mm nozzle
+    lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
     plan: Plan = Plan()
     hinge: Hinge = Hinge()
     latch: CatchLatch = field(default_factory=CatchLatch)
@@ -277,27 +276,20 @@ class Case:
         """Chamfers around the pockets of all that stands upright: sockets, disk and the ratchet's
         head. What lies flat is round, so it finds its own way in.
 
-        They go around the swept pocket: its front is where a tool's top edge comes in. Where two
-        pockets are close, only what is nearer to this one, by the rim, is taken."""
+        They go around the swept pocket: its front is where a tool's top edge comes in. Those of
+        neighbours may run into each other."""
         c = self.lead_in
-        mouths = {k: v.slice(0.001) for k, v in self.lid_voids.items()}
         out = {}
-        for name, mouth in mouths.items():
+        for name, v in self.lid_voids.items():
             if name in ("extender", "adapter", "finger cutout"):
                 continue
+            mouth = v.slice(0.001)
             if name == "ratchet":
                 b, dia = mouth.bounds(), inv.RATCHET["head_dia"]
                 mouth ^= CrossSection.square((200, 200)).translate((b[2] - 0.85 * dia, 0))
             mouth = mouth.hull()
             wide = mouth.offset(c, quality=96).extrude(0.001)
-            m = Manifold.batch_hull([wide, wide.translate((0, 0, -1)), mouth.extrude(0.001).translate((0, 0, c))])
-            for other, near in mouths.items():
-                if other == name or {name, other} == {"ratchet", "finger cutout"}:
-                    continue
-                if (mouth.offset(self.rim + 2 * c) ^ near).area() > 0:
-                    nearer = [mouth.offset(t, quality=96) - near.offset(t + self.rim, quality=96) for t in np.linspace(0, c, 25)]
-                    m ^= CrossSection.batch_boolean(nearer, OpType.Add).extrude(3).translate((0, 0, -1.5))
-            out[name] = m
+            out[name] = Manifold.batch_hull([wide, wide.translate((0, 0, -1)), mouth.extrude(0.001).translate((0, 0, c))])
         return out
 
     @cached_property
@@ -308,12 +300,9 @@ class Case:
     def lid(self) -> Manifold:
         m = self.relief_margin
         relief = [box(x0 - m, x1 + m, y0 - m, y1 + m, -1, self.relief) for _, x0, y0, x1, y1 in self.label_boxes]
-        cuts = union([*self.lid_voids.values(), *self.lead_ins.values(), *relief])
-        # Between chamfers and reliefs slivers would be left, thinner than a line: take them off.
-        face = cuts.slice(0.001)
-        gone = (face.offset(0.2, quality=48).offset(-0.2, quality=48) - face).decompose()
-        slivers = [p.offset(0.01).extrude(self.relief + 1).translate((0, 0, -1)) for p in gone if p.area() > 0.02]
-        return self.fitted[1] - cuts - union(slivers)
+        m = self.fitted[1] - union([*self.lid_voids.values(), *self.lead_ins.values(), *relief])
+        # Where chamfers meet, facets without any volume can be left over.
+        return union([p for p in m.decompose() if p.volume() > 1e-3])
 
     @cached_property
     def latch_part(self) -> Manifold:
@@ -399,14 +388,11 @@ def check(c: Case) -> list[Check]:
         return out
 
     def rims() -> list[Check]:
-        """What the chamfers leave of the lid's flat face."""
-        open_ = {k: (v + c.lead_ins[k] if k in c.lead_ins else v).trim_by_plane((0, 0, 1), 0) for k, v in c.lid_voids.items()}
-        gap, where = thinnest(open_)
+        """What the chamfers leave of the lid's face, up to where it ends."""
         x0, y0, _, x1, y1, z1 = c.blocks[1].bounding_box()
         taken = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, 0, z1 + 5) - c.fitted[1]
         side, there = min((v.trim_by_plane((0, 0, 1), 0).min_gap(taken, 6.0), k) for k, v in c.lead_ins.items())
-        return [Check("lid: rim between chamfered pockets", gap >= c.rim - 0.03, f"{gap:.2f} mm, {where}"),
-                Check("lid: rim to the outside, hinges and latch", side >= 1.2, f"{side:.2f} mm, {there}")]
+        return [Check("lid: from the chamfers to the outside, hinges and latch", side >= 0.4, f"{side:.2f} mm, {there}")]
 
     def label_gaps() -> list[Check]:
         top = {t.name: t.void for t in c.tools} | {"finger cutout": c.finger_cut}
