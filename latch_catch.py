@@ -54,17 +54,17 @@ def hexagon(half: float, low: float, high: float) -> CrossSection:
 @dataclass(frozen=True)
 class CatchLatch(FlexLatch):
     """Settings in mm, besides those of FlexLatch. Heights are from the axis."""
-    length: float = 30.5
-    flange: float = 2.7             # with its gaps, the slit is 3 mm wide
-    slit_depth: float = 18.5        # keeps the foot of the ear away from the notch
+    length: float = 25.5
+    flange: float = 1.95            # with its gaps, the slit is 2.25 mm wide
+    slit_depth: float = 19          # keeps the foot of the ear away from the notch
     foot: float = 4.0               # radius on the leg's side where the slit's end turns to the middle: stress relief
-    foot_turn: float = 60           # degrees, like the ends of the prongs
-    foot_run: float = 1.0           # straight part after that turn
+    foot_turn: float = 30           # degrees, so the bend is 150
+    foot_run: float = 5.0           # straight part after that turn
     leg: float = 4.0                # so that the shorter leg is not strained more
-    bottom_height: float = 29       # of the bottom half, below the lid; the tools need 24
+    bottom_height: float = 24       # of the bottom half, below the lid
     nail: float = 1.2               # bevel for a fingernail at the latch's lower rear edge
     tooth: float = 2.0              # how far the teeth stick in
-    tooth_z: float = -27
+    tooth_z: float = -22
     tooth_gap: float = 0.15
     tooth_tip: float = 0.5          # radius of the tips; the notches get it too, as stress relief
     post: float = 6.0               # width
