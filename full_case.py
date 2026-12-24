@@ -84,6 +84,9 @@ class Case:
     corner: float = 8.0         # upright edges; more would cut into the hinges
     round_bottom: float = 5.0   # around the underside; more would cut into the latch's teeth
     round_lid: float = 2.9      # around the top; more would make the walls beside the pockets thinnest
+    # The same across the corners, seen along the diagonal: larger, so they are soft like a pillow's.
+    pillow_bottom: float = 13.0 # up to 23 fits, but looks like a boat's hull
+    pillow_lid: float = 7.5     # more would thin the wall at the 5/32 socket's pocket
     bed_overhang: float = 60    # both of these start on the bed at this overhang, not level with it
     relief: float = 0.3         # depth of the lid's relief over the labels, which stand TEXT_PROUD
     relief_margin: float = 0.4  # around them
@@ -218,24 +221,38 @@ class Case:
         return union(out)
 
     # ------------------------------------------------ the two halves
-    def slab(self, up: int, radius: float, corner: float) -> Manifold:
+    def slab(self, up: int, radius: float, corner: float, pillow: float | None = None) -> Manifold:
         """The lid (up=1) or the bottom (up=-1) as a smooth block. The round edge is an arc that
-        ends upright in the walls, and starts at the bed where it leans bed_overhang."""
-        high = self.latch.lid_height if up > 0 else self.latch.bottom_height
+        ends upright in the walls, and starts at the bed where it leans bed_overhang.
 
-        def layer(inset: float, z: float) -> Manifold:
-            w, d, r = self.length - 2 * inset, self.depth - 2 * inset, max(corner - inset, 0.05)
+        Across the corner, along the diagonal, it is an arc of its own radius, pillow. In the
+        directions between, what is taken off is a mix of the two, so nothing leans further than
+        either. At every height the outline is a rectangle with round corners; their radius
+        follows. With pillow equal to radius the edge runs around the corner unchanged."""
+        high = self.latch.lid_height if up > 0 else self.latch.bottom_height
+        pillow = radius if pillow is None else pillow
+        lean, diagonal = np.radians(self.bed_overhang), 2 ** 0.5
+        assert max(radius, pillow) * np.sin(lean) < high, "the round edge is higher than the wall"
+
+        def taken(r: float, z: float) -> float:
+            """What an arc of radius r takes off at this height."""
+            above = z - (high - r * float(np.sin(lean)))
+            return r - float(np.sqrt(r ** 2 - above ** 2)) if above > 0 else 0.0
+
+        def layer(z: float) -> Manifold:
+            inset, across = taken(radius, z), corner * (diagonal - 1) + taken(pillow, z)
+            w, d, r = self.length - 2 * inset, self.depth - 2 * inset, max((across - diagonal * inset) / (diagonal - 1), 0.05)
             flat = CrossSection.square((w - 2 * r, d - 2 * r)).offset(r, quality=128)
             return flat.extrude(0.001).translate((-w / 2 + r, inset + r, min(z, high - 0.001)))
-        lean = np.radians(np.linspace(0, self.bed_overhang, 25))
-        start = high - radius * np.sin(lean[-1])
-        m = Manifold.batch_hull([layer(0, 0), *(layer(float(radius * (1 - np.cos(a))), float(start + radius * np.sin(a))) for a in lean)])
+        turns = np.sin(np.linspace(0, lean, 25)) - np.sin(lean)
+        m = Manifold.batch_hull([layer(z) for z in sorted({0.0, *(high + float(r * t) for r in (radius, pillow) for t in turns)})])
         return m if up > 0 else m.mirror((0, 0, 1))
 
     @cached_property
     def blocks(self) -> tuple[Manifold, Manifold]:
         """Bottom and lid as smooth blocks."""
-        return self.slab(-1, self.round_bottom, self.corner), self.slab(1, self.round_lid, self.corner)
+        return (self.slab(-1, self.round_bottom, self.corner, self.pillow_bottom),
+                self.slab(1, self.round_lid, self.corner, self.pillow_lid))
 
     @cached_property
     def fitted(self) -> tuple[Manifold, Manifold]:

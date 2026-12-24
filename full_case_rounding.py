@@ -9,6 +9,7 @@ the room for the hinges.
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
+import numpy as np
 from manifold3d import Manifold
 
 from full_case import Case
@@ -80,6 +81,11 @@ def main() -> None:
     report("upright edges", corner)
     for name, (up, tests) in halves.items():
         report(f"{name}, with these", largest(tests, lambda r, up=up: c.slab(up, r, corner[0][0]), 13.0))   # type: ignore[misc]
+        # Across the corners, with the edges as they are set.
+        edge = c.round_lid if up > 0 else c.round_bottom
+        most = 0.99 * (c.latch.lid_height if up > 0 else c.latch.bottom_height) / float(np.sin(np.radians(c.bed_overhang)))
+        report(f"{name}, across the corners (at most {most:.1f}, the height)",
+               largest(tests, lambda r, up=up, edge=edge: c.slab(up, edge, c.corner, r), most))     # type: ignore[misc]
 
 
 if __name__ == "__main__":

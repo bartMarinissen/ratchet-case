@@ -32,6 +32,8 @@ uv run --all-groups full_case_rounding.py   # how far the edges can be rounded, 
   | Underside | 5 mm | 5.2: the latch's teeth (without them 9.1, the 15 mm socket) |
   | Top | 2.9 mm | 2.96: the pockets 2 mm from the side walls. Beyond that, the wall at their top corner gets thinner than the 1.85 mm above the ratchet's knob |
 
+  **Across the corners** these arcs are larger, 13 mm at the underside and 7.5 mm at the top, so the corners are soft like a pillow's. The upright edge is 8 mm where lid and bottom meet and gets rounder from there. It still leans 60° at most. The lid could go to 7.6 mm (the 5/32 socket's pocket) and the underside to 23 (the hinges), but that looks like a boat's hull.
+
   The latch itself is not rounded, so its lower edge stands up to 0.9 mm proud of the round underside: something to pull on.
 - Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; the radii are settings of `Case`.
 - Not printed yet, and neither are the hinge's and latch's test pieces.
