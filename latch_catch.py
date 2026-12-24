@@ -55,6 +55,7 @@ def hexagon(half: float, low: float, high: float) -> CrossSection:
 @dataclass(frozen=True)
 class CatchLatch(FlexLatch):
     """Settings in mm, besides those of FlexLatch. Heights are from the axis."""
+    width: float = 50
     length: float = 25.5
     flange: float = 1.95            # with its gaps, the slit is 2.25 mm wide
     slit_depth: float = 19.55       # level with the bottom of the slits along the prongs

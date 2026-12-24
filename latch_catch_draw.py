@@ -39,7 +39,7 @@ def main() -> None:
         if ax is not close:
             ax.autoscale_view()
         ax.axis("off")
-    view(fig.add_subplot(grid[3]), "The latch, from the front", 0.62, l.latch.rotate((0, 0, 180)).translate((0, 0, 11)))
+    view(fig.add_subplot(grid[3]), "The latch, from the front", 0.54, l.latch.rotate((0, 0, 180)).translate((0, 0, 11)))
     fig.savefig(OUT / "catch.png", dpi=80)
 
 
