@@ -212,7 +212,7 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 - **Teeth carry the pull.** One on each side of the recess, 2 mm deep with faces at 45°, in a notch in the latch's side edge. The faces curve about the axis, so a pull does not swing the latch open. Tips and notches have a radius of 0.5 mm.
 - **They also pull the lid down.** When closed, the undersides of the teeth overlap the notch faces that rest on them by 0.05 mm (`preload`). Over the last third of the way in, 1.6 mm, that stays the same: there the faces are concentric, so the pull does not swing the latch open. Before that it builds up over ramps of 1 in 12, at the front of the tooth and the rear of the notch, from 0.21 mm of room.
 - **What the 0.05 mm does:** the cones are at 45°, so the pull first pushes the ears in, and they can give 0.12 mm before the flanges stop them. So it takes out the play with a few N, like a spring. Beyond 0.12 mm it gets much stiffer.
-- **Only the ears are round.** Between the slits the latch's back is flat to the top.
+- **The latch's back is flat to the top,** except for the ears and a round strip of 2.5 mm beside each slit (`backing`). The flanges lean on those strips when the ears push against them.
 - **A catch keeps the latch from swinging open.** A post on the box sticks through the latch, between two prongs with a ball each, that click into dimples in the post. To open, pull at the bottom edge.
 - **Prongs:** 0.8 mm wide, as thick as the latch, fixed at both ends. The ends turn out by 60°, so a prong bows without being stretched. Full thickness all along: thinned from the back, they also twist.
 - **Post:** a hexagon from the front; its underside slopes, 51° from upright, to print without support.

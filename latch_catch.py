@@ -25,6 +25,7 @@ import numpy as np
 from manifold3d import CrossSection, Manifold, OpType
 
 import latch_flex
+from hinge_behind import cut
 from hinge_flats import Check, overhang, show, smallest
 from hinge_shapes import both, box, export, turn
 from latch_flex import FlexLatch
@@ -61,6 +62,7 @@ class CatchLatch(FlexLatch):
     ear: float = 7.0
     jog_from: float = 2.75          # so that the slits' two slanted parts mirror each other about the prongs' middle
     leg: float = 5.0
+    backing: float = 2.5            # width of the round part beside each slit, for the flange to lean on
     bottom_height: float = 24       # of the bottom half, below the lid
     nail: float = 1.2               # bevel for a fingernail at the latch's lower rear edge
     tooth: float = 2.0              # how far the teeth stick in
@@ -224,10 +226,9 @@ class CatchLatch(FlexLatch):
     @cached_property
     def bare(self) -> Manifold:
         """The latch without its balls."""
-        # Only the ears need to be round: between the slits the back is flat to the top.
-        line = self.slit_line
-        middle = polygon(np.vstack([line, [(0, line[-1, 1]), (0, line[0, 1])]]))
-        m = super().latch - flat(middle + middle.mirror((1, 0)), self.rear, 9)
+        # The back is flat to the top, but for the ears and what backs the flanges beside them.
+        x = self.x_in - self.slit - self.backing
+        m = super().latch - box(-x, x, self.rear, 9, -self.length, 9)
         m = m - flat(self.slits, -9, 9) - self.bar(self.post_gap, -6, 9) - self.teeth(self.tooth_gap)
         edge = Manifold.cube((90, self.nail * 2 ** 0.5, self.nail * 2 ** 0.5), True).rotate((45, 0, 0))
         return m - edge.translate((0, self.rear, -self.length))
@@ -277,6 +278,9 @@ def check(l: CatchLatch) -> list[Check]:
     add("teeth enter with room", room > 0.15, f"{room:.2f} mm where they first meet")
     lean = float(np.degrees(np.arctan(l.tooth_slope)))
     add("ramps are shallow", lean < 8, f"{lean:.1f} deg; friction of 0.3 holds up to 16.7")
+    x = l.x_in - l.slit - 0.1
+    behind = [float((cut(turn(l.bare, a), x) ^ cut(l.flanges, l.x_in - l.slit / 2)).area()) for a in (0, 30, 60, 90, l.swing)]
+    add("flanges backed by the middle", min(behind) > 4, ", ".join(f"{b:.1f}" for b in behind) + " mm2 each, from closed to open")
     hit = max((turn(l.balls, a) ^ l.bottom).volume() for a in np.arange(1, 8, 0.5))
     add("balls catch on the post", hit > 0.1, f"overlap up to {hit:.2f} mm3; each prong has to bend {l.click:g} mm")
     low = l.slit_outline.bounds()[1], l.slits.bounds()[1]
