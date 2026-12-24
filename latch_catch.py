@@ -58,7 +58,8 @@ class CatchLatch(FlexLatch):
     flange: float = 1.95            # with its gaps, the slit is 2.25 mm wide
     slit_depth: float = 20.3        # level with the bottom of the slits along the prongs
     slit_bend: float = 4.0          # radius of all bends in the slits, on their middle line: stress relief
-    leg: float = 4.0                # so that the shorter leg is not strained more
+    ear: float = 7.0
+    leg: float = 5.0
     bottom_height: float = 24       # of the bottom half, below the lid
     nail: float = 1.2               # bevel for a fingernail at the latch's lower rear edge
     tooth: float = 2.0              # how far the teeth stick in
