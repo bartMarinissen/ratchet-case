@@ -20,11 +20,11 @@ def main() -> None:
     fig = plt.figure(figsize=(20, 9))
     grid = fig.add_gridspec(1, 3, width_ratios=(2, 0.9, 1.6), left=0.01, right=0.99, top=0.92, bottom=0.02)
     front, side = fig.add_subplot(grid[0]), fig.add_subplot(grid[1])
-    y = l.ball_at[1]
+    y = l.front + 0.1
     for m, color in ((l.bottom, BOX), (l.lid, LID), (l.latch, LATCH)):
         draw(front, m.rotate((90, 0, 0)).slice(y).mirror((0, 1)), color)
         draw(side, cut(m, 0.01), color)
-    front.set_title("Closed, from the front, cut through the balls", fontsize=14)
+    front.set_title("Closed, just behind the front", fontsize=14)
     side.set_title("Cut through the middle", fontsize=14)
     for ax in (front, side):
         ax.set_aspect("equal")

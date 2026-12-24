@@ -56,19 +56,20 @@ class CatchLatch(FlexLatch):
     """Settings in mm, besides those of FlexLatch. Heights are from the axis."""
     length: float = 25.5
     flange: float = 1.95            # with its gaps, the slit is 2.25 mm wide
-    slit_depth: float = 20.3        # level with the bottom of the slits along the prongs
+    slit_depth: float = 19.55       # level with the bottom of the slits along the prongs
     slit_bend: float = 4.0          # radius of all bends in the slits, on their middle line: stress relief
     ear: float = 7.0
+    jog_from: float = 2.75          # so that the slits' two slanted parts mirror each other about the prongs' middle
     leg: float = 5.0
     bottom_height: float = 24       # of the bottom half, below the lid
     nail: float = 1.2               # bevel for a fingernail at the latch's lower rear edge
     tooth: float = 2.0              # how far the teeth stick in
-    tooth_z: float = -22
+    tooth_z: float = -21.25
     tooth_gap: float = 0.15
     tooth_tip: float = 0.5          # radius of the tips; the notches get it too, as stress relief
     post: float = 6.0               # width
-    corner_high: float = -5.9       # where the prongs turn; the post's corners at the front too
-    corner_low: float = -17.1
+    corner_high: float = -5.15      # where the prongs turn; the post's corners at the front too
+    corner_low: float = -16.35
     post_gap: float = 0.25          # to the prongs
     tip_gap: float = 0.5            # above and below the post
     prong: float = 0.8              # width; two lines of a 0.4 mm nozzle
@@ -170,7 +171,9 @@ class CatchLatch(FlexLatch):
         def at(y: float) -> Manifold:
             low = self.corner_low - RISE * depth + RISE * (self.wall - y)
             return flat(hexagon(self.post / 2 + grow, low - tip, self.corner_high + tip), y - 0.001, y + 0.001)
-        return Manifold.batch_hull([at(y0), at(y1)])
+        # Hollow at the top, for the round part of the latch to turn.
+        room = CrossSection.circle(self.snap.radius + (0.0 if grow else self.snap.radial_gap), 256)
+        return Manifold.batch_hull([at(y0), at(y1)]) - self.solid(room, self.post)
 
     @property
     def front(self) -> float:
@@ -224,7 +227,7 @@ class CatchLatch(FlexLatch):
         m += self.teeth(0) ^ box(-w - 1, w + 1, front, self.wall + 1, self.under, top)
         x, y, z = self.ball_at
         dimple = Manifold.sphere(self.ball + self.dimple_gap, 96).translate((x, y, z))
-        return m + (self.bar(0, self.front, self.wall + 1) - both(dimple))
+        return m + (self.bar(0, self.front, 3.0) - both(dimple))
 
 
 def check(l: CatchLatch) -> list[Check]:
