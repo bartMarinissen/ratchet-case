@@ -209,7 +209,9 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 
 ![Teeth and catch](case/latch_catch/catch.png)
 
-- **Teeth carry the pull.** One on each side of the recess, 2 mm deep with faces at 45°, in a notch in the latch's side edge. Nothing flexes there. The faces curve about the axis, so a pull does not swing the latch open. Tips and notches have a radius of 0.5 mm.
+- **Teeth carry the pull.** One on each side of the recess, 2 mm deep with faces at 45°, in a notch in the latch's side edge. The faces curve about the axis, so a pull does not swing the latch open. Tips and notches have a radius of 0.5 mm.
+- **They also pull the lid down.** The underside of each tooth and the face of the notch that rests on it lean 1 in 12 (4.8°), front to back. They stay parallel. They enter with 0.23 mm of room, touch 1.9 mm before closed, and overlap by 0.17 mm (`take_up`) when closed. Friction holds a slope that small, so the pull does not open the latch.
+- **Why 0.17 mm and not 0.05:** the cones are at 45°, so the pull pushes the ears in, and they give 0.12 mm before the flanges stop them. Up to there it takes only a few N. The last 0.05 mm (`preload`) is stiff: up to about 40 N of pull if lid and box did not give. This leans on the gaps at the flanges and cones, so expect to tune it.
 - **A catch keeps the latch from swinging open.** A post on the box sticks through the latch, between two prongs with a ball each, that click into dimples in the post. To open, pull at the bottom edge.
 - **Prongs:** 0.8 mm wide, as thick as the latch, fixed at both ends. The ends turn out by 60°, so a prong bows without being stretched. Full thickness all along: thinned from the back, they also twist.
 - **Post:** a hexagon from the front; its underside slopes, 51° from upright, to print without support. Its top is hollowed out behind the front, for the round part of the latch to turn.
@@ -218,7 +220,7 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 - **Length:** 25.5 mm below the axis, with the teeth at 21.25. The middle of post, prongs and slits is at 10.75, halfway up the latch. That leaves 1.5 mm to the underside of the case, plus the bevel, for a fingernail. Tried and dropped: 5 mm longer, which needed a higher bottom half.
 - **Calculated** with 3D finite elements, 2000 MPa and friction 0.3, not tested: ears 1.6% strain at the end of the slit while going on, about 18 N per ear; prongs 1.6% at the ball, 1.4% in the corners, about 5 N at the bottom edge to open. The beam formula in the checks says 25 N per ear, because it leaves out that the foot gives.
 - **At 100 N on the case** the legs see about 12 MPa and the part between slit and notch about 16. The peak at the notch itself is not known: it came out at 37 to 48 MPa, but right beside the face that was held rigid, which exaggerates it.
-- **To tune after printing:** `click`, how far each prong bends (0.25 mm).
+- **To tune after printing:** `click`, how far each prong bends (0.25 mm), and `preload` (0.05 mm; may be negative).
 
 ## Next
 

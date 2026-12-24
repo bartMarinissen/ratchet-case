@@ -7,8 +7,8 @@ Two things share the work:
 
 - Teeth on the sides of the recess in the bottom half, with faces at 45 degrees, sit in
   notches in the latch's side edges, right below the legs. They carry the pull when the lid
-  is pulled up. Nothing flexes: the latch swings over them. Their faces curve about the axis,
-  so pulling does not swing the latch open.
+  is pulled up. Their faces curve about the axis, so pulling does not swing the latch open.
+  Their undersides are slight wedges, that pull the lid down over the last bit of closing.
 - A post on the back wall of the recess sticks through the latch, between two prongs. A ball
   on each prong sits in a dimple in the post. That only keeps the latch from swinging open.
 
@@ -66,6 +66,9 @@ class CatchLatch(FlexLatch):
     tooth: float = 2.0              # how far the teeth stick in
     tooth_z: float = -21.25
     tooth_gap: float = 0.15
+    preload: float = 0.05           # how far the teeth pull the lid down, once the ears rest on the flanges
+    ear_give: float = 0.12          # what the ears give before that: the pull at the cones pushes them in
+    tooth_slope: float = 1 / 12     # of the teeth's undersides, front to back; pulls the lid down gradually
     tooth_tip: float = 0.5          # radius of the tips; the notches get it too, as stress relief
     post: float = 6.0               # width
     corner_high: float = -5.15      # where the prongs turn; the post's corners at the front too
@@ -193,14 +196,34 @@ class CatchLatch(FlexLatch):
         x, y, z = self.ball_at
         return both(shape.revolve(96).rotate((0, -90, 0)).translate((x - deep, y, z)))
 
+    @property
+    def take_up(self) -> float:
+        """How much teeth and notches overlap when closed, up and down."""
+        return self.ear_give + self.preload
+
     def teeth(self, grow: float) -> Manifold:
-        """Faces at 45 degrees, curved about the axis. The tips are round, and tooth deep even so."""
+        """Faces at 45 degrees, curved about the axis. The tips are round, and tooth deep even so.
+        The undersides also lean, deeper towards the rear, and so do the faces of the notches
+        that rest on them (with grow). Those two stay parallel and overlap by take_up."""
         r = self.tooth_tip
         tip, base = self.width / 2 - self.tooth - r * (2 ** 0.5 - 1), self.width / 2 + 6
         ring = polygon([(-self.tooth_z, tip), (-self.tooth_z + base - tip, base), (-self.tooth_z - base + tip, base)])
         ring = ring.offset(-r).offset(r + grow, quality=64)
         whole = ring.revolve(400).rotate((0, 90, 0))
-        return both(whole ^ box(0, 60, -15, 15, -60, 0))
+        shift = -grow * 2 ** 0.5 - self.take_up if grow else 0.0
+        middle = (self.rear - self.snap.radius) / 2
+
+        def lean(p: np.ndarray) -> np.ndarray:
+            far = np.hypot(p[:, 1], p[:, 2])
+            along = far * np.arctan2(p[:, 1], -p[:, 2])         # from straight below the axis, to the rear
+            under = np.clip((far + self.tooth_z) / (0.7 * r) / 2 + 0.5, 0, 1)
+            more = under * (shift + self.tooth_slope * np.clip(along - middle, -4, 4))
+            if grow:
+                more -= (1 - under) * self.take_up          # keeps the gap above the tooth, once pulled down
+            more *= p[:, 2] < 0
+            moved: np.ndarray = p * np.stack([np.ones(len(p)), 1 + more / far, 1 + more / far], axis=1)
+            return moved
+        return both(whole.warp_batch(lean) ^ box(0, 60, -15, 15, -60, 0))
 
     # ------------------------------------------------ parts
     @cached_property
@@ -226,7 +249,7 @@ class CatchLatch(FlexLatch):
         m -= self.solid(CrossSection.batch_boolean(swing, OpType.Add), w)
         m += self.teeth(0) ^ box(-w - 1, w + 1, front, self.wall + 1, self.under, top)
         x, y, z = self.ball_at
-        dimple = Manifold.sphere(self.ball + self.dimple_gap, 96).translate((x, y, z))
+        dimple = Manifold.sphere(self.ball + self.dimple_gap, 96).translate((x, y, z - self.take_up))
         return m + (self.bar(0, self.front, 3.0) - both(dimple))
 
 
@@ -237,18 +260,29 @@ def check(l: CatchLatch) -> list[Check]:
         out.append(Check(what, bool(ok), detail))
 
     add("bottom is one solid", len(l.bottom.decompose()) == 1, f"{l.bottom.volume() / 1000:.1f} cm3")
-    hit = (l.latch ^ l.bottom).volume()
-    add("closed: latch and bottom clear", hit < 0.01, f"{hit:.3f} mm3")
-    hit, at = max(((turn(l.bare, a) ^ l.bottom).volume(), a) for a in np.arange(0, l.swing + 0.5, 2.5))
-    add("swings past teeth and post, balls apart", hit < 0.01, f"worst overlap {hit:.3f} mm3 at {at:.0f} deg")
+    # The preload is an overlap on purpose: moved down by take_up, the latch must be clear.
+    down = l.latch.translate((0, 0, -l.take_up - 0.01))
+    hit = (down ^ l.bottom).volume()
+    add("closed: latch and bottom clear, once pulled tight", hit < 0.01, f"{hit:.3f} mm3")
+    tight = next(d for d in np.arange(0, 1, 0.01) if (l.bare.translate((0, 0, -float(d))) ^ l.bottom).volume() < 0.01)
+    add("teeth pull the lid down", abs(tight - l.take_up) < 0.021, f"by {tight:.2f} mm: {l.ear_give:g} for the ears, {l.preload:g} of preload")
+    give = l.allows(0)
+    add("that is what the ears give", abs(give - l.ear_give) < 0.03, f"{give:.2f} mm")
+    angles = np.arange(0, l.swing + 0.5, 0.5)
+    hits = [(turn(l.bare, a) ^ l.bottom).volume() for a in angles]
+    first = max(a for a, h in zip(angles, hits) if h > 0.001)
+    travel = float(np.radians(first)) * -l.tooth_z
+    add("swings past teeth and post, balls apart", travel < 3, f"clear down to {first:.1f} deg; tightens over the last {travel:.1f} mm")
+    room = l.tooth_slope * l.plate - l.take_up
+    add("teeth enter with room", room > 0.15, f"{room:.2f} mm where they first meet")
+    lean = float(np.degrees(np.arctan(l.tooth_slope)))
+    add("preload cannot push the latch open", lean < 8, f"faces lean {lean:.1f} deg; friction of 0.3 holds up to 16.7")
     hit = max((turn(l.balls, a) ^ l.bottom).volume() for a in np.arange(1, 8, 0.5))
     add("balls catch on the post", hit > 0.1, f"overlap up to {hit:.2f} mm3; each prong has to bend {l.click:g} mm")
     low = l.slit_outline.bounds()[1], l.slits.bounds()[1]
     add("ear slits end level with the prongs", abs(low[0] - low[1]) < 0.05, f"at {low[0]:.2f} and {low[1]:.2f} mm")
     room = l.prong_gap - l.click
     add("room for the prongs to bend", room > 0.2, f"{room:.2f} mm left in the slits")
-    lift = next(d for d in np.arange(0.05, 2, 0.05) if (l.bare.translate((0, 0, float(d))) ^ l.bottom).volume() > 0.05)
-    add("teeth hold the lid down", lift < 0.5, f"the latch rises {lift:.2f} mm before it is stopped, besides the play at the cones")
     steep = overhang(l.bottom, 52)
     add("bottom prints without support", steep < 0.5, f"{steep:.2f} mm2 leans more than 52 deg, upright; the post's underside leans 51")
     return out
