@@ -902,6 +902,7 @@ dependencies = [
 case = [
     { name = "manifold3d" },
     { name = "numpy" },
+    { name = "scipy" },
     { name = "trimesh" },
 ]
 dev = [
@@ -924,6 +925,7 @@ requires-dist = [{ name = "build123d", specifier = ">=0.13.0" }]
 case = [
     { name = "manifold3d", specifier = ">=4.0.0" },
     { name = "numpy", specifier = ">=2.5.3" },
+    { name = "scipy" },
     { name = "trimesh", specifier = ">=5.1.0" },
 ]
 dev = [{ name = "mypy" }]

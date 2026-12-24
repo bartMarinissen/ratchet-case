@@ -238,13 +238,16 @@ class CatchLatch(FlexLatch):
     def latch(self) -> Manifold:
         return self.bare + self.balls
 
-    @cached_property
-    def bottom(self) -> Manifold:
-        """A piece of the bottom half, as wide and deep as the test lid."""
+    def cut_lid(self, m: Manifold) -> Manifold:
+        """Closed lid with this latch's recess, flanges and cones worked in; front at y = -radius."""
+        near = self.solid(self.pocket.offset(0.5, quality=64), self.width / 2)
+        return m - self.solid(self.pocket, self.width / 2) + (self.flanges ^ near) + self.cones
+
+    def cut_bottom(self, m: Manifold) -> Manifold:
+        """Bottom half with the recess, teeth and post worked in; its top at z = -axis_height."""
         w = self.width / 2
-        x, _, _, _, y1, _ = self.block.bounding_box()
         top, front = -self.axis_height, -self.snap.radius
-        m = box(x, -x, front, y1, self.under, top) - box(-w, w, front - 9, self.wall, self.under - 1, 0)
+        m = m - box(-w, w, front - 9, self.wall, self.under - 1, 0)
         # Room for the round part to turn.
         swing = [self.profile.offset(self.snap.radial_gap, quality=64).rotate(-float(a)) for a in np.arange(0, self.swing + 1)]
         m -= self.solid(CrossSection.batch_boolean(swing, OpType.Add), w)
@@ -252,6 +255,12 @@ class CatchLatch(FlexLatch):
         x, y, z = self.ball_at
         dimple = Manifold.sphere(self.ball + self.dimple_gap, 96).translate((x, y, z - self.preload))
         return m + (self.bar(0, self.front, 3.0) - both(dimple))
+
+    @cached_property
+    def bottom(self) -> Manifold:
+        """A piece of the bottom half, as wide and deep as the test lid."""
+        x, _, _, _, y1, _ = self.block.bounding_box()
+        return self.cut_bottom(box(x, -x, -self.snap.radius, y1, self.under, -self.axis_height))
 
 
 def check(l: CatchLatch) -> list[Check]:

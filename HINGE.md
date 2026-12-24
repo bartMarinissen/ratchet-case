@@ -245,6 +245,6 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 
 1. Print the flush hinge's test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`.
 2. Print the latch's three test pieces, from `case/latch_catch/`, and tune the click.
-3. Build the full case, a smooth block with three hinges and two latches sunk in, and subtract the tool negative and labels.
+3. Then print the whole case, from `case/full/`: three of these hinges and one latch. It is built by `full_case.py` ([README](README.md#the-whole-case)).
 
 The commands are in the [README](README.md#hinge).

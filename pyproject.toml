@@ -10,16 +10,17 @@ dependencies = [
 ]
 
 [dependency-groups]
-# hinge_*.py
+# hinge_*.py, latch*.py, full_case.py
 case = [
     "manifold3d>=4.0.0",
     "numpy>=2.5.3",
+    "scipy",
     "trimesh>=5.1.0",
 ]
 dev = [
     "mypy",
 ]
-# hinge_layout.py only
+# hinge_layout.py and full_case.py
 plan = [
     "shapely",
     "matplotlib",
@@ -43,9 +44,10 @@ files = [
     "hinge_escape.py", "hinge_sweep.py", "hinge_ideas.py", "hinge_picks.py",
     "hinge_behind.py", "hinge_behind_draw.py",
     "latch.py", "latch_draw.py", "latch_flex.py", "latch_catch.py", "latch_catch_draw.py", "latch_flex_draw.py",
+    "hinge_layout.py", "full_case.py", "full_case_draw.py",
 ]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["mpl_toolkits.*", "manifold3d.*"]
+module = ["mpl_toolkits.*", "manifold3d.*", "shapely.*", "scipy.*"]
 ignore_missing_imports = true

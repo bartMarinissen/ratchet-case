@@ -1,12 +1,14 @@
 # Layout for the case with hinges and a clasp
 
-Agreed layout, **not built yet**: the box waits for the hinge to be finished. `layout.py` and its exported files still hold the earlier layout for a plain rectangular case.
+The layout of the case. `full_case.py` builds the case from it ([README](README.md#the-whole-case)); `layout.py` and its exported files still hold the earlier layout for a plain rectangular case.
 
 ![layout](hinge_layout.png)
 
-246.8 × 93.2 mm outside, with 2 mm outer walls and hinges and clasp 4 mm deep. **The size is a result, not a limit:** `hinge_layout.py` stacks the rows from the front to the back, so with a bigger hinge the box gets bigger.
+246.9 × 97.2 mm outside, with the flush hinge and the 50 mm latch. **The size is a result, not a limit:** `hinge_layout.py` stacks the rows from the front to the back, so with a bigger hinge the box gets bigger.
 
-It is a plan view only, with the spacing rules of `layout.py`: 2 mm between voids, and to hinges and clasp (`WALL`); 1 mm around labels (`LABEL_GAP`). The full 3D gap check still has to be run when it is built.
+At the back, voids stay 6 mm from the outside (`back_edge`): the bevels that let the lid open take 4 mm off there, all along the case, and 2 mm of wall has to be left.
+
+It is a plan view only, with the spacing rules of `layout.py`: 2 mm between voids, and to hinges and clasp (`WALL`); 1 mm around labels (`LABEL_GAP`). `full_case.py` checks the gaps in 3D.
 
 ## Changing it
 
@@ -17,10 +19,10 @@ uv run --group plan hinge_layout.py
 This rewrites `hinge_layout.png` and `hinge_layout.csv` (all positions, in mm from the front left outside corner), and prints the size, what sets the depth, and anything too close. To try something without touching those two files, give it another name:
 
 ```
-uv run --group plan hinge_layout.py --hinge-depth 8.8 --out try
+uv run --group plan hinge_layout.py --hinge-depth 10 --out try
 ```
 
-Every field of `Plan` in the script is an option (`--help` lists them). Once the real hinge is known, change the defaults there. Tool sizes come from `inventory.py`.
+Every field of `Plan` in the script is an option (`--help` lists them). The defaults are the sizes of the real hinge and latch. Tool sizes come from `inventory.py`.
 
 ## Arrangement
 
@@ -34,26 +36,26 @@ Seen from above, hinges at the back (top of the picture), clasp at the front.
 - **Metric row:** 15 to 10 mm are aligned at the bottom, 2 mm higher than they could be. 9 to 4 mm are aligned at the top. 9 mm is tucked against 10 mm, which shortens the case. This row sets the length.
 - **Middle:** ratchet, then driver disk. The gaps left of the ratchet, between the two, and right of the disk's label are equal.
 - **Finger cutout:** for the ratchet only, directly behind the neck. The extender does not need one.
-- **Imperial row:** sockets whose label the clasp would touch are raised (13/32, 3/8 and 11/32). The ones left of them rise to that height in a straight line, starting from 0 at 9/16. The rest are aligned at the bottom.
+- **Imperial row:** sockets that the clasp or its walls would touch are raised. The ones left of them rise to that height in a straight line, starting from 0 at 9/16. The rest are aligned at the bottom.
 
 ## Hinge depth
 
-Measured from the back of the case. The middle hinge has the extender's shaft in front of it, so it is the one that counts: up to 4.4 mm costs nothing, and every mm beyond that makes the box 1 mm deeper.
+8.25 mm, measured from the back of the case, for the room the ears need in the lid. The middle hinge has the extender's shaft in front of it.
 
-There is a second top row, `--top-row between`, with the adapter and 12-points between the left two hinges and the extender between the right two. Nothing but labels is in front of a hinge then, so its depth does not depend on the hinge. **From a hinge of about 5.4 mm it gives the smaller box.**
+There is a second top row, `--top-row between`, with the adapter and 12-points between the left two hinges and the extender between the right two. Nothing but labels is in front of a hinge then, so its depth does not depend on the hinge. With this hinge, `front` still gives the smaller box, because the adapter and the 12-points need the same depth as the hinge:
 
-| Hinge depth | `front` (agreed) | `between` |
-|---|---|---|
-| 4 | 93.2 | 94.2 |
-| 6 | 94.8 | 94.2 |
-| 8.8, what `hinge_flats.py` needs now | 97.6 | 94.2 |
-| 12 | 100.8 | 94.2 |
+| Top row | Outside |
+|---|---|
+| `front` (built) | 246.9 × 97.2 |
+| `between` | 246.9 × 98.2 |
 
 ## Clasp
 
-Centred, 40 mm wide; its depth of 4 mm is an assumption. It can be up to **96 mm** wide without changing the box: 15/32, 7/16 and 5/16 are then raised as well. From 97 mm on 9/32 has to be raised too, which pushes the ratchet back, and the box grows (at 110 mm: 247.7 × 95.8). A deeper clasp fits too: 40 mm wide up to 7 mm deep, 96 mm wide at least 6 mm deep.
+Centred. The recess is 50 mm wide and 7 mm deep where it meets the labels. `clasp_width` is 58, so there is 4 mm of solid wall on each side of it, for the cones and teeth; that costs nothing. In the lid the recess is 8.4 mm deep, which stays well clear of the raised sockets.
 
 ## Tried and dropped
+
+Compared with hinges and clasp of 4 mm deep, so the sizes are of that time.
 
 To save going round again. Clear space is what is left beside the extender's thick end.
 
@@ -71,6 +73,4 @@ To save going round again. Clear space is what is left beside the extender's thi
 
 ## Open
 
-- The hinge: its shape and depth, and with that which top row is best.
-- The clasp: its design, width and depth.
 - A finger recess beside the extender's thick end: the space is there, nothing is cut yet.

@@ -2,7 +2,35 @@
 
 3D-printed case for a 1/4" + 3/8" socket set, modelled in [build123d](https://github.com/gumyr/build123d).
 
-This stage is the **negative model**: the voids the tools occupy inside the box. The box itself comes later.
+![The case](case/full/case.png)
+
+## The whole case
+
+246.9 × 97.2 × 36 mm. `full_case.py` puts the layout, the flush hinge and the latch together, checks the result and writes `case/full/`:
+
+| File | Print it |
+|---|---|
+| `bottom.stl` | upright, as it is |
+| `labels.stl` | together with the bottom, in a second colour: load both as parts of one object, they line up. Leave it out and the labels are engraved 0.6 mm |
+| `lid.stl` | upside down, as it is |
+| `latch.stl` | on its front, as it is; PETG |
+
+```
+uv run --all-groups full_case.py
+uv run --all-groups full_case_draw.py       # the pictures, case.png and sections.png
+```
+
+- 24 mm below the parting plane and 12 mm above it. That leaves 2.15 mm under the ratchet's stud and 1.85 mm above its knob.
+- **The pockets in the lid are wider than the tools.** Sockets stick up to 10 mm out of the bottom, so while the lid turns they would hit the front of a straight pocket. Each pocket is swept along the lid's way: up to about 2.5 mm wider at the front, at the parting plane.
+- The lid has a relief of 0.3 mm over the labels, which stand 0.2 mm proud.
+- Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; chamfer and corners are settings of `Case`.
+- Not printed yet, and neither are the hinge's and latch's test pieces.
+
+![Sections](case/full/sections.png)
+
+## The negative model
+
+An earlier stage: only the voids of the tools, for a plain rectangular case.
 
 ![preview](negative_preview.png)
 
@@ -12,7 +40,8 @@ This stage is the **negative model**: the voids the tools occupy inside the box.
 - `parts.py` has one function per tool, each returning that tool's void in its own local frame.
 - `layout.py` places the voids, checks spacing, and exports the negative (`negative.step`, `negative.stl`), the label text (`labels.step`, `labels.stl`) and both combined (`negative_labels.stl`).
 - `preview.py` renders `negative_preview.png` from the STL.
-- `HINGE_LAYOUT.md` describes the agreed layout for the case with hinges and a clasp. It is not built yet; `layout.py` still makes the layout for a plain rectangular case.
+- `HINGE_LAYOUT.md` describes the layout of the case with hinges and a clasp.
+- `full_case.py` builds the whole case, `full_case_draw.py` draws it.
 - `hinge_layout.py` plans that layout in 2D for any hinge and clasp size, and writes `hinge_layout.png` and `hinge_layout.csv` (positions).
 
 ## Run
@@ -36,6 +65,8 @@ uv run mypy
 ```
 
 ## Conventions
+
+The plan view and the finger cutout are those of the negative model, `layout.py`; for the case see [HINGE_LAYOUT.md](HINGE_LAYOUT.md).
 
 - Plan view: the ratchet runs along X at y = 0, head at +X. The case is centred on x = 0 and as long as the metric row.
   - Top: imperial 6-points, spread over the full length.

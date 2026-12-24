@@ -20,6 +20,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, fields, replace
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
@@ -36,11 +37,12 @@ TOL = 2e-3
 @dataclass(frozen=True)
 class Plan:
     edge: float = 2.0           # outer wall
-    hinge_width: float = 16.0
-    hinge_depth: float = 4.0    # from the back of the case; more makes the box deeper
+    back_edge: float = 6.0      # the same at the back: the bevels that let the lid open take 4 mm off there
+    hinge_width: float = 16.55  # of the room for the ears in the lid
+    hinge_depth: float = 8.25   # from the back of the case; more makes the box deeper
     hinge_offset: float = 8.0   # side hinges, from the ends of the case
-    clasp_width: float = 40.0
-    clasp_depth: float = 4.0
+    clasp_width: float = 58.0   # of the recess, 50, and 4 mm of solid wall on each side of it
+    clasp_depth: float = 7.0    # of the recess where labels are, at the top of the bottom half
     metric_raise: float = 2.0   # 15 to 10 mm, up from as low as they can go
     metric_low: int = 6         # this many metric sockets are aligned at the bottom
     twelve_gap: float = 2.0     # between the 12-points
@@ -75,7 +77,7 @@ def slack(a: Thing, b: Thing) -> float:
     apart = max(p[0] - q[2], q[0] - p[2], p[1] - q[3], q[1] - p[3])
     if apart > WALL:
         return apart - WALL
-    return min(s.distance(t) - (LABEL_GAP if s is a.label or t is b.label else WALL)
+    return min(float(s.distance(t)) - (LABEL_GAP if s is a.label or t is b.label else WALL)
                for s in (a.void, a.label) if s is not None
                for t in (b.void, b.label) if t is not None)
 
@@ -260,7 +262,7 @@ def build(p: Plan) -> tuple[list[Thing], list[Thing], Polygon, float, float, dic
     flat = [Thing("hinge", box(c - half, 0, c + half, p.hinge_depth)) for c in centres]
     needs = {}
     for g in low:
-        tops = [max(t.bounds[3] for t in g) + p.edge]
+        tops = [max(t.bounds[3] for t in g) + p.back_edge]
         for h in flat:      # only a hinge right behind the group can push the back out
             if any(h.bounds[0] - WALL < t.bounds[2] - TOL and t.bounds[0] < h.bounds[2] + WALL - TOL
                    for t in g):
@@ -271,13 +273,13 @@ def build(p: Plan) -> tuple[list[Thing], list[Thing], Polygon, float, float, dic
 
     # Then everything as far back as it goes; the 12-points no further than the adapter's axis.
     def back(g: list[Thing], limit: float = 1e9) -> list[Thing]:
-        up = min(depth - p.edge - max(t.bounds[3] for t in g), limit)
+        up = min(depth - p.back_edge - max(t.bounds[3] for t in g), limit)
         y = slide(g, hinges, 0.0, up) if up > 0 else 0.0
         return [t.at(0, y) for t in g]
 
     def axis(t: Thing) -> float:
         assert t.void is not None
-        return (t.void.bounds[1] + t.void.bounds[3]) / 2
+        return float(t.void.bounds[1] + t.void.bounds[3]) / 2
     extender, adapter = back(low[1])[0], back(low[2])[0]
     twelve = back(low[0], max(0.0, axis(adapter) - axis(low[0][0])))
     done = [extender, adapter]
@@ -288,9 +290,9 @@ def build(p: Plan) -> tuple[list[Thing], list[Thing], Polygon, float, float, dic
     x0, x1 = neck - p.finger_width, neck
     def near(s: Polygon | None) -> bool:
         return s is not None and s.bounds[2] > x0 - WALL and s.bounds[0] < x1 + WALL
-    cut = box(x0, max(t.void.bounds[3] for t in front if near(t.void)) + WALL, x1,
-              min([t.label.bounds[1] - LABEL_GAP for t in metric if near(t.label)] +
-                  [t.void.bounds[1] - WALL for t in metric if near(t.void)]))
+    cut = box(x0, max(t.void.bounds[3] for t in front if t.void and near(t.void)) + WALL, x1,
+              min([t.label.bounds[1] - LABEL_GAP for t in metric if t.label and near(t.label)] +
+                  [t.void.bounds[1] - WALL for t in metric if t.void and near(t.void)]))
     return [*rows, *twelve, *done], [*hinges, clasp], cut, length, depth, needs
 
 
@@ -300,7 +302,7 @@ def problems(p: Plan, things: Sequence[Thing], hardware: Sequence[Thing],
     every = [*things, *hardware]
     bad = [f"{a.name} <-> {b.name}: {-slack(a, b):.2f} mm too close"
            for i, a in enumerate(every) for b in every[i + 1:] if slack(a, b) < -3 * TOL]
-    room = box(p.edge, p.edge, length - p.edge, depth - p.edge).buffer(3 * TOL)
+    room = box(p.edge, p.edge, length - p.edge, depth - p.back_edge).buffer(3 * TOL)
     return bad + [f"{t.name}: outside the case" for t in things
                   if not all(room.covers(s) for s in (t.void, t.label) if s is not None)]
 
@@ -335,7 +337,7 @@ def write_png(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cu
         (f for f in ("Arial", "Liberation Sans") if f in have), "DejaVu Sans"), weight="bold")
     fig, ax = plt.subplots(figsize=(14, 14 * (depth + 8) / (length + 6)))
 
-    def draw(s: Polygon, fill: str, line: str, **more: object) -> None:
+    def draw(s: Polygon, fill: str, line: str, **more: Any) -> None:
         ax.add_patch(Patch(list(s.exterior.coords), fc=fill, ec=line, **more))
     draw(box(0, 0, length, depth), "#eceff1", "#37474f", lw=1.6)
     draw(cut, "#cfd8dc", "#78909c", ls="--")
