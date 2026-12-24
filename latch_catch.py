@@ -56,10 +56,8 @@ class CatchLatch(FlexLatch):
     """Settings in mm, besides those of FlexLatch. Heights are from the axis."""
     length: float = 25.5
     flange: float = 1.95            # with its gaps, the slit is 2.25 mm wide
-    slit_depth: float = 19          # keeps the foot of the ear away from the notch
-    foot: float = 4.0               # radius on the leg's side where the slit's end turns to the middle: stress relief
-    foot_turn: float = 30           # degrees, so the bend is 150
-    foot_run: float = 5.0           # straight part after that turn
+    slit_depth: float = 18          # keeps the foot of the ear away from the notch
+    slit_bend: float = 4.0          # radius of all bends in the slits, on their middle line: stress relief
     leg: float = 4.0                # so that the shorter leg is not strained more
     bottom_height: float = 24       # of the bottom half, below the lid
     nail: float = 1.2               # bevel for a fingernail at the latch's lower rear edge
@@ -104,22 +102,34 @@ class CatchLatch(FlexLatch):
         return face - self.post_gap - self.click + self.ball, self.rear - self.plate / 2, (self.corner_low + self.corner_high) / 2
 
     @cached_property
-    def foot_line(self) -> np.ndarray:
-        """Middle line of the +X slit's end, from where it starts to turn."""
-        r, bend = self.slit / 2, self.foot - self.slit / 2
-        turns = np.radians(np.linspace(0, self.foot_turn, 40))
-        x, z = -bend * (1 - np.cos(turns)), -bend * np.sin(turns)
-        x = np.append(x, x[-1] - self.foot_run * np.sin(turns[-1]))
-        z = np.append(z, z[-1] - self.foot_run * np.cos(turns[-1]))
-        return np.stack([x + self.x_in + self.ear - self.leg - r, z - z[-1] + r - self.slit_depth], axis=1)
+    def slit_corners(self) -> np.ndarray:
+        """Of the +X slit's middle line: down, out by jog_angle, down, and back in just as far."""
+        r, x, a = self.slit / 2, self.x_in - self.slit / 2, np.radians(self.jog_angle)
+        out = self.ear - self.leg
+        slant = out / float(np.tan(a))
+        high = -self.jog_from - r * float(np.tan(a / 2))    # so that ear and leg keep their thickness
+        end = r - self.slit_depth
+        return np.array([(x, 20), (x, high), (x + out, high - slant), (x + out, end + slant), (x, end)])
+
+    @cached_property
+    def slit_line(self) -> np.ndarray:
+        """That line with its bends rounded."""
+        p = self.slit_corners
+        line = [p[0]]
+        for a, b, c in zip(p, p[1:], p[2:]):
+            u, v = (a - b) / np.linalg.norm(a - b), (c - b) / np.linalg.norm(c - b)
+            half = np.arccos(np.clip(u @ v, -1, 1)) / 2         # of the corner
+            middle = b + (u + v) / np.linalg.norm(u + v) * self.slit_bend / np.sin(half)
+            start, stop = (b + w * self.slit_bend / np.tan(half) - middle for w in (u, v))
+            for t in np.linspace(0, 1, 24):
+                way = start * (1 - t) + stop * t
+                line.append(middle + way / np.linalg.norm(way) * self.slit_bend)
+        return np.array([*line, p[-1]])
 
     @cached_property
     def slit_outline(self) -> CrossSection:
-        line = self.foot_line
-        above = CrossSection.square((60, 60)).translate((-30, line[0, 1]))
-        dots = [CrossSection.circle(self.slit / 2, 128).translate((float(x), float(z))) for x, z in line]
-        parts = [CrossSection.batch_hull([a, b]) for a, b in zip(dots, dots[1:])]
-        return CrossSection.batch_boolean([super().slit_outline ^ above, *parts], OpType.Add)
+        dots = [CrossSection.circle(self.slit / 2, 128).translate((float(x), float(z))) for x, z in self.slit_line]
+        return CrossSection.batch_boolean([CrossSection.batch_hull([a, b]) for a, b in zip(dots, dots[1:])], OpType.Add)
 
     # ------------------------------------------------ prongs
     @cached_property

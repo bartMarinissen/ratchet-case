@@ -213,10 +213,10 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 - **A catch keeps the latch from swinging open.** A post on the box sticks through the latch, between two prongs with a ball each, that click into dimples in the post. To open, pull at the bottom edge.
 - **Prongs:** 0.8 mm wide, as thick as the latch, fixed at both ends. The ends turn out by 60°, so a prong bows without being stretched. Full thickness all along: thinned from the back, they also twist.
 - **Post:** a hexagon from the front; its underside slopes, 51° from upright, to print without support.
-- **Ears:** the slits are 19 mm deep and 2.25 mm wide here, with flanges of 1.95 mm. The legs are 4.0 mm, not 4.5.
-- **The slits bend towards the middle** near their end, by 30° (so a corner of 150°), and go on for 5 mm. The curve on the leg's side has a radius of 4 mm. Going on, the strain is 1.1% at the bend and 1.4% at the slit's end. That end lies away from the notches: about 6 mm of material between them.
+- **Ears:** the slits are 18 mm deep and 2.25 mm wide here, with flanges of 1.95 mm. The legs are 4.0 mm, not 4.5.
+- **The slits bend back towards the middle** near their end, by 30° and as far as they jogged out: both slanted parts are 4 mm long from corner to corner. All bends have a radius of 4 mm on the middle line. Going on, the strain is 1.2% at the lowest bend and 1.4% at the slit's end. That end lies away from the notches: about 6 mm of material between them.
 - **Length:** 25.5 mm below the axis, with the teeth at 22. That leaves 1.5 mm to the underside of the case, plus the bevel, for a fingernail. Tried and dropped: 5 mm longer, which needed a higher bottom half.
-- **Calculated** with 3D finite elements, 2000 MPa and friction 0.3, not tested: ears 1.4% strain at the end of the slit while going on, about 17 N per ear; prongs 1.6% at the ball, 1.4% in the corners, about 5 N at the bottom edge to open. The beam formula in the checks says 25 N per ear, because it leaves out that the foot gives.
+- **Calculated** with 3D finite elements, 2000 MPa and friction 0.3, not tested: ears 1.4% strain at the end of the slit while going on, about 18 N per ear; prongs 1.6% at the ball, 1.4% in the corners, about 5 N at the bottom edge to open. The beam formula in the checks says 25 N per ear, because it leaves out that the foot gives.
 - **At 100 N on the case** the legs see about 12 MPa and the part between slit and notch about 16. The peak at the notch itself is not known: it came out at 37 to 48 MPa, but right beside the face that was held rigid, which exaggerates it.
 - **To tune after printing:** `click`, how far each prong bends (0.25 mm).
 
