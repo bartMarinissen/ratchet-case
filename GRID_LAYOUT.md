@@ -13,7 +13,7 @@ Here the size is given, and the script prints how much room is left. Every field
 
 ## Arrangement
 
-- **Metric at the front, imperial at the back,** large to small from left to right. The imperial sockets are a bit smaller, and there are more small ones that fit between the hinges.
+- **Metric at the front, imperial at the back,** large to small from left to right. The large imperial sockets are smaller than the large metric ones, which leaves more room at the hinges.
 - **Metric:** 15 to 9 mm along the ratchet's shaft, which also lifts them over the clasp. 8 to 4 mm in a block of 2 × 4 in the front right corner.
 - **Ratchet** in the middle, with its handle at the left wall.
 - **Imperial 6-points:** 9/16 and 17/32 behind the handle, 1/2 to 7/16 between the handle and the extender. The others along the back: 13/32 below the middle hinge, 3/8 to 7/32 between the middle and the right hinge, 3/16 and 5/32 below the right one.
