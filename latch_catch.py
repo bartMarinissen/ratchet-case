@@ -66,7 +66,7 @@ class CatchLatch(FlexLatch):
     backing: float = 2.5            # width of the round part beside each slit, for the flange to lean on
     bottom_height: float = 24       # of the bottom half, below the lid
     nail: float = 1.2               # bevel for a fingernail at the latch's lower rear edge
-    scallop: float = 0.0            # depth of a hollow for a fingertip in that bevel, 0 for none
+    scallop: float = 0.0            # depth of a dip for a fingertip in the lower edge, 0 for none
     scallop_width: float = 18.0
     tooth: float = 2.0              # how far the teeth stick in
     tooth_z: float = -21.25
@@ -234,6 +234,21 @@ class CatchLatch(FlexLatch):
 
     # ------------------------------------------------ parts
     @cached_property
+    def scoop(self) -> Manifold:
+        """What the scallop takes off the lower edge: a smooth dip, seen from the front, that the
+        bevel behind it follows."""
+        half, n, y = self.scallop_width / 2, self.nail, self.rear
+        low, front = -self.length - 3, -self.snap.radius - 1
+        xs = np.linspace(-half, half, 97)
+        tops = self.scallop * (1 + np.cos(np.pi * xs / half)) / 2 - self.length
+
+        def piece(yz: list[tuple[float, float]], x0: float, top0: float, x1: float, top1: float) -> Manifold:
+            return Manifold.hull_points([(x, a, low if b < -90 else top + b) for x, top in ((x0, top0), (x1, top1)) for a, b in yz])
+        shapes: list[list[tuple[float, float]]] = [[(front, -99), (front, 0), (y + 1, 0), (y + 1, -99)], [(y - n, 0), (y + 1, n + 1), (y + 1, 0)]]
+        ends = list(zip(xs.tolist(), tops.tolist()))
+        return Manifold.batch_boolean([piece(s, *a, *b) for a, b in zip(ends, ends[1:]) for s in shapes], OpType.Add)
+
+    @cached_property
     def bare(self) -> Manifold:
         """The latch without its balls."""
         # The back is flat to the top, but for the ears and what backs the flanges beside them.
@@ -242,12 +257,7 @@ class CatchLatch(FlexLatch):
         m = m - flat(self.slits, -9, 9) - self.bar(self.post_gap, -6, 9) - self.teeth(self.tooth_gap)
         edge = Manifold.cube((90, self.nail * 2 ** 0.5, self.nail * 2 ** 0.5), True).rotate((45, 0, 0))
         m = m - edge.translate((0, self.rear, -self.length))
-        if self.scallop:
-            # A wide cylinder that runs up along the bevel, sunk into its face.
-            r = (self.scallop_width / 2) ** 2 / (2 * self.scallop) + self.scallop / 2
-            dish = Manifold.cylinder(20, r, r, 720, True).translate((0, r - self.scallop, 0)).rotate((-45, 0, 0))
-            m -= dish.translate((0, self.rear - self.nail / 2, self.nail / 2 - self.length))
-        return m
+        return m - self.scoop if self.scallop else m
 
     @cached_property
     def latch(self) -> Manifold:
