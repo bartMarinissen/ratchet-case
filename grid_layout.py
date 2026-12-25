@@ -50,7 +50,8 @@ class GridPlan:
     block_room: float = 0.7     # extra in front of the metric block: its last label is in the rounded corner
     disk_room: float = 2.1      # extra between clasp and disk: in the lid, the latch goes deeper
     twelve_gap: float = 2.0     # between the 12-points
-    big_room: float = 1.0       # extra around the large imperial sockets at the back
+    big_room: float = 2.0       # extra around the large imperial sockets at the back
+    stack_room: float = 0.55    # extra between the shaft and the stack of four imperial sockets
     middle_hinge: float = 0.0   # moved this far to the right
 
     @property
@@ -106,6 +107,14 @@ class Space:
         w, h = self.size(text)
         high = y - r - self.p.label_gap
         return Thing(f"{s[0]} {name}", Point(x, y).buffer(r, 64), text, box(x - w / 2, high - h, x + w / 2, high))
+
+    def upright(self, s: inv.Socket, x: float, r: float) -> Thing:
+        """Socket on y = 0 with its label upright right of it, next to a column with radius r."""
+        text = socket_text(s)
+        h, w = self.size(text)
+        x0 = x + r + self.p.label_gap
+        return Thing(f"{s[0]} socket", Point(x, 0).buffer((s[3] + CLR) / 2, 64), text,
+                     box(x0, -h / 2, x0 + w, h / 2), turned=True)
 
     def pack(self, row: Sequence[inv.Socket]) -> list[float]:
         """Centres in x, from the left edge of the first, for sockets that line up at one side."""
@@ -202,23 +211,29 @@ def build(p: GridPlan) -> Layout:
     x = (left + lower[0].bounds[0] - p.wall) / 2
     alone, = s.down([s.socket(single, x)], [tool])
 
-    # The next sizes in line at the back, small to large, as far to the left as they go, and the two sizes between those and the
-    # block in front of them: one after the first, one after the second.
+    # Right of the block a stack of two by two, with the labels upright next to the sockets: that leaves enough
+    # depth for two rows. The two sizes above the block's in front, the next two at the back.
     big: list[Thing] = []
     front: list[Thing] = []
-    x = 60.0
-    for i, o in enumerate(heavy):
+    x = max(t.bounds[2] for t in [*upper, *lower]) + p.wall + p.big_room
+    for near, far in zip(middle, heavy):
+        r = (max(near[3], far[3]) + CLR) / 2
+        front += s.down([s.upright(near, x + r, r)], [tool])
+        big.append(to_the_back(s.upright(far, x + r, r)))
+        x = big[-1].bounds[2] + p.wall + p.big_room
+    # The front row with its centres in line, and a bit away from the shaft: walls in the lid get thin there.
+    y = max(solid(t).centroid.y for t in front) + p.stack_room
+    front = [t.at(0, y - solid(t).centroid.y) for t in front]
+    room_s = min(s.slack(a, b) for a, b in zip(front, big))
+
+    # The other sizes in line at the back, small to large, as far to the left as they go.
+    for o in heavy[len(middle):]:
         t = to_the_back(s.socket(o, x))
-        while s.closest([t], [*upper, *lower, *big, *front]) < p.big_room:
+        while s.closest([t], [*big, *front]) < p.big_room:
             x += 0.05
             assert x < p.length, "no room for the large imperial sockets"
             t = to_the_back(s.socket(o, x))
         big.append(t)
-        if i < len(middle):
-            u, = s.down([s.socket(middle[i], x)], [tool])
-            while s.closest([u], [*lower, *big, *front]) < 0:
-                u = u.at(0.05, 0)
-            front.append(u)
 
     # The extender right of those, behind the ratchet's head, with its thin end in front of the right hinge.
     e = inv.EXTENSION
@@ -238,7 +253,7 @@ def build(p: GridPlan) -> Layout:
     shaft_front = max(solid(t).bounds[3] for t in metric)
     things = [*metric, *block, adapter, disk, tool, alone, *lower, *upper, *big, *front, extender, *twelve]
     return Layout(things, [*hinges, clasp], [], {
-        "large imperial ones to the extender": s.closest(big, [extender]), "rows of small imperial ones": s.closest(lower, upper),
+        "large imperial ones to the extender": s.closest(big, [extender]), "rows of small imperial ones": s.closest(lower, upper), "rows of the stack": room_s,
         "12-points to what is behind them": s.closest(twelve, [*big, extender]), "ratchet to the block": s.closest([tool], block),
         "space behind the shaft": min(t.bounds[1] for t in big) - shaft[3],
         "in front of its neck": shaft[1] - solid(disk).bounds[3], "metric row to the shaft": shaft[1] - shaft_front})
