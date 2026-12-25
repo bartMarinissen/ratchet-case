@@ -33,8 +33,8 @@ class GridPlan:
     cells_x: int = 6
     cells_y: int = 2
     wall: float = 1.5           # least material between voids
-    label_gap: float = 0.7      # around labels
-    text: float = 4.3           # font size
+    label_gap: float = 0.5      # around labels
+    text: float = 4.0           # font size
     edge: float = Plan.edge     # outer wall
     label_edge: float = 1.7     # from the front labels to the outside
     back_edge: float = 5.5      # the bevels take 4 mm off there
@@ -50,7 +50,7 @@ class GridPlan:
     block_room: float = 0.7     # extra in front of the metric block: its last label is in the rounded corner
     disk_room: float = 2.1      # extra between clasp and disk: in the lid, the latch goes deeper
     twelve_gap: float = 2.0     # between the 12-points
-    imperial_front: int = 6     # this many imperial sockets in the row in front
+    imperial_pairs: int = 5     # this many columns of two imperial sockets, left of the largest ones
     stack_room: float = 0.65    # extra between the shaft and those
     middle_hinge: float = 0.0   # moved this far to the right
 
@@ -195,19 +195,19 @@ def build(p: GridPlan) -> Layout:
     tool, = s.down([tool], [*metric, *block, disk, adapter])
     shaft = solid(tool).intersection(box(0, 0, neck - 9, p.depth)).bounds
 
-    # The imperial sockets with upright labels, in two rows that increase to the right. The six smallest in front,
-    # with their centres in line, a bit away from the shaft: walls in the lid get thin there.
-    order, n = inv.IMPERIAL_6PT, p.imperial_front
-    void = max(o[3] + CLR for o in order[:n])
+    # The imperial sockets with upright labels, in columns of two that increase to the right, the smaller one in
+    # front. Those in front have their centres in line, a bit away from the shaft: walls in the lid get thin there.
+    order, n = inv.IMPERIAL_6PT, 2 * p.imperial_pairs
+    void = max(o[3] + CLR for o in order[:n:2])
     y = shaft[3] + p.wall + p.stack_room + void / 2
     front: list[Thing] = []
     big: list[Thing] = []
     x = left
-    for small_one, o in zip(order[:n], order[n:]):
-        r = (o[3] + CLR) / 2
+    for small_one, o in zip(order[:n:2], order[1:n:2]):
+        r = (max(o[3], small_one[3]) + CLR) / 2
         front.append(s.upright(small_one, x + r, r).at(0, y))
         big.append(s.upright(o, x + r, r).at(0, r))
-        x = big[-1].bounds[2] + p.label_gap
+        x = max(front[-1].bounds[2], big[-1].bounds[2]) + p.label_gap
     # The row behind them as far back as it goes with its front edges in line, so that it tapers to the left.
     big = move(big, 0, y + void / 2 + p.wall)
     room_s = s.up(big, behind)
@@ -215,8 +215,8 @@ def build(p: GridPlan) -> Layout:
 
     # The largest right of those, with equal gaps up to the extender.
     e = inv.EXTENSION
-    rest = order[2 * n:]
-    cell = s.size("1")[1] + 2 * p.label_gap
+    rest = order[n:]
+    cell = max(s.size(socket_text(o))[1] for o in rest) + 2 * p.label_gap
     free = right - e["length"] - CLR - x - sum(o[3] + CLR + cell for o in rest)
     assert free > 0, "the imperial row is too long"
     for o in rest:

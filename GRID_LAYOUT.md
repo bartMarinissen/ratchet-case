@@ -16,12 +16,12 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Metric at the front, imperial at the back.** All sockets have a label.
 - **Metric:** 15 to 9 mm along the ratchet's shaft, which also lifts them over the clasp. 8 to 4 mm in a block of 2 × 4 in the front right corner.
 - **Ratchet** in the middle, with its handle at the left wall.
-- **Imperial 6-points** in two rows that increase to the right: 5/32 to 5/16 in front, 11/32 to 9/16 behind them. The first six at the back have their front edges in line, so the row tapers to the left, where it fits below the hinge. Their labels are upright, right of the sockets: with labels below them, two rows would be too deep.
+- **Imperial 6-points** increase to the right, in columns of two with the smaller one in front: 5/32 and 3/16, 7/32 and 1/4, 9/32 and 5/16, 11/32 and 3/8, 13/32 and 7/16. Then 15/32 to 9/16 in one line at the back. Their labels are upright, right of the sockets: with labels below them, two rows would be too deep.
 - **Extender** at the back right of those, behind the ratchet's head, with its thin end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's head.
 - **Driver disk** on its edge at the front, behind the clasp. It is the tallest thing in the case, so it stays away from the hinges.
-- **No finger cutouts** for now, but room is kept free around the ratchet's shaft, from 5/16 and 9 mm to its head: 13.4 mm behind it up to 17/32, and 14.3 mm in front of it up to the disk.
+- **No finger cutouts** for now, but room is kept free around the ratchet's shaft, from 13/32 and 9 mm to its head: 14.7 mm behind it up to 1/2, and 13.9 mm in front of it up to the disk.
 
 Extender, adapter and disk have no label.
 
@@ -31,8 +31,8 @@ Extender, adapter and disk have no label.
 |---|---|---|
 | Walls between voids, and to hinges and clasp | 2.0 mm | 1.5 mm |
 | Wall at the back, next to the bevels | 2.0 mm | 1.5 mm |
-| Room around labels | 1.0 mm | 0.7 mm |
-| Font size of the labels | 4.5 mm | 4.3 mm |
+| Room around labels | 1.0 mm | 0.5 mm |
+| Font size of the labels | 4.5 mm | 4.0 mm |
 | Front labels to the outside | 2.0 mm | 1.7 mm |
 
 The middle hinge is exactly in the middle.
@@ -52,9 +52,9 @@ The disk decides the height of the bottom half: 27.2 mm with a floor of 2 mm, in
 
 Once, with the checks of `full_case.py`, a bottom of 30 mm and no gridfinity feet. The lid opens to 104° with all tools in, all tools fit when it is closed, and hinges and latch go on and work as before. Walls in the bottom are at least 1.5 mm.
 
-Pockets in the lid are wider at the front, so that the tools clear them while it turns. The thinnest walls between them are 0.8 mm, between the ratchet's shaft and the front row of imperial sockets, and 1.0 mm between the two rows and between the adapter and the ratchet's head. The disk is 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
+Pockets in the lid are wider at the front, so that the tools clear them while it turns. The thinnest walls between them are 0.75 mm between the adapter and the ratchet's head, 0.8 mm between the shaft and 13/32, and 0.9 mm between 13/32 and 7/16. The disk is 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
-The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `full_case.py` checks for. It also warns about 170 mm² of overhang in the lid: those are faces without thickness, at the parting plane and in the relief above a label, not something that is there in the print.
+The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `full_case.py` checks for. It also warns about 89 mm² of overhang in the lid: those are faces without thickness, at the parting plane and in the relief above a label, not something that is there in the print.
 
 `full_case.py` needs two changes for this layout: the adapter sticks out 6 mm, not 10 like the sockets, and the chamfers around the lid's pockets are 1.0 mm, not 1.5.
 
@@ -62,6 +62,7 @@ The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `fu
 
 | Variant | Result |
 |---|---|
+| Imperial in two rows, 5/32 to 5/16 in front of 11/32 to 9/16 (commit c6b9ccd) | larger labels and more room between things, but the sizes increase per row, not from left to right |
 | 9/16 in the left corner, a block of small imperial sockets and a stack of four right of it | fits, but the sizes are not in one order |
 | All labels upright | too wide for the metric sockets and the 12-points |
 | 3/8 to 5/32 in a block of 2 × 4, 17/32 to 13/32 at the back | more room behind the shaft, but the block is not all small sizes |
