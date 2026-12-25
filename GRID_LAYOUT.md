@@ -39,14 +39,18 @@ The middle hinge is exactly in the middle.
 
 ## Heights
 
-| | below the parting plane | above it |
-|---|---|---|
-| Driver disk, on its edge | 25.2 | 10 |
-| Ratchet, as before | 21.6 | 10.15 |
-| Adapter, on its end | 20.2 | 6 |
-| 15 mm socket; the others are shorter | 16.2 | 10 |
+The lid is 13 mm and the bottom 30 mm, 43 mm together. In mm:
 
-The disk decides the height of the bottom half: 27.2 mm with a floor of 2 mm, instead of 24. The lid stays 12 mm. With gridfinity feet under it, a bottom of 30 mm makes the whole case 42 mm, exactly 6 units: the disk then ends just above the feet.
+| | Void above the parting plane | Lid above it | Bottom below it |
+|---|---|---|---|
+| Ratchet | 10.15 | 2.85 | 8.2 |
+| Driver disk, on its edge | 10 | 3.0 | 4.8 |
+| Sockets and 12-points | 8 | 5.0 | 16.7 or more; 11.8 for 15 mm |
+| Extender | 8.75 | 4.25 | 21.3 |
+| Adapter, on its end | 6 | 7.0 | 9.8 |
+| Finger cutout | 10 | 3.0 | 15.0 |
+
+Sockets stick out 2 mm less than in the larger case (`grab`). How much wider their pockets in the lid have to be, for the lid to turn, goes with the square of that: 1.9 mm instead of 2.9 for 13/32, the worst one.
 
 ## The case in 3D
 
@@ -60,15 +64,15 @@ uv run --all-groups grid_case.py draw       # case.png and sections.png
 uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, and what limits them
 ```
 
-251.5 × 83.5 × 42 mm: 30 mm below the parting plane, 12 mm above it. The bottom is flat, without gridfinity feet.
+251.5 × 83.5 × 43 mm. The bottom is flat, without gridfinity feet.
 
 **Round edges**
 
 | Edge | Radius | Limit |
 |---|---|---|
 | Upright | 8 mm | 8.1: the outer hinges, flush with the rear wall |
-| Underside | 8 mm; 18 mm across the corners | 12.2: the latch's teeth; 30.6 across the corners |
-| Top | 3.1 mm; 7.8 mm across the corners | 3.2: the pockets next to the side walls; 7.83 across the corners, the 4 mm socket |
+| Underside | 8 mm; 18 mm across the corners | 12.2: the latch's teeth; 29.7 across the corners |
+| Top | 5 mm; 10 mm across the corners | 6.6: the extender; 12.8 across the corners, the hinges |
 
 The underside could be 5 mm at most in the larger case. Here the bottom reaches 6 mm further down below the latch.
 
@@ -80,7 +84,7 @@ The underside could be 5 mm at most in the larger case. Here the bottom reaches 
 | Tools to the lid while it turns | 0.125 mm at the extender's shoulder, where there is 0.25 mm in all; about 0.25 mm around the others |
 | Walls in the bottom, between pockets and to the outside, hinges and latch | 1.5 mm |
 | Walls in the lid, to the outside, hinges and latch | 1.5 mm |
-| Walls in the lid, between pockets | 0.75 mm between the adapter and the ratchet's head; 0.8 mm between the shaft and what is behind it, and between 7/16 and 13/32 |
+| Walls in the lid, between pockets | 0.75 mm between the adapter and the ratchet's head, 0.8 mm between the disk and the shaft; 1.25 mm or more between all others |
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the parting plane. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 

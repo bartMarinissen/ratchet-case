@@ -4,7 +4,7 @@
   uv run --all-groups grid_case.py draw         pictures of it: case.png and sections.png
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
-Same hinges and latch, a higher bottom, thinner walls, smaller labels.
+Same hinges and latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels.
 """
 import sys
 from dataclasses import dataclass, field
@@ -31,12 +31,14 @@ OUT = Path(__file__).parent / "case" / "grid"
 @dataclass(frozen=True)
 class GridCase(Case):
     """Settings in mm."""
-    # Radii of the outside edges; see "grid_case.py rounding". The higher bottom leaves room for more than in Case.
+    # Radii of the outside edges; see "grid_case.py rounding". The higher bottom and lower sockets leave room for more than in Case.
     round_bottom: float = 8.0
     pillow_bottom: float = 18.0
-    round_lid: float = 3.1
-    pillow_lid: float = 7.8
+    round_lid: float = 5.0
+    pillow_lid: float = 10.0
     lead_in: float = 1.0
+    grab: float = 8.0               # lower than in Case: the pockets in the lid need less room to turn
+    disk_up: float = GRAB           # how far the driver disk's void reaches above the parting plane
     text: float = GridPlan.text
     wall: float = GridPlan.wall - 0.05
     lid_wall: float = 0.7           # only at the parting plane, where the pockets are widest
@@ -45,7 +47,7 @@ class GridCase(Case):
     finger_chamfer: float = 1.0
     adapter_up: float = 6.0         # how far the adapter's void reaches above the parting plane
     grid: GridPlan = GridPlan()
-    latch: CatchLatch = field(default_factory=lambda: CatchLatch(bottom_height=30))
+    latch: CatchLatch = field(default_factory=lambda: CatchLatch(bottom_height=30, lid_height=13))
 
     @cached_property
     def drawn(self) -> Layout:
@@ -79,7 +81,7 @@ class GridCase(Case):
         shift = 0.0                     # as in Case.tool
         if t.name == "driver disk":
             void, real = (solid(Rot(90, 0, 0) * parts.disc(inv.DISC, clr=c)) for c in (CLR, 0.0))
-            void = void.translate((0, 0, GRAB - void.bounding_box()[5]))
+            void = void.translate((0, 0, self.disk_up - void.bounding_box()[5]))
             x0, y0, low, x1, y1, high = void.bounding_box()
             real = real.translate((0, 0, low - real.bounding_box()[2]))
             # In the bottom it is open straight up from the disk's middle.

@@ -91,6 +91,7 @@ class Case:
     relief: float = 0.3         # depth of the lid's relief over the labels, which stand TEXT_PROUD
     relief_margin: float = 0.4  # around them
     lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
+    grab: float = GRAB          # how far the sockets' voids reach above the parting plane
     text: float = TEXT          # font size of the labels
     # What check() asks for at least.
     wall: float = WALL - 0.05   # between voids in the bottom
@@ -162,7 +163,7 @@ class Case:
             points = 12 if t.name.endswith("12-point") else 6
             rows = inv.IMPERIAL_12PT if points == 12 else [*inv.METRIC_6PT, *inv.IMPERIAL_6PT]
             _, nominal, high, od = next(s for s in rows if s[0] == t.name.split()[0])
-            low = max(-PART_Z, GRAB - high - CLR)
+            low = max(-PART_Z, self.grab - high - CLR)
             void, real = (solid(parts.socket(od, nominal, points, high, clr=c)).translate((0, 0, low)) for c in (CLR, 0.0))
         elif t.name == "ratchet":
             r = inv.RATCHET
