@@ -15,7 +15,6 @@ from dataclasses import dataclass, fields
 from math import sqrt
 from pathlib import Path
 
-from shapely.affinity import scale
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -211,10 +210,11 @@ def build(p: GridPlan) -> Layout:
     room_s = s.up(big, behind)
     big = move(big, 0, room_s)
 
-    # The largest with their centres on a straight line, from halfway the last column up to the back. The first one
+    # The largest with their centres on a straight line, from halfway the last column up to the back, the largest one
+    # first: it fills the space there, and the line leaves more room towards the ratchet's head. The first one
     # goes as far to the left as it can, between the two labels there, and the gaps up to the extender are equal.
     e = inv.EXTENSION
-    rest = order[n:]
+    rest = order[n:][::-1]
     middle = (solid(front[-1]).centroid.y + solid(big[-1]).centroid.y) / 2
     r = (rest[0][3] + CLR) / 2
     first = s.upright(rest[0], x + r, r).at(0, middle)
@@ -234,10 +234,11 @@ def build(p: GridPlan) -> Layout:
     a, b = solid(first).centroid, solid(to_the_back(last[-1])).centroid
     big += [first, *(t.at(0, a.y + (b.y - a.y) * (solid(t).centroid.x - a.x) / (b.x - a.x)) for t in last[1:])]
 
-    # The extender right of those, behind the ratchet's head, with its thin end in front of the right hinge.
+    # The extender right of those, behind the ratchet's head, with its thick end in front of the right hinge.
     thick, high = e["female_len"] + CLR / 2, e["female_od"] + CLR
-    lying = scale(stepped(0, e["length"] + CLR - thick, e["shaft_dia"] + CLR, thick, high), -1, 1, origin=(0, 0))
-    extender = to_the_back(Thing("extender", lying).at(right, 0))
+    long = e["length"] + CLR
+    lying = stepped(0, long - thick, e["shaft_dia"] + CLR, thick, high)
+    extender = to_the_back(Thing("extender", lying).at(right - long, 0))
 
     # 12-points behind the metric block.
     twelve: list[Thing] = []
