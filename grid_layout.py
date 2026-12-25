@@ -241,11 +241,14 @@ def build(p: GridPlan) -> Layout:
     last = move(last, 0, s.up(last, behind))
     big += last
 
-    # The disk on its edge behind the shaft, in front of those, as far to the left as it goes.
+    # The disk on its edge behind the shaft, in front of those, in the middle between the label of 7/16 and the
+    # finger cutout, which starts right of 9 mm.
     disk = Thing("driver disk", box(0, line, inv.DISC["dia"] + CLR, line + inv.DISC["thick"] + CLR)).at(neck, p.disk_room)
     while s.closest([disk.at(-0.05, 0)], [*front, *big]) >= 0:
         disk = disk.at(-0.05, 0)
         assert disk.bounds[0] > left, "nothing left of the disk"
+    space = solid(metric[-1]).bounds[2] + p.wall - (disk.bounds[0] - p.label_gap)
+    disk = disk.at((space - solid(disk).bounds[2] + solid(disk).bounds[0]) / 2 - p.label_gap, 0)
     disk = s.labelled(disk, "driver disk", *behind_of(solid(disk).bounds))
 
     # The extender right of those, behind the ratchet's head, with its thick end in front of the right hinge.

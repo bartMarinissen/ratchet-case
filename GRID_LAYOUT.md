@@ -20,7 +20,7 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Extender** at the back right of those, behind the ratchet's head, with its thick end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's neck, with its label in front of the head.
-- **Driver disk** on its edge behind the ratchet's shaft, in front of 15/32 and 1/2 and right next to the label of 7/16. It is 0.5 mm further from the shaft than those sockets are, for a thicker wall in the lid. It is the tallest thing in the case, so it does not go near the hinges.
+- **Driver disk** on its edge behind the ratchet's shaft, in front of 15/32 and 1/2, in the middle between the label of 7/16 and the finger cutout. It is 0.5 mm further from the shaft than those sockets are, for a thicker wall in the lid. It is the tallest thing in the case, so it does not go near the hinges.
 - **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 24.9 mm wide, 10.7 mm behind the shaft and 18.7 mm in front of it. It is only in the bottom. Its front and rear rims are rounded outward with a radius of 2 mm; at the sides there is no room for that.
 
 The labels of disk and extender are 1.5 mm behind them. The adapter's is right of it, 3 mm in front of its middle.
