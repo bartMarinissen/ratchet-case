@@ -11,10 +11,11 @@ X to the right, Y to the back, from the front left outside corner of the case.
 """
 import argparse
 from collections.abc import Sequence
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, fields
 from math import sqrt
 from pathlib import Path
 
+from shapely.affinity import scale
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -32,7 +33,7 @@ class GridPlan:
     cells_x: int = 6
     cells_y: int = 2
     wall: float = 1.5           # least material between voids
-    label_gap: float = 0.8      # around labels
+    label_gap: float = 0.7      # around labels
     text: float = 4.3           # font size
     edge: float = Plan.edge     # outer wall
     label_edge: float = 1.7     # from the front labels to the outside
@@ -42,18 +43,17 @@ class GridPlan:
     hinge_offset: float = Plan.hinge_offset
     clasp_width: float = Plan.clasp_width
     clasp_depth: float = Plan.clasp_depth
-    middle_hinge: float = 2.0   # moved this far to the right, for the thick end of the extender
     ratchet_x: float = 2.2      # left end of the ratchet
     metric_big: int = 7         # this many metric sockets lie along the ratchet's shaft, the others in a block
     columns: int = 4            # of that block
-    pitch: float = 13.8         # of those columns
-    block_room: float = 0.7     # extra in front of the block: its last label is in the rounded corner
-    disk_room: float = 2.1      # extra between clasp and disk: in the lid, the latch goes deeper and the disk's pocket is wider
-    twelve_gap: float = 3.0     # between the 12-points
-    big_labelled: int = 2       # imperial sockets left of the extender,
-    big_bare: int = 3           # and in front of it: these have no label
-    between: int = 6            # and between the middle and the right hinge, after the one below the middle hinge
-    step_room: float = 0.6      # extra between the last of those and the next one: their pockets in the lid are wider
+    pitch: float = 13.8         # of the columns in both blocks
+    block_room: float = 0.7     # extra in front of the metric block: its last label is in the rounded corner
+    latch_room: float = 1.6     # extra between clasp and finger cutout: in the lid, the latch goes deeper
+    disk_room: float = 2.0      # extra in front of the disk, also for the lid
+    twelve_gap: float = 2.0     # between the 12-points
+    imperial_big: int = 5       # this many imperial sockets lie right of the others, behind the ratchet's neck and head
+    big_room: float = 0.7       # extra between those: below the hinge and between the hinges, pockets in the lid differ
+    imperial_columns: int = 3   # of the block of small ones, which has two rows
     finger_end: float = 14.0    # the finger cutouts go on this far past the start of the ratchet's neck
 
     @property
@@ -155,11 +155,16 @@ def build(p: GridPlan) -> Layout:
     left, right = p.edge, p.length - p.edge
     half, mid = p.hinge_width / 2, p.length / 2
     hinges = [Thing("hinge", box(c - half, p.depth - p.hinge_depth, c + half, p.depth))
-              for c in (p.hinge_offset + half, mid + p.middle_hinge, p.length - p.hinge_offset - half)]
+              for c in (p.hinge_offset + half, mid, p.length - p.hinge_offset - half)]
     clasp = Thing("clasp", box(mid - p.clasp_width / 2, 0, mid + p.clasp_width / 2, p.clasp_depth))
     back = p.depth - p.back_edge
     # A wall that things keep p.wall from, at the back of the case.
     behind = [*hinges, Thing("rear edge", box(0, back + p.wall, p.length, p.depth))]
+
+    def to_the_back(t: Thing) -> Thing:
+        """Between the hinges that is further than below them."""
+        t = t.at(0, back - 25 - t.bounds[3])
+        return t.at(0, s.up([t], behind))
 
     # In front the large metric sockets, in line along the shaft, which takes them over the clasp.
     large, small = inv.METRIC_6PT[:p.metric_big], inv.METRIC_6PT[p.metric_big:]
@@ -173,76 +178,73 @@ def build(p: GridPlan) -> Layout:
                for j, m in enumerate(small[i:i + p.columns])]
         block += s.down(row, block) if block else row
 
-    # Between those, in front of the ratchet's neck and head: the adapter, and the disk on its edge.
-    ra = (inv.REDUCER["body_dia"] + CLR) / 2
-    adapter = Thing("adapter", Point(min(t.bounds[0] for t in block) - p.wall - ra, p.edge + ra).buffer(ra, 64))
+    # Between clasp and block, in front of the ratchet's head: the disk on its edge.
     dia, flat = inv.DISC["dia"] + CLR, inv.DISC["thick"] + CLR
-    x, y = solid(adapter).bounds[0] - p.wall, p.clasp_depth + p.wall + p.disk_room
-    disk = Thing("driver disk", box(x - dia, y, x, y + flat))
-    front = [*metric, *block, adapter, disk]
+    x = (solid(clasp).bounds[2] + min(t.bounds[0] for t in block) - dia) / 2
+    disk = Thing("driver disk", box(x, p.edge + p.disk_room, x + dia, p.edge + p.disk_room + flat))
 
     tool, neck = ratchet(p)
-    tool, = s.down([tool], front)
+    tool, = s.down([tool], [*metric, *block, disk])
     shaft = solid(tool).intersection(box(0, 0, neck - 9, p.depth)).bounds
 
-    # 12-points behind the block.
+    # The extender behind the ratchet's handle. Its thick end is below the left hinge, where it is in nobody's way.
+    e = inv.EXTENSION
+    thick, high = e["female_len"] + CLR / 2, e["female_od"] + CLR
+    lying = scale(stepped(0, e["length"] + CLR - thick, e["shaft_dia"] + CLR, thick, high), -1, 1, origin=(0, 0))
+    extender = Thing("extender", lying).at(left + e["length"] + CLR, shaft[3] + p.wall + high / 2)
+
+    # Three imperial sockets between its thin end and the back, then the small ones in a block.
+    order, n = inv.IMPERIAL_6PT[::-1], len(inv.IMPERIAL_6PT) - 2 * p.imperial_columns
+    some = order[p.imperial_big:n]
+    x = solid(hinges[0]).bounds[2] + p.wall
+    medium = [to_the_back(s.socket(o, x + dx)) for o, dx in zip(some, s.pack(some))]
+    while s.closest(medium, [extender]) < -TOL and x < solid(hinges[0]).bounds[2] + p.wall + 2:     # past the step
+        x += 0.05
+        medium = [to_the_back(s.socket(o, x + dx)) for o, dx in zip(some, s.pack(some))]
+    x = max(solid(extender).bounds[2], medium[-1].bounds[2]) + p.wall + (order[n][3] + CLR) / 2
+    rows = [[s.socket(o, x + j * p.pitch) for j, o in enumerate(order[i:i + p.imperial_columns])]
+            for i in (n, n + p.imperial_columns)]
+    upper = [to_the_back(t) for t in rows[0]]
+    lower = s.down(rows[1], [tool])
+    room_b = s.closest(lower, upper)
+    lower = move(lower, 0, room_b / 2)
+
+    # The largest from there on, the first one below the middle hinge.
+    heavy: list[Thing] = []
+    x = max(t.bounds[2] for t in upper) + p.wall
+    for o in order[:p.imperial_big]:
+        t = s.socket(o, x + (o[3] + CLR) / 2)
+        while s.closest([to_the_back(t)], [*upper, *lower]) < 0 or (heavy and s.closest([to_the_back(t)], heavy) < p.big_room):
+            t = t.at(0.05, 0)
+        heavy.append(to_the_back(t))
+        x = heavy[-1].bounds[2]
+
+    # 12-points behind the metric block, and the adapter in the corner behind those.
     twelve: list[Thing] = []
     x = right
     for o in inv.IMPERIAL_12PT:
         twelve.insert(0, s.socket(o, x - (o[3] + CLR) / 2, name="12-point"))
         x -= o[3] + CLR + p.twelve_gap
     twelve = s.down(twelve, [*block, tool])
-
-    # Large imperial sockets behind the shaft: some with a label, then some without, in front of the extender.
-    order = inv.IMPERIAL_6PT[::-1]
-    n, m_ = p.big_labelled, p.big_labelled + p.big_bare
-    big = s.down([s.socket(o, left + x) for o, x in zip(order[:n], s.pack(order[:n]))], [tool])
-    e = inv.EXTENSION
-    thick, high = e["female_len"] + CLR / 2, e["female_od"] + CLR
-    extender = Thing("extender", stepped(solid(hinges[1]).bounds[0] - p.wall - e["length"] - CLR, e["length"] + CLR - thick,
-                                         e["shaft_dia"] + CLR, thick, high)).at(0, back - high / 2)
-    bare = [replace(s.socket(o, x, bottom=0), text="", label=None) for o, x in zip(order[n:m_], s.pack(order[n:m_]))]
-    bare = move(bare, 0, shaft[3] + p.wall)
-    # As far to the left as they go, and each up to the extender: next to the shaft, walls in the lid get thin.
-    shelf = Thing("shelf", box(0, back - (high + e["shaft_dia"] + CLR) / 2, p.length, p.depth))
-    def raised(x: float) -> list[Thing]:
-        return [t.at(0, s.up([t], [extender, shelf])) for t in move(bare, x, 0)]
-    x = 0.0
-    while s.closest(raised(x), big) < 0:
-        x += 0.05
-    bare = raised(x)
-
-    # The others along the back: one below the middle hinge, then those between the hinges, and the smallest
-    # below the right hinge. Those between the hinges get equal gaps.
-    rest, k = order[m_:], 1 + p.between
-    first = s.socket(rest[0], solid(extender).bounds[2] + p.wall + (rest[0][3] + CLR) / 2, top=back - 9)
-    last = [s.socket(o, right - (o[3] + CLR) / 2 - (len(rest) - 1 - i) * p.pitch, top=back - 9)
-            for i, o in enumerate(rest) if i >= k]
-    first, *last = move([first, *last], 0, s.up([first, *last], behind))
-    x0, voids = solid(hinges[1]).bounds[2] + p.wall, [o[3] + CLR for o in rest[1:k]]
-    def between(gap: float) -> list[Thing]:
-        return [s.socket(o, x0 + sum(voids[:i]) + i * gap + voids[i] / 2, top=back) for i, o in enumerate(rest[1:k])]
-    gap = p.wall
-    while s.closest(between(gap + 0.01)[-1:], last) >= p.step_room and s.closest(between(gap + 0.01), hinges[2:]) >= 0:
-        gap += 0.01
-    line = [first, *between(gap), *last]
-
-    twelve = move(twelve, 0, s.closest(twelve, line) / 2)
+    ra = (inv.REDUCER["body_dia"] + CLR) / 2
+    x = solid(twelve[-2]).centroid.x
+    adapter, = s.down([Thing("adapter", Point(x, 0).buffer(ra, 64))], twelve)
+    room_a = s.closest([adapter], hinges)
+    adapter = adapter.at(0, room_a / 2)
 
     # Finger cutouts along both sides of the shaft.
     x1, y = neck + p.finger_end, (solid(tool).bounds[1] + solid(tool).bounds[3]) / 2
-    x0, x2 = solid(bare[-1]).bounds[2] + p.wall, solid(metric[-1]).bounds[2] + p.wall
-    xm, label = first.bounds[2] + p.wall, first.bounds[1] - p.label_gap
-    neck_label = min(t.bounds[1] for t in line[1:] if t.bounds[0] < x1 + 1) - p.label_gap
+    x0, x2 = max(t.bounds[2] for t in heavy[:1]) + p.wall, solid(metric[-1]).bounds[2] + p.wall
+    label = min(t.bounds[1] for t in heavy[1:] if t.bounds[0] < x1 + 1) - p.label_gap
     cuts = [Thing("finger cutout, behind the shaft", box(x0, y, x1, label)),
-            Thing("finger cutout, behind the neck", box(xm, y, x1, neck_label)),
-            Thing("finger cutout, in front of it", box(x2, solid(disk).bounds[3] + p.wall, x1, y))]
+            Thing("finger cutout, in front of it", box(x2, max(p.clasp_depth + p.latch_room, solid(disk).bounds[3]) + p.wall, x1, y))]
 
-    things = [*front, tool, *twelve, *big, *bare, *line, extender]
+    things = [*metric, *block, disk, tool, extender, *medium, *upper, *lower, *heavy, *twelve, adapter]
     return Layout(things, [*hinges, clasp], cuts, {
-        "shaft to the sockets behind it": s.closest(bare, [tool]), "between the hinges": gap - p.wall,
-        "12-points to that row": s.closest(twelve, line), "ratchet to the block": s.closest([tool], block),
-        "fingers behind the shaft": label - shaft[3], "behind the neck": neck_label - shaft[3], "in front of it": shaft[1] - solid(cuts[-1]).bounds[1]})
+        "extender to the sockets behind it": s.closest([extender], medium), "rows of the imperial block": room_b,
+        "12-points to the large imperial ones": s.closest(twelve, heavy), "adapter": room_a,
+        "ratchet to the block": s.closest([tool], block),
+        "fingers behind the shaft": label - shaft[3], "in front of it": shaft[1] - solid(cuts[-1]).bounds[1]})
 
 
 def problems(p: GridPlan, l: Layout) -> list[str]:
