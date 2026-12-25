@@ -188,21 +188,21 @@ def build(p: GridPlan) -> Layout:
 
     # The small imperial sockets in a block along the handle, right of the left hinge.
     order = inv.IMPERIAL_6PT[::-1]
-    single, heavy, middle, small_i = order[0], order[1:6], order[6:8], order[8:]
+    single, heavy, middle, small_i = order[0], order[5:0:-1], order[7:5:-1], order[8:]
     n = len(small_i) // 2
-    xs = s.pack(small_i[:n])
-    x = solid(hinges[0]).bounds[2]
-    lower = s.down([s.socket(o, x + dx) for o, dx in zip(small_i[n:], xs)], [tool])
-    upper = [to_the_back(s.socket(o, x + dx)) for o, dx in zip(small_i[:n], xs)]
-    while s.closest(upper, lower) < 0:      # until the first one is past the corner of the hinge
-        x += 0.05
-        lower = s.down([s.socket(o, x + dx) for o, dx in zip(small_i[n:], xs)], [tool])
-        upper = [to_the_back(s.socket(o, x + dx)) for o, dx in zip(small_i[:n], xs)]
+    r = max(o[3] + CLR for o in small_i) / 2
+    x = solid(hinges[0]).bounds[2] + p.wall + r
+    def straight(row: Sequence[inv.Socket], y: float) -> list[Thing]:
+        """With their centres in line, at the same pitch."""
+        return [s.socket(o, x + i * p.pitch, bottom=y - (o[3] + CLR) / 2) for i, o in enumerate(row)]
+    upper = straight(small_i[:n], back - r)
+    lower = s.down(straight(small_i[n:], 0), [tool])
+
     # The largest left of that, in front of the hinge.
     x = (left + lower[0].bounds[0] - p.wall) / 2
     alone, = s.down([s.socket(single, x)], [tool])
 
-    # The next sizes in line at the back, as far to the left as they go, and the two sizes between those and the
+    # The next sizes in line at the back, small to large, as far to the left as they go, and the two sizes between those and the
     # block in front of them: one after the first, one after the second.
     big: list[Thing] = []
     front: list[Thing] = []
