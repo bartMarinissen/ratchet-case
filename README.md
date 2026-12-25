@@ -37,7 +37,7 @@ uv run --all-groups full_case_rounding.py   # how far the edges can be rounded, 
 
   The latch itself is not rounded, so its lower edge stands up to 0.9 mm proud of the round underside: something to pull on.
 - Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; the radii are settings of `Case`.
-- Not printed yet, and neither are the hinge's and latch's test pieces.
+- Not printed yet, and neither are the hinge's and latch's test pieces. Print those first: [HINGE.md](HINGE.md#next) has the order.
 
 ![Sections](case/full/sections.png)
 
@@ -127,6 +127,8 @@ uv run latch_flex.py                                # latch with flexing ears: t
 uv run latch_flex_draw.py                           # drawings of it
 uv run latch_catch.py                               # the same latch with what holds the case shut: three test pieces
 uv run latch_catch_draw.py                          # drawing of it
+uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts
+uv run --all-groups hinge_latch_test.py draw        # picture of it
 ```
 
-Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/` and `case/latch_catch/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/` and `case/hinge_latch_test/`. To keep a setting, change its default in `Hinge`.

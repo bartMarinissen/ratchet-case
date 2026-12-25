@@ -344,6 +344,7 @@ def thinnest(voids: dict[str, Manifold]) -> tuple[float, str]:
 
 
 def check(c: Case) -> list[Check]:
+    """Without tools, only what the hinges and the latch do."""
     h, l = c.hinge, c.latch
     bottom, lid, latch, labels = c.bottom, c.lid, c.latch_part, c.labels
     real = union([t.real for t in c.tools])
@@ -365,7 +366,8 @@ def check(c: Case) -> list[Check]:
         angles = [*np.arange(0, 12, 0.5), *np.arange(12, h.open_angle - 0.5, 2), h.open_angle - 1]
         hit, at = max(((c.opened(lid, float(a)) ^ kept).volume(), a) for a in angles)
         over = (c.opened(lid, h.open_angle + 3) ^ kept).volume()
-        return [Check(f"lid opens to {h.open_angle - 1:g} deg with all tools and labels in", hit < 0.1, f"worst overlap {hit:.3f} mm3 at {at:g} deg"),
+        full = " with all tools and labels in" if c.tools else ""
+        return [Check(f"lid opens to {h.open_angle - 1:g} deg{full}", hit < 0.1, f"worst overlap {hit:.3f} mm3 at {at:g} deg"),
                 Check("lid stops there", over > 10, f"overlap {over:.0f} mm3 three degrees past {h.open_angle:g}")]
 
     def clearances() -> list[Check]:
@@ -385,6 +387,8 @@ def check(c: Case) -> list[Check]:
         gap, where = min(found)
         least = min(h.radial_gap, h.side_gap, h.end_gap)
         out = [Check("room around the hinges while the lid turns", gap >= least - 0.01, f"{gap:.3f} mm, {where}")]
+        if not c.tools:
+            return out
         up = {t.name: t.real.trim_by_plane((0, 0, 1), off) for t in c.tools}
         gap, where = min((c.opened(lid, float(a)).min_gap(m, 1.0), f"{k} at {a:g} deg")
                          for a in (0, 1, 3, 6, 10, 15, 20, 30) for k, m in up.items())
@@ -416,6 +420,11 @@ def check(c: Case) -> list[Check]:
         out.append(Check("latch closes on the bottom", hit < 0.01, f"{hit:.3f} mm3, once pulled tight"))
         hit = max((turn(l.bare, float(a)) ^ base).volume() for a in np.arange(8, l.swing + 0.5, 6))
         out.append(Check("latch clears teeth and post", hit < 0.01, f"{hit:.3f} mm3 from 8 deg on"))
+        # Lifting the lid with the latch swung out, and hanging down again once the lid is up.
+        ways = [(a, o) for a in (30, 60, 90) for o in (1, 3, 6, 10, 20, 40, 70, h.open_angle - 1)]
+        ways += [(0, o) for o in (40, 70, h.open_angle - 1)]
+        hit, a, o = max(((c.opened(c.from_latch(turn(part, a)), o) ^ kept).volume(), a, o) for a, o in ways)
+        out.append(Check("lid turns with the latch on it", hit < 0.01, f"worst overlap {hit:.3f} mm3, latch at {a:g}, lid at {o:g} deg"))
         return out
 
     def walls() -> list[Check]:
@@ -459,7 +468,8 @@ def check(c: Case) -> list[Check]:
         return out
 
     with ThreadPoolExecutor(4) as pool:
-        jobs = [pool.submit(f) for f in (solids, convex, tools, swing, clearances, straight, going_on, latching, walls, rims, label_gaps, printing)]
+        wanted = (solids, convex, tools, swing, clearances, straight, going_on, latching, walls, rims, label_gaps, printing)
+        jobs = [pool.submit(f) for f in (wanted if c.tools else (solids, swing, clearances, going_on, latching, printing))]
         return [one for job in jobs for one in job.result()]
 
 

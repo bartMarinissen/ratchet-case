@@ -241,10 +241,22 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 
 **Still to be decided: chamfers** on the edges of the latch, and of the recess and post around it. The model has none yet, apart from the bevel for a fingernail.
 
+## Test print of hinge and latch together
+
+Model in `hinge_latch_test.py`, output in `case/hinge_latch_test/`: bottom, lid and latch. Not printed.
+
+![Hinge and latch on a small case](case/hinge_latch_test/test.png)
+
+- A small, solid case of 66 × 40 × 43 mm with one hinge and one latch. It is the middle of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d), shorter from front to back and without room for tools.
+- Hinge, latch, heights and round edges are the same as there, and follow when that case changes.
+- **Print** the bottom upright, the lid upside down and the latch on its front, all as they are in the files and without support. The latch in PETG.
+- **Put together:** the latch on the loose lid first, swung inward by 45°. Then the lid on the bottom, opened to 55°.
+- **What it does not show:** the whole case has three hinges, so there the lid takes more force to go on and holds better.
+
 ## Next
 
 1. Print the flush hinge's test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`.
-2. Print the latch's three test pieces, from `case/latch_catch/`, and tune the click.
+2. Print [hinge and latch together](#test-print-of-hinge-and-latch-together), from `case/hinge_latch_test/`, and tune the click. For the latch alone there are the three pieces in `case/latch_catch/`.
 3. Then print the whole case, from `case/full/`: three of these hinges and one latch. It is built by `full_case.py` ([README](README.md#the-whole-case)).
 
 The commands are in the [README](README.md#hinge).
