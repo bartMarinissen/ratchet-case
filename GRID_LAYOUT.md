@@ -68,7 +68,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 |---|---|---|
 | Upright | 8 mm | 8.1: the outer hinges, flush with the rear wall |
 | Underside | 8 mm; 18 mm across the corners | 12.2: the latch's teeth; 30.6 across the corners |
-| Top | 3.1 mm; 7.8 mm across the corners | 3.2: the pockets next to the side walls; 7.9 across the corners, the 4 mm socket |
+| Top | 3.1 mm; 7.8 mm across the corners | 3.2: the pockets next to the side walls; 7.83 across the corners, the 4 mm socket |
 
 The underside could be 5 mm at most in the larger case. Here the bottom reaches 6 mm further down below the latch.
 
