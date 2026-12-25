@@ -16,12 +16,12 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Metric at the front, imperial at the back.** All sockets have a label.
 - **Metric:** 15 to 9 mm along the ratchet's shaft, which also lifts them over the clasp. 8 to 4 mm in a block of 2 × 4 in the front right corner.
 - **Ratchet** in the middle, with its handle at the left wall.
-- **Imperial 6-points** increase to the right, in columns of two with the larger one in front, along the shaft: 5/32 and 3/16, 7/32 and 1/4, 9/32 and 5/16, 11/32 and 3/8, 13/32 and 7/16. Then 15/32, 1/2, 17/32 and 9/16 with their centres on a straight line, from the shaft up to the back. The columns have equal gaps between the two, so they taper to the left. Their labels are upright, right of the sockets: with labels below them, two rows would be too deep.
+- **Imperial 6-points** increase to the right, in columns of two with the larger one in front, along the shaft: 5/32 and 3/16, 7/32 and 1/4, 9/32 and 5/16, 11/32 and 3/8, 13/32 and 7/16. Then 15/32, 1/2, 17/32 and 9/16 with their centres on a straight line, from halfway between 7/16 and 13/32 up to the back. It passes just below the middle hinge. The columns have equal gaps between the two, so they taper to the left. Their labels are upright, right of the sockets: with labels below them, two rows would be too deep.
 - **Extender** at the back right of those, behind the ratchet's head, with its thin end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's head.
 - **Driver disk** on its edge at the front, behind the clasp. It is the tallest thing in the case, so it stays away from the hinges.
-- **No finger cutouts** for now, but room is kept free around the ratchet's shaft, up to its head. Behind it that gets deeper to the right: 6.6 mm at 1/2 and 11.4 mm at 17/32. In front of it, right of 9 mm, it is 13.9 mm up to the disk.
+- **No finger cutouts** for now, but room is kept free around the ratchet's shaft, up to its head: at least 11.6 mm behind it, right of 7/16, and 13.9 mm in front of it, right of 9 mm, up to the disk.
 
 Extender, adapter and disk have no label.
 
@@ -62,6 +62,7 @@ The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `fu
 
 | Variant | Result |
 |---|---|
+| The line of the four largest starting at the shaft, next to 7/16 (commit 5d81c20) | fits, but takes the room behind the shaft |
 | 1/2 in front, between 15/32 and 17/32 at the back (commit c442e83) | fits with more room, but the four largest are not in line |
 | Columns with the smaller one in front, and 15/32 to 9/16 in one line at the back (commit 9cde101) | fits, but the line at the back is full: 0.3 mm to spare |
 | Imperial in two rows, 5/32 to 5/16 in front of 11/32 to 9/16 (commit c6b9ccd) | larger labels and more room between things, but the sizes increase per row, not from left to right |

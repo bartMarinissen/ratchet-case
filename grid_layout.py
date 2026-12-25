@@ -211,22 +211,28 @@ def build(p: GridPlan) -> Layout:
     room_s = s.up(big, behind)
     big = move(big, 0, room_s)
 
-    # The largest with their centres on a straight line, from the shaft up to the back, with equal gaps up to the
-    # extender.
+    # The largest with their centres on a straight line, from halfway the last column up to the back. The first one
+    # goes as far to the left as it can, between the two labels there, and the gaps up to the extender are equal.
     e = inv.EXTENSION
     rest = order[n:]
-    cells = [s.size(socket_text(o))[1] + 2 * p.label_gap for o in rest]
-    free = right - e["length"] - CLR - x - sum(o[3] + CLR for o in rest) - sum(cells)
+    middle = (solid(front[-1]).centroid.y + solid(big[-1]).centroid.y) / 2
+    r = (rest[0][3] + CLR) / 2
+    first = s.upright(rest[0], x + r, r).at(0, middle)
+    while s.closest([first.at(-0.05, 0)], [*front, *big]) >= 0:
+        first = first.at(-0.05, 0)
+        assert first.bounds[0] > left, "nothing left of the largest imperial sockets"
+    last = [first]
+    cells = [s.size(socket_text(o))[1] + 2 * p.label_gap for o in rest[1:]]
+    x = first.bounds[2] + p.label_gap
+    free = right - e["length"] - CLR - x - sum(o[3] + CLR for o in rest[1:]) - sum(cells)
     assert free > 0, "the imperial row is too long"
-    last: list[Thing] = []
-    for o in rest:
+    for o in rest[1:]:
         r = (o[3] + CLR) / 2
-        x += free / (len(rest) + 1)
+        x += free / len(rest)
         last.append(s.upright(o, x + r, r))
         x = last[-1].bounds[2] + p.label_gap
-    start = last[0].at(0, line + (rest[0][3] + CLR) / 2)
-    a, b = solid(start).centroid, solid(to_the_back(last[-1])).centroid
-    big += [t.at(0, a.y + (b.y - a.y) * (solid(t).centroid.x - a.x) / (b.x - a.x)) for t in last]
+    a, b = solid(first).centroid, solid(to_the_back(last[-1])).centroid
+    big += [first, *(t.at(0, a.y + (b.y - a.y) * (solid(t).centroid.x - a.x) / (b.x - a.x)) for t in last[1:])]
 
     # The extender right of those, behind the ratchet's head, with its thin end in front of the right hinge.
     thick, high = e["female_len"] + CLR / 2, e["female_od"] + CLR
