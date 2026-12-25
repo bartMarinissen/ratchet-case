@@ -355,9 +355,10 @@ def write_png(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cu
             ax.add_patch(PathPatch(path_, transform=move + ax.transData, fc="#111", lw=0))
         if t.name in names and t.void is not None:
             ax.text(t.void.centroid.x, t.void.centroid.y, t.name, ha="center", va="center", fontsize=9, color="white")
-    assert cuts[0].void is not None
-    ax.text(cuts[0].void.centroid.x, cuts[0].void.bounds[3] - 3, "finger cutout", ha="center", va="center",
-            fontsize=9, color="#455a64")
+    if cuts:
+        assert cuts[0].void is not None
+        ax.text(cuts[0].void.centroid.x, cuts[0].void.bounds[3] - 3, "finger cutout", ha="center", va="center",
+                fontsize=9, color="#455a64")
     ax.set_title(f"{length:.1f} × {depth:.1f} mm outside", loc="left", x=0.02, fontsize=14)
     ax.set(xlim=(-3, length + 3), ylim=(-2, depth + 1), aspect="equal")
     ax.axis("off")

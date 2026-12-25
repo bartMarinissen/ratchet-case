@@ -16,12 +16,12 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Metric at the front, imperial at the back.** All sockets have a label.
 - **Metric:** 15 to 9 mm along the ratchet's shaft, which also lifts them over the clasp. 8 to 4 mm in a block of 2 × 4 in the front right corner.
 - **Ratchet** in the middle, with its handle at the left wall.
-- **Extender** at the back on the right, behind the ratchet's head, between 15/32 and 7/16. Its thin end reaches just below the right hinge.
-- **Imperial 6-points:** 5/16 to 5/32 in one line along the handle, and 13/32 to 11/32 behind them. Then 9/16 to 15/32 in line at the back, and 7/16 below the right hinge, on the other side of the extender.
+- **Imperial 6-points:** 13/32 in front of the left hinge, 3/8 to 5/32 in a block of 2 × 4 right of it, and 9/16 to 7/16 together in one line at the back.
+- **Extender** at the back right of those, behind the ratchet's head, with its thin end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's head.
-- **Driver disk** on its edge at the front, behind the clasp, in what would otherwise be finger cutout. It is the tallest thing in the case, so it stays away from the hinges.
-- **Finger cutouts** on both sides of the shaft, up to the ratchet's head: behind it 85 mm long and 9.6 mm deep, 15 mm for the last 29 mm, and in front of it 36 mm long and 12.8 mm deep.
+- **Driver disk** on its edge at the front, behind the clasp. It is the tallest thing in the case, so it stays away from the hinges.
+- **No finger cutouts** for now, but room is kept free around the ratchet's shaft, from 5/32 and 9 mm to its head: 10.3 mm behind it up to the labels, and 14.3 mm in front of it up to the disk.
 
 Extender, adapter and disk have no label.
 
@@ -52,7 +52,7 @@ The disk decides the height of the bottom half: 27.2 mm with a floor of 2 mm, in
 
 Once, with the checks of `full_case.py`, a bottom of 30 mm and no gridfinity feet. The lid opens to 104° with all tools in, all tools fit when it is closed, and hinges and latch go on and work as before. Walls in the bottom are at least 1.5 mm.
 
-Pockets in the lid are wider at the front, so that the tools clear them while it turns. Walls between them are still 1.39 mm or more, except 1.02 mm between the adapter and the ratchet's head. For that, 0.7 mm of extra room around the large imperial sockets was needed, and 2.1 mm between the clasp and the disk, because the latch goes deeper into the lid. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
+Pockets in the lid are wider at the front, so that the tools clear them while it turns. The thinnest walls between them are 1.02 mm: between 9/32 and 9/16, and between the adapter and the ratchet's head. The disk is 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
 The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `full_case.py` checks for. It also warns about 171 mm² of overhang in the lid: those are faces without thickness, at the parting plane and in the relief above a label, not something that is there in the print.
 
@@ -62,6 +62,7 @@ The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `fu
 
 | Variant | Result |
 |---|---|
+| Six small imperial sockets in one line along the handle, 13/32 to 11/32 behind them, and the extender on the right | 7/16 only fits on the other side of the extender |
 | Extender between the left and the middle hinge, small imperial sockets in front of it | everything fits and has a label, but less room for fingers behind the shaft |
 | Extender and adapter under the ratchet's handle | fits, but everything also fits without stacking |
 | Imperial at the front, extender behind the ratchet's head, 8 to 4 mm in two rows past it | all labels stay, but little room for fingers at the shaft |
