@@ -47,7 +47,6 @@ class GridPlan:
     columns: int = 4            # of that block
     pitch: float = 13.8         # of those columns
     block_room: float = 0.7     # extra in front of the metric block: its last label is in the rounded corner
-    disk_room: float = 2.1      # extra between clasp and disk: in the lid, the latch goes deeper
     twelve_gap: float = 2.0     # between the 12-points
     imperial_pairs: int = 5     # this many columns of two imperial sockets, left of the largest ones
     stack_room: float = 0.65    # extra between the shaft and those
@@ -183,15 +182,12 @@ def build(p: GridPlan) -> Layout:
                for j, m in enumerate(small[i:i + p.columns])]
         block += s.down(row, block) if block else row
 
-    # In front of the ratchet's neck and head: the adapter on its end, and the disk on its edge behind the clasp.
+    # In front of the ratchet's neck and head: the adapter on its end.
     ra = (inv.REDUCER["body_dia"] + CLR) / 2
     adapter = Thing("adapter", Point(min(t.bounds[0] for t in block) - p.wall - ra, p.edge + ra).buffer(ra, 64))
-    dia, flat = inv.DISC["dia"] + CLR, inv.DISC["thick"] + CLR
-    x, y = solid(adapter).bounds[0] - p.wall, p.clasp_depth + p.wall + p.disk_room
-    disk = Thing("driver disk", box(x - dia, y, x, y + flat))
 
     tool, neck = ratchet(p)
-    tool, = s.down([tool], [*metric, *block, disk, adapter])
+    tool, = s.down([tool], [*metric, *block, adapter])
     shaft = solid(tool).intersection(box(0, 0, neck - 9, p.depth)).bounds
 
     # The imperial sockets with upright labels, in columns of two that increase to the right, the larger one in
@@ -234,6 +230,12 @@ def build(p: GridPlan) -> Layout:
     a, b = solid(first).centroid, solid(to_the_back(last[-1])).centroid
     big += [first, *(t.at(0, a.y + (b.y - a.y) * (solid(t).centroid.x - a.x) / (b.x - a.x)) for t in last[1:])]
 
+    # The disk on its edge behind the shaft, in front of those, as far to the left as it goes.
+    disk = Thing("driver disk", box(0, line, inv.DISC["dia"] + CLR, line + inv.DISC["thick"] + CLR)).at(neck, 0)
+    while s.closest([disk.at(-0.05, 0)], [*front, *big]) >= 0:
+        disk = disk.at(-0.05, 0)
+        assert disk.bounds[0] > left, "nothing left of the disk"
+
     # The extender right of those, behind the ratchet's head, with its thick end in front of the right hinge.
     thick, high = e["female_len"] + CLR / 2, e["female_od"] + CLR
     long = e["length"] + CLR
@@ -255,7 +257,7 @@ def build(p: GridPlan) -> Layout:
         "large imperial ones to the extender": s.closest(big, [extender]), "rows of the stack": room_s,
         "12-points to what is behind them": s.closest(twelve, [*big, extender]), "ratchet to the block": s.closest([tool], block),
         "space behind the shaft": min(t.bounds[1] for t in big) - shaft[3],
-        "in front of its neck": shaft[1] - solid(disk).bounds[3], "metric row to the shaft": shaft[1] - shaft_front})
+        "disk to the sockets behind it": s.closest([disk], big), "in front of its neck": shaft[1] - solid(clasp).bounds[3], "metric row to the shaft": shaft[1] - shaft_front})
 
 
 def problems(p: GridPlan, l: Layout) -> list[str]:

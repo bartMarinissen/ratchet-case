@@ -20,8 +20,8 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Extender** at the back right of those, behind the ratchet's head, with its thick end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's head.
-- **Driver disk** on its edge at the front, behind the clasp. It is the tallest thing in the case, so it stays away from the hinges.
-- **No finger cutouts** for now, but room is kept free around the ratchet's shaft, up to its head: 9.5 mm behind it at 9/16, 13.6 mm at 17/32 and 16.8 mm at 1/2, and 13.9 mm in front of it, right of 9 mm, up to the disk.
+- **Driver disk** on its edge behind the ratchet's shaft, in front of 9/16 and 17/32 and right next to the label of 7/16. It is the tallest thing in the case, so it does not go near the hinges.
+- **No finger cutouts** for now, but the last part of the ratchet's shaft, about 23 mm up to its neck, is free on both sides: 13.6 mm or more behind it, right of the disk, and 22 mm in front of it, right of 9 mm, up to the clasp.
 
 Extender, adapter and disk have no label.
 
@@ -52,7 +52,7 @@ The disk decides the height of the bottom half: 27.2 mm with a floor of 2 mm, in
 
 Once, with the checks of `full_case.py`, a bottom of 30 mm and no gridfinity feet. The lid opens to 104° with all tools in, all tools fit when it is closed, and hinges and latch go on and work as before. Walls in the bottom are at least 1.5 mm.
 
-Pockets in the lid are wider at the front, so that the tools clear them while it turns. The thinnest walls between them are 0.75 mm between the adapter and the ratchet's head, and 0.8 mm between the shaft and the sockets behind it and between 7/16 and 13/32. The disk is 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
+Pockets in the lid are wider at the front, so that the tools clear them while it turns. The thinnest walls between them are 0.75 mm between the adapter and the ratchet's head, and 0.8 mm between the shaft and the sockets behind it and between 7/16 and 13/32. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
 The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `full_case.py` checks for. It also warns about 312 mm² of overhang in the lid: those are faces without thickness, at the parting plane and in the relief above a label, not something that is there in the print.
 
@@ -62,6 +62,7 @@ The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `fu
 
 | Variant | Result |
 |---|---|
+| Disk at the front, behind the clasp (commit 047c5a6) | fits, but takes the room in front of the ratchet's neck. It has to be 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid |
 | The four largest from small to large, thick end of the extender to the left (commit a815d36) | fits, with all sizes in one order, but 2 mm less room near the ratchet's head |
 | 12-points from small to large | fits, but 3/8 is then close to the extender's thick end |
 | The line of the four largest starting at the shaft, next to 7/16 (commit 5d81c20) | fits, but takes the room behind the shaft |
