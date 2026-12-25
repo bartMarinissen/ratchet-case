@@ -50,7 +50,7 @@ class GridPlan:
     block_room: float = 0.7     # extra in front of the metric block: its last label is in the rounded corner
     disk_room: float = 2.1      # extra between clasp and disk: in the lid, the latch goes deeper
     twelve_gap: float = 2.0     # between the 12-points
-    big_room: float = 0.2       # extra between the large imperial sockets
+    big_room: float = 1.0       # extra around the large imperial sockets at the back
     middle_hinge: float = 0.0   # moved this far to the right
 
     @property
@@ -188,7 +188,7 @@ def build(p: GridPlan) -> Layout:
 
     # The small imperial sockets in a block along the handle, right of the left hinge.
     order = inv.IMPERIAL_6PT[::-1]
-    heavy, single, small_i = order[:5], order[5], order[6:]
+    single, heavy, small_i = order[0], order[1:6], order[6:]
     n = p.columns
     xs = s.pack(small_i[:n])
     x = solid(hinges[0]).bounds[2]
@@ -198,16 +198,16 @@ def build(p: GridPlan) -> Layout:
         x += 0.05
         lower = s.down([s.socket(o, x + dx) for o, dx in zip(small_i[n:], xs)], [tool])
         upper = [to_the_back(s.socket(o, x + dx)) for o, dx in zip(small_i[:n], xs)]
-    # The next size left of that, in front of the hinge.
+    # The largest left of that, in front of the hinge.
     x = (left + lower[0].bounds[0] - p.wall) / 2
     alone, = s.down([s.socket(single, x)], [tool])
 
-    # The large ones in line at the back, as far to the left as they go.
+    # The next sizes in line at the back, as far to the left as they go.
     big: list[Thing] = []
     x = 60.0
     for o in heavy:
         t = to_the_back(s.socket(o, x))
-        while s.closest([t], [*upper, *lower]) < 0 or (big and s.closest([t], big) < p.big_room):
+        while s.closest([t], [*upper, *lower]) < p.big_room or (big and s.closest([t], big) < p.big_room):
             x += 0.05
             t = to_the_back(s.socket(o, x))
         big.append(t)
