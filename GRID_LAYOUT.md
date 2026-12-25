@@ -21,7 +21,7 @@ Here the size is given, and the script prints how much room is left. Every field
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's neck, with its label in front of the head.
 - **Driver disk** on its edge behind the ratchet's shaft, in front of 15/32 and 1/2, in the middle between the label of 7/16 and the finger cutout. It is 0.5 mm further from the shaft than those sockets are, for a thicker wall in the lid. It is the tallest thing in the case, so it does not go near the hinges.
-- **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 24.9 mm wide, 10.7 mm behind the shaft and 18.7 mm in front of it. It is only in the bottom. Its front and rear rims are rounded outward with a radius of 2 mm; at the sides there is no room for that.
+- **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 24.9 mm wide, 9.6 mm behind the shaft and 18.7 mm in front of it. It is only in the bottom. Its front and rear rims are rounded outward with a radius of 2 mm; at the sides there is no room for that.
 
 The labels of disk and extender are 1.5 mm behind them. The adapter's is right of it, 3 mm in front of its middle.
 
@@ -34,6 +34,8 @@ The labels of disk and extender are 1.5 mm behind them. The adapter's is right o
 | Room around labels | 1.0 mm | 0.47 mm |
 | Font size of the labels | 4.5 mm | 4.0 mm |
 | Front labels to the outside | 2.0 mm | 1.7 mm |
+
+At the back, voids stay 0.5 mm further from the bevels than that and 1.1 mm further from the hinges, so that the pockets in the lid stay out of the walls it has there. More would thin the lid between 13/32 and 7/16.
 
 Voids stay 2.8 mm from the outside at the front and the sides: 1.2 mm for [the ledge](#the-case-in-3d) and 1.6 mm of wall. The row with 15/32 to 9/16 and the extender is full then, and so is the space between the ratchet's head and 8 mm.
 
@@ -94,8 +96,8 @@ Rim and ledge end at the hinges' axis. Around the rear corners the line would ha
 | Tools to the lid while it turns | 0.125 mm at the extender's shoulder, where there is 0.25 mm in all; about 0.25 mm around the others |
 | Walls in the bottom, between pockets and to the outside, hinges and latch | 1.5 mm |
 | The same, beside the ledge | 1.6 mm |
-| Walls in the lid, to the outside, hinges and latch | 2.3 mm |
-| Walls in the lid, between pockets | 1.2 mm or more, the least between 8 mm and the ratchet's head |
+| Walls in the lid, to the outside, hinges and latch | 2.6 mm |
+| Walls in the lid, between pockets | 1.1 mm or more, the least between 13/32 and 7/16 |
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 

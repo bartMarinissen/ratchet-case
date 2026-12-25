@@ -163,6 +163,11 @@ def check_air(c: GridCase) -> list[Check]:
     out.append(Check("and nowhere else but at the hinges", gap >= s.ledge - s.rim - 0.01, f"{gap:.2f} mm between them"))
     free = all((rest.translate((0, 0, -d)) ^ c.bottom).volume() < 1e-3 for d in (0.2, 0.45))
     out.append(Check("the lid could sink 0.45 mm before the rim lands", free, "nothing else in the way" if free else "something is in the way"))
+    behind = box(3.2 - c.length / 2, c.length / 2 - 3.2, 65, c.depth, -1, s.air - 0.01) ^ c.fitted[1]
+    cut = {k: (v ^ behind).volume() for k, v in (*c.lid_voids.items(), *c.lead_ins.items())}
+    most = max(cut, key=lambda k: cut[k])
+    out.append(Check("pockets stay out of the lid's walls at the back and the hinges", cut[most] < 0.01,
+                     f"{sum(cut.values()):.1f} mm3 cut away" + (f", most by {most}" if cut[most] >= 0.01 else "")))
     ledge = min((t.void.min_gap(c.plain[0] - c.fitted[0], 6.0), t.name) for t in c.tools)
     out.append(Check("walls beside the ledge", ledge[0] >= 1.55, f"{ledge[0]:.2f} mm, {ledge[1]}"))
     return out

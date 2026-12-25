@@ -40,6 +40,9 @@ class GridPlan:
     edge: float = 2.8           # from the voids to the outside: the ledge of 1.2 mm, and 1.6 mm
     label_edge: float = 1.7     # from the front labels to the outside
     back_edge: float = 5.5      # the bevels take 4 mm off there
+    # Extra for the walls that the lid has there. More at the back, and walls get thin between 13/32 and 7/16.
+    back_room: float = 0.5      # to the bevels
+    hinge_room: float = 1.1     # to the hinges
     hinge_width: float = Plan.hinge_width
     hinge_depth: float = Plan.hinge_depth
     hinge_offset: float = Plan.hinge_offset
@@ -173,7 +176,8 @@ def build(p: GridPlan) -> Layout:
     clasp = Thing("clasp", box(mid - p.clasp_width / 2, 0, mid + p.clasp_width / 2, p.clasp_depth))
     back = p.depth - p.back_edge
     # A wall that things keep p.wall from, at the back of the case.
-    behind = [*hinges, Thing("rear edge", box(0, back + p.wall, p.length, p.depth))]
+    behind = [Thing(t.name, box(t.bounds[0], t.bounds[1] - p.hinge_room, t.bounds[2], p.depth)) for t in hinges]
+    behind.append(Thing("rear edge", box(0, back + p.wall - p.back_room, p.length, p.depth)))
 
     def to_the_back(t: Thing) -> Thing:
         """Between the hinges that is further than below them."""
