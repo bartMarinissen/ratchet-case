@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 
+import numpy as np
 from build123d import Rot
 from manifold3d import Manifold
 
@@ -18,7 +19,7 @@ import full_case_draw
 import full_case_rounding
 import inventory as inv
 import parts
-from full_case import Case, Tool, centred, make, solid
+from full_case import Case, Tool, centred, make, solid, union
 from grid_layout import GridPlan, Layout, build, ratchet
 from hinge_layout import Thing
 from hinge_shapes import box
@@ -49,6 +50,7 @@ class GridCase(Case):
     side_wall: float = GridPlan.wall - 0.05
     label_gap: float = GridPlan.label_gap - 0.05
     finger_chamfer: float = 1.0
+    finger_round: float = 2.0       # radius of the finger cutout's front and rear rims
     adapter_up: float = 6.0         # how far the adapter's void reaches above the parting plane
     grid: GridPlan = GridPlan()
     latch: CatchLatch = field(default_factory=lambda: CatchLatch(bottom_height=30, lid_height=13))
@@ -72,7 +74,18 @@ class GridCase(Case):
 
         def within(dx: float, dy: float, dz: float) -> Manifold:
             return box(x0 - half + dx, x1 - half - dx, y0 + dy, y1 - dy, dz - FINGER_DOWN, 5 - dz)      # open at the top
-        return Manifold.batch_hull([within(0, c, c), within(c, 0, c), within(c, c, 0)])
+
+        def outline(z: float) -> Manifold:
+            """A thin slice at this height, with the rims rounded outward."""
+            wider = r - float(np.sqrt(max(r ** 2 - (z + r) ** 2, 0)))
+            corners = [box(x0 - half + dx, x1 - half - dx, y0 - wider + dy, y1 + wider - dy, z, z + 0.001)
+                       for dx, dy in ((0, c), (c, 0))]
+            return Manifold.batch_hull(corners)
+        r = self.finger_round
+        slices = [outline(r * (float(np.sin(a)) - 1)) for a in np.linspace(0, np.pi / 2, 25)]
+        slices.append(slices[-1].translate((0, 0, 5)))
+        rims = [Manifold.batch_hull([a, b]) for a, b in zip(slices, slices[1:])]
+        return union([Manifold.batch_hull([within(0, c, c), within(c, 0, c), within(c, c, 0)]), *rims])
 
     def tool(self, t: Thing) -> Tool:
         """The disk stands on its edge, the adapter on its end, and the extender's thick end is on the right."""

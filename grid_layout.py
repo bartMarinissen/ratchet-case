@@ -53,7 +53,7 @@ class GridPlan:
     imperial_pairs: int = 5     # this many columns of two imperial sockets, left of the largest ones
     stack_room: float = 0.65    # extra between the shaft and those
     disk_room: float = 0.5      # extra between shaft and disk, for a thicker wall in the lid
-    cut_room: float = 2.1       # extra between the finger cutout and the clasp, and the sockets behind it
+    cut_room: float = 2.1       # extra in front of and behind the finger cutout, for round rims
     middle_hinge: float = 0.0   # moved this far to the right
 
     @property
@@ -260,8 +260,8 @@ def build(p: GridPlan) -> Layout:
     twelve = s.down(twelve, [*block, tool])
     twelve = move(twelve, 0, s.closest(twelve, [*big, extender]) / 2)
 
-    # Room for fingers on both sides of the shaft, next to the head. The latch goes deeper into the lid than the
-    # clasp is here, and the pockets of the sockets behind it are wider there.
+    # Room for fingers on both sides of the shaft, next to the head. grid_case.py rounds its front and
+    # rear rims outward.
     cut = Thing("finger cutout", box(
         max(solid(metric[-1]).bounds[2], solid(disk).bounds[2]) + p.wall, p.clasp_depth + p.wall + p.cut_room,
         adapter.bounds[0] - p.label_gap, min(solid(t).bounds[1] for t in last) - p.wall - p.cut_room))
