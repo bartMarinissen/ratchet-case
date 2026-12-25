@@ -16,12 +16,12 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Metric at the front, imperial at the back.** All sockets have a label.
 - **Metric:** 15 to 9 mm along the ratchet's shaft, which also lifts them over the clasp. 8 to 4 mm in a block of 2 × 4 in the front right corner.
 - **Ratchet** in the middle, with its handle at the left wall.
-- **Imperial 6-points** increase to the right, in columns of two with the smaller one in front: 5/32 and 3/16, 7/32 and 1/4, 9/32 and 5/16, 11/32 and 3/8, 13/32 and 7/16. Then 15/32 to 9/16 in one line at the back. Their labels are upright, right of the sockets: with labels below them, two rows would be too deep.
+- **Imperial 6-points** increase to the right, in columns of two with the larger one in front, along the shaft: 5/32 and 3/16, 7/32 and 1/4, 9/32 and 5/16, 11/32 and 3/8, 13/32 and 7/16. Then 15/32 at the back, 1/2 in front, and 17/32 and 9/16 at the back. The columns have equal gaps between the two, so they taper to the left. Their labels are upright, right of the sockets: with labels below them, two rows would be too deep.
 - **Extender** at the back right of those, behind the ratchet's head, with its thin end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's head.
 - **Driver disk** on its edge at the front, behind the clasp. It is the tallest thing in the case, so it stays away from the hinges.
-- **No finger cutouts** for now, but room is kept free around the ratchet's shaft, from 13/32 and 9 mm to its head: 14.7 mm behind it up to 1/2, and 13.9 mm in front of it up to the disk.
+- **No finger cutouts** for now, but room is kept free around the ratchet's shaft, from 1/2 and 9 mm to its head: 13.9 mm behind it up to 17/32, and 13.9 mm in front of it up to the disk.
 
 Extender, adapter and disk have no label.
 
@@ -52,7 +52,7 @@ The disk decides the height of the bottom half: 27.2 mm with a floor of 2 mm, in
 
 Once, with the checks of `full_case.py`, a bottom of 30 mm and no gridfinity feet. The lid opens to 104° with all tools in, all tools fit when it is closed, and hinges and latch go on and work as before. Walls in the bottom are at least 1.5 mm.
 
-Pockets in the lid are wider at the front, so that the tools clear them while it turns. The thinnest walls between them are 0.75 mm between the adapter and the ratchet's head, 0.8 mm between the shaft and 13/32, and 0.9 mm between 13/32 and 7/16. The disk is 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
+Pockets in the lid are wider at the front, so that the tools clear them while it turns. The thinnest walls between them are 0.75 mm between the adapter and the ratchet's head, and 0.8 mm between the shaft and the sockets behind it and between 7/16 and 13/32. The four largest imperial sockets are 2.2 mm further apart than needed in the bottom, because the pockets of 15/32 and 1/2 would touch in the lid. The disk is 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
 The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `full_case.py` checks for. It also warns about 89 mm² of overhang in the lid: those are faces without thickness, at the parting plane and in the relief above a label, not something that is there in the print.
 
@@ -62,6 +62,7 @@ The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `fu
 
 | Variant | Result |
 |---|---|
+| Columns with the smaller one in front, and 15/32 to 9/16 in one line at the back (commit 9cde101) | fits, but the line at the back is full: 0.3 mm to spare |
 | Imperial in two rows, 5/32 to 5/16 in front of 11/32 to 9/16 (commit c6b9ccd) | larger labels and more room between things, but the sizes increase per row, not from left to right |
 | 9/16 in the left corner, a block of small imperial sockets and a stack of four right of it | fits, but the sizes are not in one order |
 | All labels upright | too wide for the metric sockets and the 12-points |
