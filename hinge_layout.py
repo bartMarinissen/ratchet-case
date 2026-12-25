@@ -307,11 +307,11 @@ def problems(p: Plan, things: Sequence[Thing], hardware: Sequence[Thing],
                   if not all(room.covers(s) for s in (t.void, t.label) if s is not None)]
 
 
-def write_csv(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cut: Polygon) -> None:
+def write_csv(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cuts: Sequence[Thing]) -> None:
     with path.open("w", newline="") as f:
         out = csv.writer(f, lineterminator="\n")
         out.writerow(["name", "x_min", "x_max", "y_min", "y_max", "label", "label_x", "label_y"])
-        for t in [*things, *hardware, Thing("finger cutout", cut)]:
+        for t in [*things, *hardware, *cuts]:
             assert t.void is not None
             b = t.void.bounds
             row = [t.name, *(f"{v:.2f}" for v in (b[0], b[2], b[1], b[3])), t.text]
@@ -321,8 +321,9 @@ def write_csv(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cu
             out.writerow(row + [""] * (8 - len(row)))
 
 
-def write_png(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cut: Polygon,
-              length: float, depth: float) -> None:
+def write_png(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cuts: Sequence[Thing],
+              length: float, depth: float, names: Sequence[str] = ()) -> None:
+    """Things in names have their name written on them: only in the picture, it is not a label."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -340,7 +341,9 @@ def write_png(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cu
     def draw(s: Polygon, fill: str, line: str, **more: Any) -> None:
         ax.add_patch(Patch(list(s.exterior.coords), fc=fill, ec=line, **more))
     draw(box(0, 0, length, depth), "#eceff1", "#37474f", lw=1.6)
-    draw(cut, "#cfd8dc", "#78909c", ls="--")
+    for t in cuts:
+        assert t.void is not None
+        draw(t.void, "#cfd8dc", "#78909c", ls="--")
     for t in [*hardware, *things]:
         draw(t.void, *(("#ef8a3c", "#a34f0c") if t in hardware else ("#4a7fc1", "#1f4a80")))
         if t.label is not None:
@@ -350,7 +353,10 @@ def write_png(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cu
             move = (move.translate(-b.x0, -b.y0)
                     .scale((q[2] - q[0]) / b.width, (q[3] - q[1]) / b.height).translate(q[0], q[1]))
             ax.add_patch(PathPatch(path_, transform=move + ax.transData, fc="#111", lw=0))
-    ax.text(cut.centroid.x, cut.bounds[3] - 3, "finger cutout", ha="center", va="center",
+        if t.name in names and t.void is not None:
+            ax.text(t.void.centroid.x, t.void.centroid.y, t.name, ha="center", va="center", fontsize=9, color="white")
+    assert cuts[0].void is not None
+    ax.text(cuts[0].void.centroid.x, cuts[0].void.bounds[3] - 3, "finger cutout", ha="center", va="center",
             fontsize=9, color="#455a64")
     ax.set_title(f"{length:.1f} × {depth:.1f} mm outside", loc="left", x=0.02, fontsize=14)
     ax.set(xlim=(-3, length + 3), ylim=(-2, depth + 1), aspect="equal")
@@ -374,8 +380,9 @@ def main() -> None:
         f"{k} {v:.1f}" for k, v in sorted(needs.items(), key=lambda kv: -kv[1])))
     bad = problems(p, things, hardware, length, depth)
     print(*bad, f"{len(bad)} problem(s)", sep="\n")
-    write_csv(out.with_suffix(".csv"), things, hardware, cut)
-    write_png(out.with_suffix(".png"), things, hardware, cut, length, depth)
+    cuts = [Thing("finger cutout", cut)]
+    write_csv(out.with_suffix(".csv"), things, hardware, cuts)
+    write_png(out.with_suffix(".png"), things, hardware, cuts, length, depth)
 
 
 if __name__ == "__main__":
