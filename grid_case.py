@@ -23,7 +23,7 @@ from grid_layout import GridPlan, Layout, build, ratchet
 from hinge_layout import Thing
 from hinge_shapes import box
 from latch_catch import CatchLatch
-from layout import CLR, FINGER_DOWN, FINGER_UP, GRAB
+from layout import CLR, FINGER_DOWN, GRAB
 
 OUT = Path(__file__).parent / "case" / "grid"
 
@@ -31,11 +31,15 @@ OUT = Path(__file__).parent / "case" / "grid"
 @dataclass(frozen=True)
 class GridCase(Case):
     """Settings in mm."""
-    # Radii of the outside edges; see "grid_case.py rounding". The higher bottom and lower sockets leave room for more than in Case.
-    round_bottom: float = 8.0
-    pillow_bottom: float = 18.0
-    round_lid: float = 5.0
-    pillow_lid: float = 10.0
+    # The same radius for all outside edges; "grid_case.py rounding" shows what would fit.
+    corner: float = 4.0
+    round_bottom: float = 4.0
+    pillow_bottom: float = 4.0
+    round_lid: float = 4.0
+    pillow_lid: float = 4.0
+    text_proud: float = 0.0         # flush
+    relief: float = 0.0
+    finger_in_lid: bool = False
     lead_in: float = 1.0
     grab: float = 8.0               # lower than in Case: the pockets in the lid need less room to turn
     disk_up: float = GRAB           # how far the driver disk's void reaches above the parting plane
@@ -67,7 +71,7 @@ class GridCase(Case):
         c, half = self.finger_chamfer, self.length / 2
 
         def within(dx: float, dy: float, dz: float) -> Manifold:
-            return box(x0 - half + dx, x1 - half - dx, y0 + dy, y1 - dy, dz - FINGER_DOWN, FINGER_UP - dz)
+            return box(x0 - half + dx, x1 - half - dx, y0 + dy, y1 - dy, dz - FINGER_DOWN, 5 - dz)      # open at the top
         return Manifold.batch_hull([within(0, c, c), within(c, 0, c), within(c, c, 0)])
 
     def tool(self, t: Thing) -> Tool:

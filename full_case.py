@@ -88,8 +88,10 @@ class Case:
     pillow_bottom: float = 13.0 # up to 23 fits, but looks like a boat's hull
     pillow_lid: float = 7.5     # more would thin the wall at the 5/32 socket's pocket
     bed_overhang: float = 60    # both of these start on the bed at this overhang, not level with it
-    relief: float = 0.3         # depth of the lid's relief over the labels, which stand TEXT_PROUD
+    text_proud: float = TEXT_PROUD  # how far the labels stick out of the bottom
+    relief: float = 0.3         # depth of the lid's relief over them, 0 for none
     relief_margin: float = 0.4  # around them
+    finger_in_lid: bool = True  # the finger cutout goes on into the lid
     lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
     grab: float = GRAB          # how far the sockets' voids reach above the parting plane
     text: float = TEXT          # font size of the labels
@@ -227,7 +229,7 @@ class Case:
         for text, x0, y0, x1, y1 in self.label_boxes:
             m = solid(parts.label(text, size=self.text, depth=TEXT_DEPTH), 0.02, 0.4)
             m = m.rotate((0, 0, 90)) if y1 - y0 > x1 - x0 else m
-            out.append(centred(m, (x0 + x1) / 2, (y0 + y1) / 2).translate((0, 0, TEXT_PROUD)))
+            out.append(centred(m, (x0 + x1) / 2, (y0 + y1) / 2).translate((0, 0, self.text_proud)))
         return union(out)
 
     # ------------------------------------------------ the two halves
@@ -278,7 +280,8 @@ class Case:
 
     @cached_property
     def lid_voids(self) -> dict[str, Manifold]:
-        return {t.name: self.swept(t) for t in self.tools} | {"finger cutout": self.finger_cut}
+        out = {t.name: self.swept(t) for t in self.tools}
+        return out | {"finger cutout": self.finger_cut} if self.finger_in_lid else out
 
     @cached_property
     def lead_ins(self) -> dict[str, Manifold]:
@@ -309,7 +312,7 @@ class Case:
     @cached_property
     def lid(self) -> Manifold:
         m = self.relief_margin
-        relief = [box(x0 - m, x1 + m, y0 - m, y1 + m, -1, self.relief) for _, x0, y0, x1, y1 in self.label_boxes]
+        relief = [box(x0 - m, x1 + m, y0 - m, y1 + m, -1, self.relief) for _, x0, y0, x1, y1 in self.label_boxes if self.relief]
         m = self.fitted[1] - union([*self.lid_voids.values(), *self.lead_ins.values(), *relief])
         # Where chamfers meet, facets without any volume can be left over.
         return union([p for p in m.decompose() if p.volume() > 1e-3])

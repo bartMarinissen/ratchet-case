@@ -52,6 +52,7 @@ class GridPlan:
     twelve_gap: float = 2.0     # between the 12-points
     imperial_pairs: int = 5     # this many columns of two imperial sockets, left of the largest ones
     stack_room: float = 0.65    # extra between the shaft and those
+    disk_room: float = 0.5      # extra between shaft and disk, for a thicker wall in the lid
     cut_room: float = 2.1       # extra between the finger cutout and the clasp, and the sockets behind it
     middle_hinge: float = 0.0   # moved this far to the right
 
@@ -236,7 +237,7 @@ def build(p: GridPlan) -> Layout:
     big += last
 
     # The disk on its edge behind the shaft, in front of those, as far to the left as it goes.
-    disk = Thing("driver disk", box(0, line, inv.DISC["dia"] + CLR, line + inv.DISC["thick"] + CLR)).at(neck, 0)
+    disk = Thing("driver disk", box(0, line, inv.DISC["dia"] + CLR, line + inv.DISC["thick"] + CLR)).at(neck, p.disk_room)
     while s.closest([disk.at(-0.05, 0)], [*front, *big]) >= 0:
         disk = disk.at(-0.05, 0)
         assert disk.bounds[0] > left, "nothing left of the disk"

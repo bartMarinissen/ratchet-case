@@ -20,8 +20,8 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Extender** at the back right of those, behind the ratchet's head, with its thick end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's head.
-- **Driver disk** on its edge behind the ratchet's shaft, in front of 15/32 and 1/2 and right next to the label of 7/16. It is the tallest thing in the case, so it does not go near the hinges.
-- **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 29.8 mm wide, 11.1 mm behind the shaft and 18.4 mm in front of it. It stays 2.1 mm further than needed in the bottom from the clasp, because the latch goes deeper into the lid, and from the sockets behind it, because their pockets are wider in the lid.
+- **Driver disk** on its edge behind the ratchet's shaft, in front of 15/32 and 1/2 and right next to the label of 7/16. It is 0.5 mm further from the shaft than those sockets are, for a thicker wall in the lid. It is the tallest thing in the case, so it does not go near the hinges.
+- **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 29.8 mm wide, 11.1 mm behind the shaft and 18.4 mm in front of it. It is only in the bottom.
 
 The labels of disk and extender are 1.5 mm behind them. The adapter's is left of it, 3 mm in front of its middle.
 
@@ -48,7 +48,7 @@ The lid is 13 mm and the bottom 30 mm, 43 mm together. In mm:
 | Sockets and 12-points | 8 | 5.0 | 16.7 or more; 11.8 for 15 mm |
 | Extender | 8.75 | 4.25 | 21.3 |
 | Adapter, on its end | 6 | 7.0 | 9.8 |
-| Finger cutout | 10 | 3.0 | 15.0 |
+| Finger cutout, only in the bottom | – | – | 15.0 |
 
 Sockets stick out 2 mm less than in the larger case (`grab`). How much wider their pockets in the lid have to be, for the lid to turn, goes with the square of that: 1.9 mm instead of 2.9 for 13/32, the worst one.
 
@@ -66,15 +66,9 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 251.5 × 83.5 × 43 mm. The bottom is flat, without gridfinity feet.
 
-**Round edges**
+**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit: 8.1 mm on the upright edges (the outer hinges), 12.2 around the underside (the latch's teeth) and 6.6 around the top (the extender).
 
-| Edge | Radius | Limit |
-|---|---|---|
-| Upright | 8 mm | 8.1: the outer hinges, flush with the rear wall |
-| Underside | 8 mm; 18 mm across the corners | 12.2: the latch's teeth; 29.7 across the corners |
-| Top | 5 mm; 10 mm across the corners | 6.6: the extender; 12.8 across the corners, the hinges |
-
-The underside could be 5 mm at most in the larger case. Here the bottom reaches 6 mm further down below the latch.
+**The labels are flush** with the bottom's face and 0.8 mm deep, so the lid has no relief over them.
 
 **Clearances**
 
@@ -84,7 +78,7 @@ The underside could be 5 mm at most in the larger case. Here the bottom reaches 
 | Tools to the lid while it turns | 0.125 mm at the extender's shoulder, where there is 0.25 mm in all; about 0.25 mm around the others |
 | Walls in the bottom, between pockets and to the outside, hinges and latch | 1.5 mm |
 | Walls in the lid, to the outside, hinges and latch | 1.5 mm |
-| Walls in the lid, between pockets | 0.75 mm between the adapter and the ratchet's head, 0.8 mm between the disk and the shaft; 1.25 mm or more between all others |
+| Walls in the lid, between pockets | 0.75 mm between the adapter and the ratchet's head; 1.25 mm or more between all others |
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the parting plane. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
