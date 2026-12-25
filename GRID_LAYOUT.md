@@ -19,11 +19,11 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Imperial 6-points** increase to the right, in columns of two with the larger one in front, along the shaft: 5/32 and 3/16, 7/32 and 1/4, 9/32 and 5/16, 11/32 and 3/8, 13/32 and 7/16. The columns have equal gaps between the two, so they taper to the left. Then 15/32 to 9/16 in one row with their front edges in line, as far back as the middle hinge lets them. The labels are upright, right of the sockets: with labels below them, two rows would be too deep.
 - **Extender** at the back right of those, behind the ratchet's head, with its thick end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
-- **Adapter** on its end, stud down, in front of the ratchet's head.
+- **Adapter** on its end, stud down, in front of the ratchet's neck, with its label in front of the head.
 - **Driver disk** on its edge behind the ratchet's shaft, in front of 15/32 and 1/2 and right next to the label of 7/16. It is 0.5 mm further from the shaft than those sockets are, for a thicker wall in the lid. It is the tallest thing in the case, so it does not go near the hinges.
-- **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 29.8 mm wide, 11.1 mm behind the shaft and 18.4 mm in front of it. It is only in the bottom. Its front and rear rims are rounded outward with a radius of 2 mm; at the sides there is no room for that.
+- **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 24.9 mm wide, 10.7 mm behind the shaft and 18.7 mm in front of it. It is only in the bottom. Its front and rear rims are rounded outward with a radius of 2 mm; at the sides there is no room for that.
 
-The labels of disk and extender are 1.5 mm behind them. The adapter's is left of it, 3 mm in front of its middle.
+The labels of disk and extender are 1.5 mm behind them. The adapter's is right of it, 3 mm in front of its middle.
 
 ## What was squeezed
 
@@ -31,9 +31,11 @@ The labels of disk and extender are 1.5 mm behind them. The adapter's is left of
 |---|---|---|
 | Walls between voids, and to hinges and clasp | 2.0 mm | 1.5 mm |
 | Wall at the back, next to the bevels | 2.0 mm | 1.5 mm |
-| Room around labels | 1.0 mm | 0.5 mm |
+| Room around labels | 1.0 mm | 0.47 mm |
 | Font size of the labels | 4.5 mm | 4.0 mm |
 | Front labels to the outside | 2.0 mm | 1.7 mm |
+
+Voids stay 2.8 mm from the outside at the front and the sides: 1.2 mm for [the ledge](#the-case-in-3d) and 1.6 mm of wall. The row with 15/32 to 9/16 and the extender is full then, and so is the space between the ratchet's head and 8 mm.
 
 The middle hinge is exactly in the middle.
 
@@ -68,7 +70,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 251.5 × 83.5 × 43 mm. The bottom is flat, without gridfinity feet.
 
-**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit: 8.1 mm on the upright edges (the outer hinges), 12.2 around the underside (the latch's teeth) and 6.6 around the top (the extender).
+**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit: 8.1 mm on the upright edges (the outer hinges), 12.2 around the underside (the latch's teeth) and 6.4 around the top (the extender).
 
 **The labels are flush** with the bottom's face and 0.8 mm deep, so the lid has no relief over them.
 
@@ -91,9 +93,9 @@ Rim and ledge end at the hinges' axis. Around the rear corners the line would ha
 | Hinges, all three, over the lid's whole way | 0.125 mm at the sides, as designed; the cones touch their hollows |
 | Tools to the lid while it turns | 0.125 mm at the extender's shoulder, where there is 0.25 mm in all; about 0.25 mm around the others |
 | Walls in the bottom, between pockets and to the outside, hinges and latch | 1.5 mm |
-| The same, beside the ledge | 0.8 mm, over the upper 1.7 mm |
-| Walls in the lid, to the outside, hinges and latch | 1.5 mm |
-| Walls in the lid, between pockets | 0.8 mm between the adapter and the ratchet's head; 1.25 mm or more between all others |
+| The same, beside the ledge | 1.6 mm |
+| Walls in the lid, to the outside, hinges and latch | 2.3 mm |
+| Walls in the lid, between pockets | 1.2 mm or more, the least between 8 mm and the ratchet's head |
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
@@ -105,6 +107,7 @@ Not printed yet.
 
 | Variant | Result |
 |---|---|
+| Adapter right of there, between the ratchet's head and 5.5 mm (commit d1b1ab1) | a finger cutout of 29.8 mm wide, but voids only 2 mm from the outside |
 | The four largest imperial sockets on a slanted line, from large to small (commit 3324665) or from small to large | fits, but less calm than a straight front edge |
 | Disk at the front, behind the clasp (commit 047c5a6) | fits, but takes the room in front of the ratchet's neck. It has to be 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid |
 | The four largest from small to large, thick end of the extender to the left (commit a815d36) | fits, with all sizes in one order, but 2 mm less room near the ratchet's head |

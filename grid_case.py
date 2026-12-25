@@ -52,7 +52,7 @@ class GridCase(Case):
     disk_up: float = GRAB           # how far the driver disk's void reaches above the parting plane
     text: float = GridPlan.text
     wall: float = GridPlan.wall - 0.05
-    lid_wall: float = 0.7           # only at the parting plane, where the pockets are widest
+    lid_wall: float = 1.1           # only at the lid's face, where the pockets are widest
     side_wall: float = GridPlan.wall - 0.05
     label_gap: float = GridPlan.label_gap - 0.05
     finger_chamfer: float = 1.0
@@ -164,7 +164,7 @@ def check_air(c: GridCase) -> list[Check]:
     free = all((rest.translate((0, 0, -d)) ^ c.bottom).volume() < 1e-3 for d in (0.2, 0.45))
     out.append(Check("the lid could sink 0.45 mm before the rim lands", free, "nothing else in the way" if free else "something is in the way"))
     ledge = min((t.void.min_gap(c.plain[0] - c.fitted[0], 6.0), t.name) for t in c.tools)
-    out.append(Check("walls beside the ledge", ledge[0] >= 0.7, f"{ledge[0]:.2f} mm, {ledge[1]}"))
+    out.append(Check("walls beside the ledge", ledge[0] >= 1.55, f"{ledge[0]:.2f} mm, {ledge[1]}"))
     return out
 
 

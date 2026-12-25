@@ -32,11 +32,12 @@ class GridPlan:
     cells_x: int = 6
     cells_y: int = 2
     wall: float = 1.5           # least material between voids
-    label_gap: float = 0.5      # around labels
+    label_gap: float = 0.47     # around labels; with more, the imperial sockets do not fit in a row
     name_gap: float = 1.5       # between disk or extender and the label behind it
+    adapter_room: float = 0.5   # extra between it and the ratchet's head, for a thicker wall in the lid
     adapter_down: float = 3.0   # its label is this much in front of its middle
     text: float = 4.0           # font size
-    edge: float = Plan.edge     # outer wall
+    edge: float = 2.8           # from the voids to the outside: the ledge of 1.2 mm, and 1.6 mm
     label_edge: float = 1.7     # from the front labels to the outside
     back_edge: float = 5.5      # the bevels take 4 mm off there
     hinge_width: float = Plan.hinge_width
@@ -44,10 +45,10 @@ class GridPlan:
     hinge_offset: float = Plan.hinge_offset
     clasp_width: float = Plan.clasp_width
     clasp_depth: float = Plan.clasp_depth
-    ratchet_x: float = 2.2      # left end of the ratchet
+    ratchet_x: float = 2.8      # left end of the ratchet
     metric_big: int = 7         # this many metric sockets lie along the ratchet's shaft, the others in a block
     columns: int = 4            # of that block
-    pitch: float = 13.8         # of those columns
+    pitch: float = 13.7         # of those columns
     block_room: float = 0.7     # extra in front of the metric block: its last label is in the rounded corner
     twelve_gap: float = 2.0     # between the 12-points
     imperial_pairs: int = 5     # this many columns of two imperial sockets, left of the largest ones
@@ -191,18 +192,22 @@ def build(p: GridPlan) -> Layout:
     # The small ones in a block in the corner, the smallest in front.
     block: list[Thing] = []
     for i in reversed(range(0, len(small), p.columns)):
-        row = [s.socket(m, right - (small[0][3] + CLR) / 2 - (p.columns - 1 - j) * p.pitch, bottom=low + p.block_room)
+        row = [s.socket(m, right - (small[p.columns - 1][3] + CLR) / 2 - (p.columns - 1 - j) * p.pitch, bottom=low + p.block_room)
                for j, m in enumerate(small[i:i + p.columns])]
         block += s.down(row, block) if block else row
 
-    # In front of the ratchet's neck and head: the adapter on its end.
+    tool, neck = ratchet(p)
+    tool, = s.down([tool], [*metric, *block])
+
+    # In front of the ratchet's neck: the adapter on its end, next to the head, with its label below the head.
     ra = (inv.REDUCER["body_dia"] + CLR) / 2
     adapter = Thing("adapter", Point(min(t.bounds[0] for t in block) - p.wall - ra, p.edge + ra).buffer(ra, 64))
+    while s.slack(adapter, tool) < p.adapter_room or solid(adapter).centroid.x > tool.bounds[2] - inv.RATCHET["head_dia"] / 2:
+        adapter = adapter.at(-0.05, 0)
+        assert adapter.bounds[0] > neck, "no room for the adapter"
     w = s.size("adapter")[0]
-    adapter = s.labelled(adapter, "adapter", solid(adapter).bounds[0] - p.label_gap - w / 2, solid(adapter).centroid.y - p.adapter_down)
+    adapter = s.labelled(adapter, "adapter", solid(adapter).bounds[2] + p.label_gap + w / 2, solid(adapter).centroid.y - p.adapter_down)
 
-    tool, neck = ratchet(p)
-    tool, = s.down([tool], [*metric, *block, adapter])
     shaft = solid(tool).intersection(box(0, 0, neck - 9, p.depth)).bounds
 
     # The imperial sockets with upright labels, in columns of two that increase to the right, the larger one in
@@ -264,7 +269,7 @@ def build(p: GridPlan) -> Layout:
     # rear rims outward.
     cut = Thing("finger cutout", box(
         max(solid(metric[-1]).bounds[2], solid(disk).bounds[2]) + p.wall, p.clasp_depth + p.wall + p.cut_room,
-        adapter.bounds[0] - p.label_gap, min(solid(t).bounds[1] for t in last) - p.wall - p.cut_room))
+        adapter.bounds[0] - p.wall, min(solid(t).bounds[1] for t in last) - p.wall - p.cut_room))
 
     shaft_front = max(solid(t).bounds[3] for t in metric)
     things = [*metric, *block, adapter, disk, tool, *front, *big, extender, *twelve]
