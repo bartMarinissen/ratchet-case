@@ -245,13 +245,13 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 
 Model in `hinge_latch_test.py`, output in `case/hinge_latch_test/`: bottom, lid and latch. Not printed.
 
-![Hinge and latch on a small case](case/hinge_latch_test/test.png)
+![Two hinges and the latch on a small case](case/hinge_latch_test/test.png)
 
-- A small, solid case of 66 × 40 × 43 mm with one hinge and one latch. It is the middle of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d), shorter from front to back and without room for tools.
-- Hinge, latch, heights and round edges are the same as there, and follow when that case changes.
+- A small, solid case of 66 × 40 × 43 mm with two hinges and one latch: [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) without its middle hinge, smaller and without room for tools.
+- Hinges, latch, heights and round edges are the same as there, and follow when that case changes. The hinges are as far from the ends as its outer two, 8 mm.
 - **Print** the bottom upright, the lid upside down and the latch on its front, all as they are in the files and without support. The latch in PETG.
-- **Put together:** the latch on the loose lid first, swung inward by 45°. Then the lid on the bottom, opened to 55°.
-- **What it does not show:** the whole case has three hinges, so there the lid takes more force to go on and holds better.
+- **Put together:** the latch on the loose lid first, swung inward by 45°. Then the lid on the bottom, opened to 55°, with both hinges in line with their slots.
+- **What it does not show:** the whole case has three hinges, so there the lid takes about half as much force again to go on, and holds better.
 
 ## Next
 

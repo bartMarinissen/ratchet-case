@@ -1,12 +1,12 @@
-"""Test print of hinge and latch together: a small, solid case with one of each.
+"""Test print of hinge and latch together: a small, solid case with two hinges and one latch.
 
   uv run --all-groups hinge_latch_test.py              build, check and export to case/hinge_latch_test/
   uv run --all-groups hinge_latch_test.py length=80    the same with other settings
   uv run --all-groups hinge_latch_test.py draw         a picture of it: test.png
 
-It is the middle of the case of grid_case.py, with the same hinge, latch, heights and round
-edges, but shorter from front to back and without room for tools. What is changed in those
-scripts changes here too.
+It is the case of grid_case.py without its middle hinge, smaller and without room for tools.
+Hinges, latch, heights and round edges are the same, and so is how far the hinges are from the
+ends. What is changed in those scripts changes here too.
 """
 import sys
 from dataclasses import dataclass, replace
@@ -37,7 +37,8 @@ class HingeLatchTest(GridCase):
 
     @property
     def hinge_xs(self) -> list[float]:
-        return [0.0]
+        x = self.length / 2 - self.grid.hinge_offset - self.grid.hinge_width / 2
+        return [-x, x]
 
     @cached_property
     def tools(self) -> list[Tool]:
@@ -62,10 +63,10 @@ def picture(c: HingeLatchTest) -> None:
     wide = c.hinge.open_angle - 1
     swung = c.opened(c.from_latch(turn(c.latch.latch, 60)), wide)
     render(axes[1], f"Lid open to {wide:g}°, latch swung out", [(c.bottom, BOX), (c.opened(c.lid, wide), LID), (swung, LATCH)], 30, 30, 700)
-    x = c.hinge.x_ear + 0.5         # through an ear, beside the latch's post
+    x = c.hinge_xs[1] - c.hinge.x_ear - 0.5     # through an ear
     for m, color in ((c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)):
         draw(axes[2], cut(m, x), color)
-    axes[2].set_title(f"Cut at x = {x:g}, through an ear of the hinge", fontsize=14)
+    axes[2].set_title(f"Cut at x = {x:.1f}, through an ear of a hinge", fontsize=14)
     axes[2].set_aspect("equal")
     axes[2].autoscale_view()
     fig.tight_layout()
