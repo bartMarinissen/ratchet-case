@@ -43,6 +43,7 @@ class GridPlan:
     # Extra for the walls that the lid has there. More at the back, and walls get thin between 13/32 and 7/16.
     back_room: float = 0.5      # to the bevels
     hinge_room: float = 1.1     # to the hinges
+    chamfer_room: float = 0.5   # extra to both for the four largest, so that their chamfers in the lid stay whole
     hinge_width: float = Plan.hinge_width
     hinge_depth: float = Plan.hinge_depth
     hinge_offset: float = Plan.hinge_offset
@@ -230,19 +231,29 @@ def build(p: GridPlan) -> Layout:
     room_s = s.up(big, behind)
     big = move(big, 0, room_s)
 
-    # The largest in one row with their front edges in line, as far back as the middle hinge lets them, with equal
-    # gaps up to the extender.
+    # The largest with their centres on a slanted line, with equal gaps up to the extender. It starts in the middle
+    # between 13/32 and 7/16, between their labels, and rises as far as the hinges and the back let it.
     e = inv.EXTENSION
-    rest = order[n:]
-    cells = [s.size(socket_text(o))[1] + 2 * p.label_gap for o in rest]
-    free = right - e["length"] - CLR - x - sum(o[3] + CLR for o in rest) - sum(cells)
+    first, *rest = order[n:]
+    r, start = (first[3] + CLR) / 2, (solid(front[-1]).centroid.y + solid(big[-1]).centroid.y) / 2
+    last = [s.upright(first, x + r, r).at(0, start)]
+    while s.closest(move(last, -0.01, 0), [*front, *big]) >= 0:
+        last = move(last, -0.01, 0)
+    x = last[0].bounds[2] + p.label_gap
+    free = right - e["length"] - CLR - x - sum(o[3] + CLR + s.size(socket_text(o))[1] + 2 * p.label_gap for o in rest)
     assert free > 0, "the imperial row is too long"
-    last: list[Thing] = []
     for o in rest:
-        r = (o[3] + CLR) / 2
-        last.append(s.upright(o, x + r, r).at(0, line + r))
-        x = last[-1].bounds[2] + p.label_gap + free / len(rest)
-    last = move(last, 0, s.up(last, behind))
+        r, x = (o[3] + CLR) / 2, x + free / (len(rest) + 1)
+        last.append(s.upright(o, x + r, r).at(0, start))
+        x = last[-1].bounds[2] + p.label_gap
+
+    def slanted(slope: float) -> list[Thing]:
+        return [t.at(0, slope * (solid(t).centroid.x - solid(last[0]).centroid.x)) for t in last]
+    low_slope, high_slope = 0.0, 0.5
+    for _ in range(20):
+        middle = (low_slope + high_slope) / 2
+        low_slope, high_slope = (middle, high_slope) if s.closest(slanted(middle), behind) >= p.chamfer_room else (low_slope, middle)
+    last = slanted(low_slope)
     big += last
 
     # The disk on its edge behind the shaft, in front of those, in the middle between the label of 7/16 and the
@@ -274,16 +285,17 @@ def build(p: GridPlan) -> Layout:
 
     # Room for fingers on both sides of the shaft, next to the head. grid_case.py rounds its front and
     # rear rims outward.
-    cut = Thing("finger cutout", box(
-        max(solid(metric[-1]).bounds[2], solid(disk).bounds[2]) + p.wall, p.clasp_depth + p.wall + p.cut_room,
-        adapter.bounds[0] - p.wall, min(solid(t).bounds[1] for t in last) - p.wall - p.cut_room))
+    x0, x1 = max(solid(metric[-1]).bounds[2], solid(disk).bounds[2]) + p.wall, adapter.bounds[0] - p.wall
+    over = box(x0 - p.wall, 0, x1 + p.wall, p.depth)
+    cut = Thing("finger cutout", box(x0, p.clasp_depth + p.wall + p.cut_room, x1, min(
+        solid(t).intersection(over).bounds[1] for t in last if solid(t).intersects(over)) - p.wall - p.cut_room))
 
     shaft_front = max(solid(t).bounds[3] for t in metric)
     things = [*metric, *block, adapter, disk, tool, *front, *big, extender, *twelve]
     return Layout(things, [*hinges, clasp], [cut], {
         "large imperial ones to the extender": s.closest(big, [extender]), "rows of the stack": room_s,
         "12-points to what is behind them": s.closest(twelve, [*big, extender]), "ratchet to the block": s.closest([tool], block),
-        "cutout behind the shaft": solid(cut).bounds[3] - shaft[3],
+        "slope of the largest": low_slope, "gaps between them": free / (len(rest) + 1), "label of the disk": s.closest([disk], last), "cutout behind the shaft": solid(cut).bounds[3] - shaft[3],
         "in front of it": shaft[1] - solid(cut).bounds[1], "disk to the sockets behind it": s.closest([disk], big),
         "metric row to the shaft": shaft[1] - shaft_front})
 

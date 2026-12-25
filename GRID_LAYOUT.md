@@ -16,12 +16,12 @@ Here the size is given, and the script prints how much room is left. Every field
 - **Metric at the front, imperial at the back.** Everything but the ratchet has a label.
 - **Metric:** 15 to 9 mm along the ratchet's shaft, which also lifts them over the clasp. 8 to 4 mm in a block of 2 × 4 in the front right corner.
 - **Ratchet** in the middle, with its handle at the left wall.
-- **Imperial 6-points** increase to the right, in columns of two with the larger one in front, along the shaft: 5/32 and 3/16, 7/32 and 1/4, 9/32 and 5/16, 11/32 and 3/8, 13/32 and 7/16. The columns have equal gaps between the two, so they taper to the left. Then 15/32 to 9/16 in one row with their front edges in line, as far back as the middle hinge lets them. The labels are upright, right of the sockets: with labels below them, two rows would be too deep.
+- **Imperial 6-points** increase to the right, in columns of two with the larger one in front, along the shaft: 5/32 and 3/16, 7/32 and 1/4, 9/32 and 5/16, 11/32 and 3/8, 13/32 and 7/16. The columns have equal gaps between the two, so they taper to the left. Then 15/32 to 9/16 with their centres on one slanted line. It starts in the middle between 13/32 and 7/16 and rises to the right, as far as the middle hinge lets 17/32 with a whole chamfer in the lid. The labels are upright, right of the sockets: with labels below them, two rows would be too deep.
 - **Extender** at the back right of those, behind the ratchet's head, with its thick end in front of the right hinge.
 - **12-points** in a row of their own, behind the small metric sockets.
 - **Adapter** on its end, stud down, in front of the ratchet's neck, with its label in front of the head.
 - **Driver disk** on its edge behind the ratchet's shaft, in front of 15/32 and 1/2, in the middle between the label of 7/16 and the finger cutout. It is 0.5 mm further from the shaft than those sockets are, for a thicker wall in the lid. It is the tallest thing in the case, so it does not go near the hinges.
-- **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 24.9 mm wide, 9.6 mm behind the shaft and 18.7 mm in front of it. It is only in the bottom. Its front and rear rims are rounded outward with a radius of 2 mm; at the sides there is no room for that.
+- **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 24.9 mm wide, 9.9 mm behind the shaft and 18.7 mm in front of it. It is only in the bottom. Its front and rear rims are rounded outward with a radius of 2 mm; at the sides there is no room for that.
 
 The labels of disk and extender are 1.5 mm behind them. The adapter's is right of it, 3 mm in front of its middle.
 
@@ -110,7 +110,8 @@ Not printed yet.
 | Variant | Result |
 |---|---|
 | Adapter right of there, between the ratchet's head and 5.5 mm (commit d1b1ab1) | a finger cutout of 29.8 mm wide, but voids only 2 mm from the outside |
-| The four largest imperial sockets on a slanted line, from large to small (commit 3324665) or from small to large | fits, but less calm than a straight front edge |
+| The four largest imperial sockets on a slanted line from large to small (commit 3324665) | fits, but 15/32 to 9/16 is then out of order |
+| The four largest from small to large with their front edges in line (commit 02f4d4d) | fits, but less room behind the shaft, and 15/32 is not between 13/32 and 7/16 |
 | Disk at the front, behind the clasp (commit 047c5a6) | fits, but takes the room in front of the ratchet's neck. It has to be 2.1 mm further from the clasp than other things, because the latch goes deeper into the lid |
 | The four largest from small to large, thick end of the extender to the left (commit a815d36) | fits, with all sizes in one order, but 2 mm less room near the ratchet's head |
 | 12-points from small to large | fits, but 3/8 is then close to the extender's thick end |
