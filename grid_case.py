@@ -1,7 +1,7 @@
 """The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built as in full_case.py.
 
   uv run --all-groups grid_case.py              build, check and export to case/grid/
-  uv run --all-groups grid_case.py draw         pictures of it: case.png and sections.png
+  uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png and top.png
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
 Same hinges and latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels.
@@ -10,10 +10,14 @@ import sys
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
+from typing import Any
 
+import matplotlib.pyplot as plt
 import numpy as np
 from build123d import Rot
 from manifold3d import CrossSection, Manifold
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path as MplPath
 
 import full_case_draw
 import full_case_rounding
@@ -127,8 +131,7 @@ class GridCase(Case):
 
     @cached_property
     def fitted(self) -> tuple[Manifold, Manifold]:
-        lid = self.shadow.lid(self, self.plain[1])
-        return self.shadow.bottom(self, self.plain[0], lid), lid
+        return self.shadow.bottom(self, self.plain[0]), self.shadow.lid(self, self.plain[1])
 
     @cached_property
     def lead_ins(self) -> dict[str, Manifold]:
@@ -165,6 +168,37 @@ def check_air(c: GridCase) -> list[Check]:
     return out
 
 
+def draw_top(c: GridCase, path: Path) -> None:
+    """The bottom seen from above, like the picture of the layout, but from the finished parts."""
+    fig, ax = plt.subplots(figsize=(14, 5.1))
+
+    def add(s: CrossSection, color: str, edge: str = "#22384a", **how: Any) -> None:
+        loops = [np.vstack([p, p[:1]]) for p in s.to_polygons()]
+        codes = [[MplPath.MOVETO, *[MplPath.LINETO] * (len(p) - 2), MplPath.CLOSEPOLY] for p in loops]
+        ax.add_patch(PathPatch(MplPath(np.vstack(loops), np.concatenate(codes)), **{"fc": color, "ec": edge, "lw": 0.9} | how))
+    s, w, outline = c.shadow, c.latch.width / 2, c.blocks[0].slice(-9)
+    add(outline, "#dfe3e6")
+    ledge = c.plain[0].slice(-s.drop + 0.01) - c.fitted[0].slice(-s.drop + 0.01)
+    add(ledge, "#9fb0bb", lw=0.6)
+    add(c.fitted[0].slice(-0.01) ^ c.blocks[0].slice(-0.01), "#eceff1", lw=0.6)
+    add(c.finger_cut.slice(-0.001), "#cfd8dd", lw=0.6)
+    add(c.finger_cut.slice(-c.finger_round - 0.01), "#b9c5cc", lw=0.6)
+    for t in c.tools:
+        add(t.void.slice(-0.01), "#4a7fc1", "#1f4a80")
+    add(c.labels.slice(-0.1), "#111111", lw=0)
+    for x in c.hinge_xs:
+        add(box(x - c.hinge.x_end, x + c.hinge.x_end, c.axis_y - c.hinge.radius, c.depth, -1, 1).slice(0), "#f08c3e", "#a85a10")
+    add(c.latch_part.project() ^ box(-w, w, -1, 20, -1, 1).slice(0), "#f08c3e", "#a85a10")
+    add(c.lid.slice(0.01) ^ both(box(w, w + s.pad, s.rim + 0.01, 20, -1, 1)).slice(0), "none", "#c0392b", lw=1.6, ls="--")
+    ax.text(-c.length / 2, c.depth + 1.5, f"{c.length:g} × {c.depth:g} mm outside.  Dark edge: ledge, {s.ledge:g} mm wide.  "
+            "Red: where the lid's pads rest.", fontsize=11)
+    ax.set(xlim=(-c.length / 2 - 2, c.length / 2 + 2), ylim=(-2, c.depth + 6), aspect="equal")
+    ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
     if sys.argv[1:] == ["rounding"]:
         full_case_rounding.study(GridCase())
@@ -172,6 +206,7 @@ def main() -> None:
         full_case_draw.pictures(GridCase(), [
             ("Middle hinge, latch", 4.5), ("Driver disk, 1/2\"", -14.0),
             ("Ratchet head, chamfered pockets", 56.0), ("Beside the hinges, round edges", 96.0)], OUT)
+        draw_top(GridCase(), OUT / "top.png")
     else:
         case = GridCase()
         make(case, OUT)
