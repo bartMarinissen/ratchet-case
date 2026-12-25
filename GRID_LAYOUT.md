@@ -1,6 +1,6 @@
 # Layout for 2 × 6 gridfinity cells
 
-251.5 × 83.5 mm outside, with the same three hinges and latch as [the layout of 97.2 mm deep](HINGE_LAYOUT.md). Nothing is stacked, and all sockets keep their label. **This is a plan only:** `full_case.py` still builds the other layout.
+251.5 × 83.5 mm outside, with the same three hinges and latch as [the layout of 97.2 mm deep](HINGE_LAYOUT.md). Nothing is stacked. **This is a plan only:** `full_case.py` still builds the other layout.
 
 ![layout](grid_layout.png)
 
@@ -14,25 +14,30 @@ Here the size is given, and the script prints how much room is left. Every field
 ## Arrangement
 
 - **Imperial at the front, metric at the back,** large to small from left to right.
-- **Imperial row:** the large ones line up along the ratchet's shaft, which also lifts them over the clasp. The six small ones line up at the front, under the ratchet's head.
-- **Metric:** 15 to 9 mm along the shaft, with their labels in one line. 8 to 4 mm in two rows of four past the head. Those columns continue in the small imperial sockets at the front.
-- **12-points** past the head, between the small imperial and the small metric sockets.
-- **Driver disk** on its edge at the back, halfway between two hinges.
-- **Extender** at the back: thin end behind the 9 mm socket, thick end behind the ratchet's head.
-- **Adapter** on its end, stud down, beside the 9 mm socket.
-- **No labels** on extender, adapter and disk.
-- **Finger cutout** around the ratchet's neck: behind it, and a small one in front.
+- **Imperial row:** the first nine line up along the ratchet's shaft, which also lifts them over the clasp. The five smallest line up at the front, which leaves room for fingers in front of the shaft.
+- **Middle:** 12-points, then the ratchet, with its head at the right wall.
+- **Metric:** 15 and 14 mm behind the 12-points. 13 to 10 mm along the shaft, in front of the extender. 9 to 4 mm in one line at the back.
+- **Extender** at the back, between the left and the middle hinge.
+- **Driver disk** on its edge, all the way at the back, halfway between the middle and the right hinge.
+- **Adapter** on its end, stud down, in the front right corner.
+- **Finger cutouts** on both sides of the shaft: behind it 13.4 mm deep and 107 mm long, in front 9.5 mm deep and 60 mm long, both up to the ratchet's head.
+
+## Labels
+
+- 13, 12, 11 and 10 mm have none: the extender needs that room. Their numbers could go on the pegs they stand on.
+- Extender, adapter and disk have none either.
 
 ## What was squeezed
 
 | | was | now |
 |---|---|---|
 | Walls between voids, and to hinges and clasp | 2.0 mm | 1.5 mm |
+| Wall at the back, next to the bevels | 2.0 mm | 1.5 mm |
 | Room around labels | 1.0 mm | 0.8 mm |
 | Font size of the labels | 4.5 mm | 4.3 mm |
 | Front labels to the outside | 2.0 mm | 1.7 mm |
 
-The tightest line runs from front to back through the small imperial sockets, the ratchet, the 9 mm socket, the extender and the middle hinge. It has 0.66 mm to spare, all of it put in front of the ratchet.
+The middle hinge is 2.7 mm right of the middle, because the extender has to fit between it and the 14 mm socket.
 
 ## Heights
 
@@ -47,13 +52,20 @@ The disk decides the height of the bottom half: 27.2 mm with a floor of 2 mm, in
 
 ## Checked in 3D
 
-Once, with the checks of `full_case.py`, a bottom of 30 mm and no gridfinity feet:
+Once, with the checks of `full_case.py`, a bottom of 30 mm and no gridfinity feet. The lid opens to 104° with all tools in, all tools fit when it is closed, and hinges and latch go on and work as before. Walls in the bottom are at least 1.5 mm.
 
-- The lid opens to 104° with all tools in, and all tools fit when it is closed.
-- Hinges and latch go on and work as before.
-- Walls are at least 1.5 mm in the bottom, and 1.3 mm between pockets in the lid.
+Pockets in the lid are wider at the front, so that the tools clear them while it turns. That makes some walls in the lid thin, at the parting plane only:
 
-Two things have to change in `full_case.py` for that:
+- **Disk:** its pocket runs into those of the 6.5 and 6 mm sockets, because it is so close to the hinges.
+- **10 to 13 mm and the ratchet's shaft:** 0.6 mm left.
+- **Ratchet's head and what is in front of it:** 1.05 mm left.
 
-- The adapter sticks out 6 mm, not 10 like the sockets. Otherwise only 0.4 mm of lid is left between its pocket and the ratchet's.
-- The chamfers around the lid's pockets are 1.0 mm, not 1.5: the back row is 1.5 mm from the hinges.
+`full_case.py` needs two changes for this layout: the adapter sticks out 6 mm, not 10 like the sockets, and the chamfers around the lid's pockets are 1.0 mm, not 1.5.
+
+## Tried and dropped
+
+| Variant | Result |
+|---|---|
+| Extender and adapter under the ratchet's handle | fits, but everything also fits without stacking |
+| Extender behind the ratchet's head, 8 to 4 mm in two rows past it | all labels stay, but little room for fingers at the shaft |
+| The same, with the adapter behind 11 and 10 mm | all labels stay; a finger cutout of 38 mm long, behind the shaft only |
