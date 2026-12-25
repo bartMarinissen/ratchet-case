@@ -267,8 +267,8 @@ class Case:
                 self.slab(1, self.round_lid, self.corner, self.pillow_lid))
 
     @cached_property
-    def fitted(self) -> tuple[Manifold, Manifold]:
-        """Bottom and lid with hinges and latch, but without room for the tools."""
+    def plain(self) -> tuple[Manifold, Manifold]:
+        """Bottom and lid with hinges and latch, before anything is done to the faces between them."""
         # The bevels from the middle: from a side hinge they would not reach the other end.
         assert self.length < 400
         bottom, lid = (m - self.from_hinge(self.hinge.bevel(up)) for m, up in zip(self.blocks, (-1, 1)))
@@ -277,6 +277,16 @@ class Case:
             lid = self.from_hinge(self.hinge.cut_lid(self.to_hinge(lid, x), False), x)
         return (self.from_latch(self.latch.cut_bottom(self.to_latch(bottom))),
                 self.from_latch(self.latch.cut_lid(self.to_latch(lid))))
+
+    @cached_property
+    def fitted(self) -> tuple[Manifold, Manifold]:
+        """Bottom and lid, but without room for the tools."""
+        return self.plain
+
+    @property
+    def air(self) -> float:
+        """Between the faces of the halves."""
+        return 0.0
 
     @cached_property
     def lid_voids(self) -> dict[str, Manifold]:
@@ -410,13 +420,13 @@ def check(c: Case) -> list[Check]:
     def walls() -> list[Check]:
         low = {t.name: t.void for t in c.tools} | {"finger cutout": c.finger_cut}
         out = []
-        for name, voids, block, half, least in (("bottom", low, c.blocks[0], c.fitted[0], c.wall), ("lid", c.lid_voids, c.blocks[1], c.fitted[1], c.lid_wall)):
+        for name, voids, block, half, least in (("bottom", low, c.blocks[0], c.plain[0], c.wall), ("lid", c.lid_voids, c.blocks[1], c.plain[1], c.lid_wall)):
             sign = -1 if name == "bottom" else 1
-            here = {k: v.trim_by_plane((0, 0, sign), 0) for k, v in voids.items()}
+            here = {k: v.trim_by_plane((0, 0, sign), c.air if sign > 0 else 0) for k, v in voids.items()}
             gap, where = thinnest(here)
             out.append(Check(f"{name}: walls between voids", gap >= least, f"{gap:.2f} mm, {where}"))
             x0, y0, z0, x1, y1, z1 = block.bounding_box()
-            z0, z1 = (z0, 0.0) if sign < 0 else (0.0, z1)
+            z0, z1 = (z0, 0.0) if sign < 0 else (c.air, z1)
             taken = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, z0 - 5 * (sign < 0), z1 + 5 * (sign > 0)) - half
             gap, where = min((v.min_gap(taken, 6.0), k) for k, v in here.items())
             out.append(Check(f"{name}: walls to the outside, hinges and latch", gap >= c.side_wall, f"{gap:.2f} mm, {where}"))
@@ -425,8 +435,8 @@ def check(c: Case) -> list[Check]:
     def rims() -> list[Check]:
         """What the chamfers leave of the lid's face, up to where it ends."""
         x0, y0, _, x1, y1, z1 = c.blocks[1].bounding_box()
-        taken = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, 0, z1 + 5) - c.fitted[1]
-        side, there = min((v.trim_by_plane((0, 0, 1), 0).min_gap(taken, 6.0), k) for k, v in c.lead_ins.items())
+        taken = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, c.air, z1 + 5) - c.plain[1]
+        side, there = min((v.trim_by_plane((0, 0, 1), c.air).min_gap(taken, 6.0), k) for k, v in c.lead_ins.items())
         return [Check("lid: from the chamfers to the outside, hinges and latch", side >= 0.4, f"{side:.2f} mm, {there}")]
 
     def label_gaps() -> list[Check]:

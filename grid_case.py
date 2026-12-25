@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 from build123d import Rot
-from manifold3d import Manifold
+from manifold3d import CrossSection, Manifold
 
 import full_case_draw
 import full_case_rounding
@@ -22,8 +22,10 @@ import parts
 from full_case import Case, Tool, centred, make, solid, union
 from grid_layout import GridPlan, Layout, build, ratchet
 from hinge_layout import Thing
-from hinge_shapes import box
+from hinge_flats import Check, show
+from hinge_shapes import both, box
 from latch_catch import CatchLatch
+from shadow_line import ShadowLine
 from layout import CLR, FINGER_DOWN, GRAB
 
 OUT = Path(__file__).parent / "case" / "grid"
@@ -53,6 +55,7 @@ class GridCase(Case):
     finger_round: float = 2.0       # radius of the finger cutout's front and rear rims
     adapter_up: float = 6.0         # how far the adapter's void reaches above the parting plane
     grid: GridPlan = GridPlan()
+    shadow: ShadowLine = ShadowLine()
     latch: CatchLatch = field(default_factory=lambda: CatchLatch(bottom_height=30, lid_height=13))
 
     @cached_property
@@ -117,6 +120,50 @@ class GridCase(Case):
         halves = [up] if step is None else [up.trim_by_plane((1, 0, 0), step), up.trim_by_plane((-1, 0, 0), -step)]
         return Tool(t.name, void, real, [p.hull() for p in halves])
 
+    # ------------------------------------------------ air between the halves
+    @property
+    def air(self) -> float:
+        return self.shadow.air
+
+    @cached_property
+    def fitted(self) -> tuple[Manifold, Manifold]:
+        lid = self.shadow.lid(self, self.plain[1])
+        return self.shadow.bottom(self, self.plain[0], lid), lid
+
+    @cached_property
+    def lead_ins(self) -> dict[str, Manifold]:
+        """Also where the pockets start in the lid's face, but not in the walls below it."""
+        c, low = self.lead_in, self.air
+        open_below = self.blocks[1].slice(low) - self.fitted[1].slice(low - 0.01)
+        out = dict(super().lead_ins)
+        for name in list(out):
+            mouth = self.lid_voids[name].slice(low + 0.001)
+            if name == "ratchet":
+                b, dia = mouth.bounds(), inv.RATCHET["head_dia"]
+                mouth ^= CrossSection.square((200, 200)).translate((b[2] - 0.85 * dia, 0))
+            mouth = mouth.hull()
+            wide = mouth.offset(c, quality=96).extrude(0.501).translate((0, 0, low - 0.5))
+            cone = Manifold.batch_hull([wide, mouth.extrude(0.001).translate((0, 0, low + c))])
+            out[f"{name}, in the face"] = cone ^ open_below.extrude(c + 1).translate((0, 0, low - 0.5))
+        return out
+
+
+def check_air(c: GridCase) -> list[Check]:
+    """What the halves do and do not touch, closed."""
+    s, w = c.shadow, c.latch.width / 2
+    pads = both(box(w, w + s.pad, s.rim + 0.01, 12, -0.5, s.air))
+    hinges = union([box(x - c.hinge.x_end - 1, x + c.hinge.x_end + 1, c.depth - 9, c.depth + 1, -9, 9) for x in c.hinge_xs])
+    contact = (c.lid.translate((0, 0, -0.01)) ^ c.bottom ^ pads).volume() / 0.01
+    rest = c.lid - pads - hinges - box(-w, w, -1, 9, -9, 9)
+    out = [Check("the halves touch at the pads", contact > 60, f"{contact:.0f} mm2")]
+    gap = rest.min_gap(c.bottom, 2.0)
+    out.append(Check("and nowhere else but at the hinges", gap >= s.ledge - s.rim - 0.01, f"{gap:.2f} mm between them"))
+    free = all((rest.translate((0, 0, -d)) ^ c.bottom).volume() < 1e-3 for d in (0.2, 0.45))
+    out.append(Check("the lid could sink 0.45 mm before the rim lands", free, "nothing else in the way" if free else "something is in the way"))
+    ledge = min((t.void.min_gap(c.plain[0] - c.fitted[0], 6.0), t.name) for t in c.tools)
+    out.append(Check("walls beside the ledge", ledge[0] >= 0.7, f"{ledge[0]:.2f} mm, {ledge[1]}"))
+    return out
+
 
 def main() -> None:
     if sys.argv[1:] == ["rounding"]:
@@ -126,7 +173,10 @@ def main() -> None:
             ("Middle hinge, latch", 4.5), ("Driver disk, 1/2\"", -14.0),
             ("Ratchet head, chamfered pockets", 56.0), ("Beside the hinges, round edges", 96.0)], OUT)
     else:
-        make(GridCase(), OUT)
+        case = GridCase()
+        make(case, OUT)
+        if not show(check_air(case)):
+            raise SystemExit("some checks failed")
 
 
 if __name__ == "__main__":

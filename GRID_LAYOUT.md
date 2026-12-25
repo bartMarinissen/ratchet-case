@@ -50,6 +50,8 @@ The lid is 13 mm and the bottom 30 mm, 43 mm together. In mm:
 | Adapter, on its end | 6 | 7.0 | 9.8 |
 | Finger cutout, only in the bottom | – | – | 15.0 |
 
+The parting plane is the bottom's face; the lid's face is 4 mm above it, so the pockets in the lid are 4 mm less deep than the first column says.
+
 Sockets stick out 2 mm less than in the larger case (`grab`). How much wider their pockets in the lid have to be, for the lid to turn, goes with the square of that: 1.9 mm instead of 2.9 for 13/32, the worst one.
 
 ## The case in 3D
@@ -70,6 +72,17 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **The labels are flush** with the bottom's face and 0.8 mm deep, so the lid has no relief over them.
 
+**Air and a shadow line** (`shadow_line.py`). Between the faces of the halves there is 4 mm of air. The lid has a rim that reaches down in front of a ledge around the bottom. The halves only touch at two pads of 9 mm wide beside the latch, and at the hinges, so a print that is slightly warped still closes.
+
+| | |
+|---|---|
+| Ledge | 1.0 mm wide, 1.7 mm below the bottom's face |
+| Rim | 0.8 mm thick, 1.5 mm from 1.1 mm above the bottom's face on; 0.2 mm from the step in the bottom |
+| Shadow line | 0.5 mm high; the rim lands on the ledge when the lid is pressed down that far |
+| At the rear corners, up to the outer hinges | 1.0 mm high and 3.6 mm lower: the rim there goes down when the lid opens |
+
+The line goes down in an arc around the hinges' axis. Behind the rim the bottom has a scoop there, 0.74 mm from the extender's pocket at the closest. In the lid, walls remain behind the latch, around the hinges and along the rear bevel, 0.5 mm above the bottom.
+
 **Clearances**
 
 | | |
@@ -77,10 +90,11 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 | Hinges, all three, over the lid's whole way | 0.125 mm at the sides, as designed; the cones touch their hollows |
 | Tools to the lid while it turns | 0.125 mm at the extender's shoulder, where there is 0.25 mm in all; about 0.25 mm around the others |
 | Walls in the bottom, between pockets and to the outside, hinges and latch | 1.5 mm |
+| The same, beside the ledge | 1.0 mm, over the upper 1.7 mm |
 | Walls in the lid, to the outside, hinges and latch | 1.5 mm |
-| Walls in the lid, between pockets | 0.75 mm between the adapter and the ratchet's head; 1.25 mm or more between all others |
+| Walls in the lid, between pockets | 0.9 mm between the adapter and the ratchet's head; 1.25 mm or more between all others |
 
-Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the parting plane. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
+Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
 Not printed yet.
 
