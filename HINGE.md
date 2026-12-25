@@ -253,6 +253,26 @@ Model in `hinge_latch_test.py`, output in `case/hinge_latch_test/`: bottom, lid 
 - **Put together:** the latch on the loose lid first, swung inward by 45°. Then the lid on the bottom, opened to 55°, with both hinges in line with their slots.
 - **What it does not show:** the whole case has three hinges, so there the lid takes about half as much force again to go on, and holds better.
 
+## Test print of the latch alone
+
+Model in `latch_test.py`, output in `case/latch_test/`. Not printed. The aim is a positive lock of the balls on the post, which could not be felt on the print before this one.
+
+![Latch on trial](case/latch_test/test.png)
+
+These changes are on trial. They are set in `latch_test.py` only, so both cases still have the old latch:
+
+| | was | now |
+|---|---|---|
+| Legs of the ears (`leg`) | 5.0 mm | 6.0 mm: 1.7 × the force to flex an ear, strain 1.9% instead of 1.6% (beam formula) |
+| Bevel at the lower rear edge (`nail`) | 1.2 mm | 2.2 mm |
+| Scallop in the middle of that bevel (`scallop`) | none | 0.8 mm deep, 18 mm wide; leaves 1.4 mm of edge |
+| Balls, and the dimples in the post (`ball_back`) | mid-thickness | 1 mm to the rear |
+| Teeth in their notches, **for this test only** (`preload`) | 0.05 mm overlap | 0.3 mm of room |
+
+- **Balls further back:** they meet the post 4 mm before closed, not 3, and are pushed out all the way over 2.25 mm, not 1.25. How far they are pushed out stays the same: 0.25 mm each (`click`).
+- **`latch_firm.stl`** has a `click` of 0.4 mm and fits the same bottom. Its prongs bend 0.4 mm on the way in and stay bent 0.1 mm when closed. The strain at the ball is then about 2.6%.
+- **Two pegs** on the bottom keep the lid in place, as there is no hinge.
+
 ## Next
 
 1. Print the flush hinge's test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`.
