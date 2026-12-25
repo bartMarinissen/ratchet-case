@@ -33,6 +33,8 @@ class GridPlan:
     cells_y: int = 2
     wall: float = 1.5           # least material between voids
     label_gap: float = 0.5      # around labels
+    name_gap: float = 1.5       # between disk or extender and the label behind it
+    adapter_down: float = 3.0   # its label is this much in front of its middle
     text: float = 4.0           # font size
     edge: float = Plan.edge     # outer wall
     label_edge: float = 1.7     # from the front labels to the outside
@@ -178,7 +180,7 @@ def build(p: GridPlan) -> Layout:
 
     def behind_of(b: tuple[float, float, float, float]) -> tuple[float, float]:
         """Middle of a label behind something with these bounds."""
-        return (b[0] + b[2]) / 2, b[3] + p.label_gap + s.size("d")[1] / 2
+        return (b[0] + b[2]) / 2, b[3] + p.name_gap + s.size("d")[1] / 2
 
     # In front the large metric sockets, in line along the shaft, which takes them over the clasp.
     large, small = inv.METRIC_6PT[:p.metric_big], inv.METRIC_6PT[p.metric_big:]
@@ -196,7 +198,7 @@ def build(p: GridPlan) -> Layout:
     ra = (inv.REDUCER["body_dia"] + CLR) / 2
     adapter = Thing("adapter", Point(min(t.bounds[0] for t in block) - p.wall - ra, p.edge + ra).buffer(ra, 64))
     w = s.size("adapter")[0]
-    adapter = s.labelled(adapter, "adapter", solid(adapter).bounds[0] - p.label_gap - w / 2, solid(adapter).centroid.y)
+    adapter = s.labelled(adapter, "adapter", solid(adapter).bounds[0] - p.label_gap - w / 2, solid(adapter).centroid.y - p.adapter_down)
 
     tool, neck = ratchet(p)
     tool, = s.down([tool], [*metric, *block, adapter])
