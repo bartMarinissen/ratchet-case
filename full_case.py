@@ -13,9 +13,10 @@ front of their pockets in it. Those pockets are therefore swept along the lid's 
 get up to 2.5 mm wider at the parting plane, most for what lies close to the hinges.
 
 How the halves meet: the lid rests on two pads beside the latch, and nowhere else. Its face is
-a shallow basin with a thin rim around it. All around, the edge of the bottom is a ledge a bit
-lower than its face; the rim hangs down over the step, just short of the ledge. So the seam is
-open by `seam`, but nothing shows through it.
+a shallow basin with a thin rim around it. At the front and the sides the edge of the bottom is
+a ledge a bit lower than its face; the rim hangs down over the step, just short of the ledge. So
+the seam is open by `seam`, but nothing shows through it. At the back there is no ledge: the
+seam is as narrow there, at the bottom of the groove between the bevels.
 """
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -97,12 +98,12 @@ class Tool:
 class Case:
     """Settings in mm."""
     # Radii of the outside edges; full_case_rounding.py finds how large they can be.
-    corner: float = 8.0         # upright edges; more would cut into the hinges
+    corner: float = 7.0         # upright edges; more brings the ledge closer to the 5/32 label than to the others
     round_bottom: float = 5.0   # around the underside; more would cut into the latch's teeth
-    round_lid: float = 2.9      # around the top; up to 3.7 fits
+    round_lid: float = 2.9      # around the top; up to 5.5 fits
     # The same across the corners, seen along the diagonal: larger, so they are soft like a pillow's.
-    pillow_bottom: float = 13.0 # up to 23 fits, but looks like a boat's hull
-    pillow_lid: float = 7.5     # more would thin the wall at the 5/32 socket's pocket
+    pillow_bottom: float = 13.0 # up to 27 fits, but looks like a boat's hull
+    pillow_lid: float = 7.5     # up to 11.5 fits
     bed_overhang: float = 60    # both of these start on the bed at this overhang, not level with it
     label_depth: float = 0.6    # the labels are flush with the bottom's face
     lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
@@ -283,12 +284,17 @@ class Case:
     @cached_property
     def face(self) -> CrossSection:
         """The case at the parting plane, up to the hinges' axis: there the bevels start."""
-        return self.blocks[1].slice(0.0005) ^ rect(-999, 999, -9, self.axis_y)
+        return self.outline ^ rect(-999, 999, -9, self.axis_y)
+
+    @cached_property
+    def outline(self) -> CrossSection:
+        """The case at the parting plane, as if there were no bevels."""
+        return self.blocks[1].slice(0.0005)
 
     @cached_property
     def skirt(self) -> CrossSection:
-        """The part of the rim along the outside, that hangs down over the step."""
-        return self.face - self.face.offset(-self.rim, quality=96)
+        """The part of the rim at the front and the sides, that hangs down over the step."""
+        return self.face - self.outline.offset(-self.rim, quality=96)
 
     def pads(self, grow: float = 0.0) -> CrossSection:
         w = self.latch.width / 2
@@ -297,27 +303,29 @@ class Case:
 
     @cached_property
     def rims(self) -> CrossSection:
-        """All that the basin leaves: the skirt, the pads, and a rim around hinges and latch."""
+        """All that the basin leaves: the skirt, the pads, and a rim along the back and around hinges and latch."""
         h, l, t = self.hinge, self.latch, self.rim
         x, y = h.x_end + h.end_gap + t, self.axis_y - h.radius - h.radial_gap - t
         around = [rect(at - x, at + x, y, self.axis_y) for at in self.hinge_xs]
         recess = l.snap.radius + float(np.hypot(*l.corner)) + l.snap.radial_gap
-        return flat_union([self.skirt, self.pads(), *around, rect(-l.width / 2 - t, l.width / 2 + t, 0, recess + t)])
+        back = self.face - rect(-999, 999, -9, self.axis_y - t)
+        return flat_union([self.skirt, self.pads(), back, *around, rect(-l.width / 2 - t, l.width / 2 + t, 0, recess + t)])
 
     @cached_property
     def step(self) -> Manifold:
         """What the ledge takes off the bottom."""
         assert self.ledge - self.seam > self.seam, "the seam shows"
-        back = rect(-999, 999, self.axis_y - 0.01, self.axis_y + self.ledge)     # or the bevel leaves a sliver
-        inner = self.face.offset(-self.rim - self.step_gap, quality=96)
-        return plate(flat_union([self.face - inner, self.pads(self.step_gap), back]), -self.ledge, 1)
+        ring = self.outline - self.outline.offset(-self.rim - self.step_gap, quality=96)
+        ring ^= rect(-999, 999, -9, self.axis_y + self.ledge)       # past the axis, or the bevel leaves a sliver
+        return plate(flat_union([ring, self.pads(self.step_gap)]), -self.ledge, 1)
 
     @cached_property
     def met(self) -> tuple[Manifold, Manifold]:
         """The blocks with ledge, basin and rim. Hinges and latch come after this, so that it
         leaves their cones alone."""
         bottom, lid = self.blocks
-        lid = lid - plate(self.face - self.rims, -1, self.basin) - plate(self.rims - self.skirt - self.pads(), -1, self.seam)
+        short = self.rims - self.skirt - self.pads() + rect(-999, 999, self.axis_y - 0.01, self.axis_y + 1)  # where the bevel starts, too
+        lid = lid - plate(self.face - self.rims, -1, self.basin) - plate(short, -1, self.seam)
         return bottom - self.step, union([lid, plate(self.skirt, self.seam - self.ledge, 0.1), plate(self.pads(), -self.ledge, 0.1)])
 
     def fit(self, bottom: Manifold, lid: Manifold) -> tuple[Manifold, Manifold]:
@@ -458,7 +466,7 @@ def check(c: Case) -> list[Check]:
             gap, where = min((v.min_gap(taken, 6.0), k) for k, v in here.items())
             out.append(Check(f"{name}: walls to the outside, hinges and latch", gap >= 1.8, f"{gap:.2f} mm, {where}"))
         gap, where = min((v.min_gap(c.step, 6.0), k) for k, v in low.items())
-        out.append(Check("bottom: walls beside the ledge", gap >= 0.8, f"{gap:.2f} mm, {where}"))
+        out.append(Check("bottom: walls beside the ledge", gap >= WALL - 0.05, f"{gap:.2f} mm, {where}"))
         return out
 
     def rims() -> list[Check]:

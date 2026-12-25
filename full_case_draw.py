@@ -81,7 +81,7 @@ def seam(c: Case) -> None:
     outlines(ax, (c.lid.slice(-0.05) ^ c.skirt) - CrossSection.batch_boolean(hinges, OpType.Add), fc=LID)
     outlines(ax, c.pads(), fc="#b3261e")
     outlines(ax, c.labels.slice(-0.1), fc=INK)
-    ax.set_title(f"Bottom, from above, {c.length:.1f} x {c.depth:.1f} mm. Orange: the lid's rim hangs over the ledge; red: the lid rests here",
+    ax.set_title(f"Bottom, from above, {c.length:.1f} x {c.depth:.1f} mm. Orange: the lid's rim hangs over the ledge; red: the lid rests on it",
                  fontsize=15, loc="left")
     y_side = next(t for t in c.tools if t.name == "15mm socket").void.bounding_box()
     y0 = (y_side[1] + y_side[4]) / 2

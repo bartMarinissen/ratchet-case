@@ -38,15 +38,14 @@ TOL = 2e-3
 @dataclass(frozen=True)
 class Plan:
     edge: float = 2.0           # outer wall at the front, where only labels come close
-    side_edge: float = 2.3      # the same at the sides: the lid's rim and the chamfer of a pocket
+    side_edge: float = 3.1      # the same at the sides: WALL, and the 1.1 mm ledge that full_case.py cuts there
     back_edge: float = 6.0      # the same at the back: the bevels that let the lid open take 4 mm off there
-    twelve_edge: float = 6.3    # the same behind the 12-points: their pockets have that chamfer too
+    twelve_edge: float = 6.3    # the same behind the 12-points: room for the chamfer of their pockets in the lid
     hinge_width: float = 16.55  # of the room for the ears in the lid
     hinge_depth: float = 8.25   # from the back of the case; more makes the box deeper
     hinge_offset: float = 8.0   # side hinges, from the ends of the case
     clasp_width: float = 58.0   # of the recess, 50, and 4 mm of solid wall on each side of it
     clasp_depth: float = 7.0    # of the recess where labels are, at the top of the bottom half
-    corner_label: float = 1.5   # the last imperial label goes this far left, out of the round corner
     metric_raise: float = 2.0   # 15 to 10 mm, up from as low as they can go
     metric_low: int = 6         # this many metric sockets are aligned at the bottom
     twelve_gap: float = 2.0     # between the 12-points
@@ -161,7 +160,6 @@ def imperial_row(p: Plan, width: float, length: float) -> tuple[list[Thing], Thi
     assert stretch >= 0, "the imperial row is longer than the case"
     row = [socket(s, p.side_edge + x + i * stretch, bottom=p.edge + LABEL_ROOM + LABEL_GAP)
            for i, (s, x) in enumerate(zip(order, xs))]
-    row[-1] = replace(row[-1], label=affinity.translate(row[-1].label, -p.corner_label, 0))
     mid = length / 2
     clasp = Thing("clasp", box(mid - p.clasp_width / 2, 0, mid + p.clasp_width / 2, p.clasp_depth))
     over = [i for i, t in enumerate(row) if slack(t, clasp) < -TOL]
