@@ -66,10 +66,12 @@ class CatchLatch(FlexLatch):
     backing: float = 2.5            # width of the round part beside each slit, for the flange to lean on
     bottom_height: float = 24       # of the bottom half, below the lid
     nail: float = 1.2               # bevel for a fingernail at the latch's lower rear edge
+    scallop: float = 0.0            # depth of a hollow for a fingertip in that bevel, 0 for none
+    scallop_width: float = 18.0
     tooth: float = 2.0              # how far the teeth stick in
     tooth_z: float = -21.25
     tooth_gap: float = 0.15
-    preload: float = 0.05           # overlap of teeth and notches when closed, up and down: pulls the lid down
+    preload: float = 0.05           # overlap of teeth and notches when closed, up and down: pulls the lid down; below 0: room
     tooth_slope: float = 1 / 12     # of the ramps that lead to it
     tooth_tip: float = 0.5          # radius of the tips; the notches get it too, as stress relief
     post: float = 6.0               # width
@@ -82,6 +84,7 @@ class CatchLatch(FlexLatch):
     prong_ends: float = 4.0         # length of the ends that turn out, measured sideways
     prong_bend: float = 1.6         # radius of the turn, on the middle line
     ball: float = 2.5               # radius
+    ball_back: float = 0.0          # how far the balls sit behind the middle of the latch's thickness
     ball_root: float = 2.0          # fillet where the ball meets the prong; the strain peaks there
     dimple_gap: float = 0.05        # room for the ball in its dimple
     click: float = 0.25             # how far each prong bends to let the post through
@@ -106,7 +109,12 @@ class CatchLatch(FlexLatch):
     def ball_at(self) -> tuple[float, float, float]:
         """Centre of the +X ball."""
         face = self.post / 2 + self.post_gap
-        return face - self.post_gap - self.click + self.ball, self.rear - self.plate / 2, (self.corner_low + self.corner_high) / 2
+        return face - self.post_gap - self.click + self.ball, self.rear - self.plate / 2 + self.ball_back, (self.corner_low + self.corner_high) / 2
+
+    @property
+    def tight(self) -> float:
+        """How far the closed latch is pulled down on the lid."""
+        return max(self.preload, 0.0)
 
     @cached_property
     def slit_corners(self) -> np.ndarray:
@@ -194,7 +202,8 @@ class CatchLatch(FlexLatch):
         fillet = [(out - f * np.sin(a), f - f * np.cos(a)) for a in np.linspace(a1, 0, 24)[1:]]
         shape = polygon([(0, -0.3), *ball, *fillet, (out, -0.3)])
         x, y, z = self.ball_at
-        return both(shape.revolve(96).rotate((0, -90, 0)).translate((x - deep, y, z)))
+        balls = both(shape.revolve(96).rotate((0, -90, 0)).translate((x - deep, y, z)))
+        return balls.trim_by_plane((0, -1, 0), -self.rear) if self.ball_back else balls
 
     def teeth(self, grow: float) -> Manifold:
         """Faces at 45 degrees, curved about the axis. The tips are round, and tooth deep even so.
@@ -232,7 +241,13 @@ class CatchLatch(FlexLatch):
         m = super().latch - box(-x, x, self.rear, 9, -self.length, 9)
         m = m - flat(self.slits, -9, 9) - self.bar(self.post_gap, -6, 9) - self.teeth(self.tooth_gap)
         edge = Manifold.cube((90, self.nail * 2 ** 0.5, self.nail * 2 ** 0.5), True).rotate((45, 0, 0))
-        return m - edge.translate((0, self.rear, -self.length))
+        m = m - edge.translate((0, self.rear, -self.length))
+        if self.scallop:
+            # A wide cylinder that runs up along the bevel, sunk into its face.
+            r = (self.scallop_width / 2) ** 2 / (2 * self.scallop) + self.scallop / 2
+            dish = Manifold.cylinder(20, r, r, 720, True).translate((0, r - self.scallop, 0)).rotate((-45, 0, 0))
+            m -= dish.translate((0, self.rear - self.nail / 2, self.nail / 2 - self.length))
+        return m
 
     @cached_property
     def latch(self) -> Manifold:
@@ -253,7 +268,7 @@ class CatchLatch(FlexLatch):
         m -= self.solid(CrossSection.batch_boolean(swing, OpType.Add), w)
         m += self.teeth(0) ^ box(-w - 1, w + 1, front, self.wall + 1, self.under, top)
         x, y, z = self.ball_at
-        dimple = Manifold.sphere(self.ball + self.dimple_gap, 96).translate((x, y, z - self.preload))
+        dimple = Manifold.sphere(self.ball + self.dimple_gap, 96).translate((x, y, z - self.tight))
         return m + (self.bar(0, self.front, 3.0) - both(dimple))
 
     @cached_property
@@ -271,7 +286,7 @@ def check(l: CatchLatch) -> list[Check]:
 
     add("bottom is one solid", len(l.bottom.decompose()) == 1, f"{l.bottom.volume() / 1000:.1f} cm3")
     # The preload is an overlap on purpose: moved down by as much, the latch must be clear.
-    hit = (l.latch.translate((0, 0, -l.preload - 0.005)) ^ l.bottom).volume()
+    hit = (l.latch.translate((0, 0, -l.tight - 0.005)) ^ l.bottom).volume()
     add("closed: latch and bottom clear, once pulled tight", hit < 0.01, f"{hit:.3f} mm3")
 
     def pulled(way: float) -> float:
@@ -280,8 +295,11 @@ def check(l: CatchLatch) -> list[Check]:
         return smallest(lambda d: bool((m.translate((0, 0, -d)) ^ l.bottom).volume() < 1e-3), 0.5)
     ways = [part * l.plate / 3 for part in (0, 0.45, 0.9, 1.3, 2)]
     pulls = [pulled(way) for way in ways]
-    add("preload constant over the last third", all(abs(p - l.preload) < 0.008 for p in pulls[:3]) and pulls[3] < l.preload - 0.02 and pulls[4] < 0.003,
-        ", ".join(f"{p:.3f} at {way:.1f}" for p, way in zip(pulls, ways)) + " mm before closed")
+    if l.preload <= 0:
+        add("teeth sit loosely in the notches", max(pulls) < 0.003, f"{-l.preload:.2f} mm of room when closed")
+    else:
+        add("preload constant over the last third", all(abs(p - l.preload) < 0.008 for p in pulls[:3]) and pulls[3] < l.preload - 0.02 and pulls[4] < 0.003,
+            ", ".join(f"{p:.3f} at {way:.1f}" for p, way in zip(pulls, ways)) + " mm before closed")
     hit, at = max(((turn(l.bare, a) ^ l.bottom).volume(), a) for a in np.arange(8, l.swing + 0.5, 1))
     add("swings past teeth and post, balls apart", hit < 0.01, f"worst overlap {hit:.3f} mm3 at {at:.0f} deg; from 8 deg on")
     room = l.tooth_slope * l.plate * 2 / 3 - l.preload
