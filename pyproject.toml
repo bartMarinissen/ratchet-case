@@ -45,7 +45,7 @@ files = [
     "hinge_behind.py", "hinge_behind_draw.py",
     "latch.py", "latch_draw.py", "latch_flex.py", "latch_catch.py", "latch_catch_draw.py", "latch_flex_draw.py",
     "hinge_layout.py", "grid_layout.py", "full_case.py", "full_case_draw.py", "full_case_rounding.py",
-    "grid_case.py",
+    "grid_case.py", "hinge_latch_test.py",
 ]
 strict = true
 
