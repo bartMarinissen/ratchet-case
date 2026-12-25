@@ -188,8 +188,8 @@ def build(p: GridPlan) -> Layout:
 
     # The small imperial sockets in a block along the handle, right of the left hinge.
     order = inv.IMPERIAL_6PT[::-1]
-    single, heavy, small_i = order[0], order[1:6], order[6:]
-    n = p.columns
+    single, heavy, middle, small_i = order[0], order[1:6], order[6:8], order[8:]
+    n = len(small_i) // 2
     xs = s.pack(small_i[:n])
     x = solid(hinges[0]).bounds[2]
     lower = s.down([s.socket(o, x + dx) for o, dx in zip(small_i[n:], xs)], [tool])
@@ -202,15 +202,23 @@ def build(p: GridPlan) -> Layout:
     x = (left + lower[0].bounds[0] - p.wall) / 2
     alone, = s.down([s.socket(single, x)], [tool])
 
-    # The next sizes in line at the back, as far to the left as they go.
+    # The next sizes in line at the back, as far to the left as they go, and the two sizes between those and the
+    # block in front of them: one after the first, one after the second.
     big: list[Thing] = []
+    front: list[Thing] = []
     x = 60.0
-    for o in heavy:
+    for i, o in enumerate(heavy):
         t = to_the_back(s.socket(o, x))
-        while s.closest([t], [*upper, *lower]) < p.big_room or (big and s.closest([t], big) < p.big_room):
+        while s.closest([t], [*upper, *lower, *big, *front]) < p.big_room:
             x += 0.05
+            assert x < p.length, "no room for the large imperial sockets"
             t = to_the_back(s.socket(o, x))
         big.append(t)
+        if i < len(middle):
+            u, = s.down([s.socket(middle[i], x)], [tool])
+            while s.closest([u], [*lower, *big, *front]) < 0:
+                u = u.at(0.05, 0)
+            front.append(u)
 
     # The extender right of those, behind the ratchet's head, with its thin end in front of the right hinge.
     e = inv.EXTENSION
@@ -228,7 +236,7 @@ def build(p: GridPlan) -> Layout:
     twelve = move(twelve, 0, s.closest(twelve, [*big, extender]) / 2)
 
     shaft_front = max(solid(t).bounds[3] for t in metric)
-    things = [*metric, *block, adapter, disk, tool, alone, *lower, *upper, *big, extender, *twelve]
+    things = [*metric, *block, adapter, disk, tool, alone, *lower, *upper, *big, *front, extender, *twelve]
     return Layout(things, [*hinges, clasp], [], {
         "large imperial ones to the extender": s.closest(big, [extender]), "rows of small imperial ones": s.closest(lower, upper),
         "12-points to what is behind them": s.closest(twelve, [*big, extender]), "ratchet to the block": s.closest([tool], block),
