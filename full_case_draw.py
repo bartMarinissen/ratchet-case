@@ -2,6 +2,8 @@
 
   uv run --all-groups full_case.py && uv run --all-groups full_case_draw.py
 """
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -59,8 +61,8 @@ def render(ax: Axes, title: str, items: list[tuple[Manifold, str]], elev: float,
     ax.axis("off")
 
 
-def main() -> None:
-    c = Case()
+def pictures(c: Case, places: list[tuple[str, float]], out: Path) -> None:
+    """places: a title and the x of each of the four sections."""
     opened = c.opened(c.lid, c.hinge.open_angle - 1)
     swung = c.opened(c.from_latch(turn(c.latch.latch, 20)), c.hinge.open_angle - 1)
     tools = [(t.real, TOOL) for t in c.tools]
@@ -70,9 +72,8 @@ def main() -> None:
     render(axes[1, 0], "Bottom and labels, as printed", [(c.bottom, BOX), (c.labels, INK)], 65, 0)
     render(axes[1, 1], "Lid, as printed", [(c.lid.rotate((180, 0, 0)), LID)], 65, 0)
     fig.tight_layout()
-    fig.savefig(OUT / "case.png", dpi=80)
+    fig.savefig(out / "case.png", dpi=80)
 
-    places = [("Middle hinge, latch", 4.5), ("3/8\" 12-point, 13 mm", -58.0), ("Ratchet head, chamfered pockets", 58.0), ("Beside the hinges, round edges", 80.0)]
     fig, axes = plt.subplots(2, 2, figsize=(20, 11))
     for ax, (title, x) in zip(axes.flat, places):
         for m, color in ((c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)):
@@ -85,7 +86,12 @@ def main() -> None:
         ax.set_aspect("equal")
         ax.autoscale_view()
     fig.tight_layout()
-    fig.savefig(OUT / "sections.png", dpi=80)
+    fig.savefig(out / "sections.png", dpi=80)
+
+
+def main() -> None:
+    pictures(Case(), [("Middle hinge, latch", 4.5), ("3/8\" 12-point, 13 mm", -58.0),
+                      ("Ratchet head, chamfered pockets", 58.0), ("Beside the hinges, round edges", 80.0)], OUT)
 
 
 if __name__ == "__main__":

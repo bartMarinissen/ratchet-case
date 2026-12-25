@@ -1,6 +1,6 @@
 # Layout for 2 × 6 gridfinity cells
 
-251.5 × 83.5 mm outside, with the same three hinges and latch as [the layout of 97.2 mm deep](HINGE_LAYOUT.md). Nothing is stacked. **This is a plan only:** `full_case.py` still builds the other layout.
+251.5 × 83.5 mm outside, with the same three hinges and latch as [the layout of 97.2 mm deep](HINGE_LAYOUT.md). Nothing is stacked. `grid_case.py` [builds the case](#the-case-in-3d) from it.
 
 ![layout](grid_layout.png)
 
@@ -48,15 +48,45 @@ The middle hinge is exactly in the middle.
 
 The disk decides the height of the bottom half: 27.2 mm with a floor of 2 mm, instead of 24. The lid stays 12 mm. With gridfinity feet under it, a bottom of 30 mm makes the whole case 42 mm, exactly 6 units: the disk then ends just above the feet.
 
-## Checked in 3D
+## The case in 3D
 
-Once, with the checks of `full_case.py`, a bottom of 30 mm and no gridfinity feet. The lid opens to 104° with all tools in, all tools fit when it is closed, and hinges and latch go on and work as before. Walls in the bottom are at least 1.5 mm.
+![The case](case/grid/case.png)
 
-Pockets in the lid are wider at the front, so that the tools clear them while it turns. The thinnest walls between them are 0.75 mm between the adapter and the ratchet's head, and 0.8 mm between the shaft and the sockets behind it and between 7/16 and 13/32. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
+`grid_case.py` builds it with the hinges, latch and checks of `full_case.py`, and writes `bottom.stl`, `labels.stl`, `lid.stl` and `latch.stl` to `case/grid/`. Print them as those of [the larger case](README.md#the-whole-case).
 
-The walls to the outside and to the hinges are 1.5 mm, below the 1.8 mm that `full_case.py` checks for. It also warns about 59 mm² of overhang in the lid: those are faces without thickness, at the parting plane and in the relief above a label, not something that is there in the print.
+```
+uv run --all-groups grid_case.py            # build and check
+uv run --all-groups grid_case.py draw       # case.png and sections.png
+uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, and what limits them
+```
 
-`full_case.py` needs three changes for this layout: the extender lies the other way round, the adapter sticks out 6 mm, not 10 like the sockets, and the chamfers around the lid's pockets are 1.0 mm, not 1.5.
+251.5 × 83.5 × 42 mm: 30 mm below the parting plane, 12 mm above it. The bottom is flat, without gridfinity feet.
+
+**Round edges**
+
+| Edge | Radius | Limit |
+|---|---|---|
+| Upright | 8 mm | 8.1: the outer hinges, flush with the rear wall |
+| Underside | 8 mm; 18 mm across the corners | 12.2: the latch's teeth; 30.6 across the corners |
+| Top | 3.1 mm; 7.8 mm across the corners | 3.2: the pockets next to the side walls; 7.9 across the corners, the 4 mm socket |
+
+The underside could be 5 mm at most in the larger case. Here the bottom reaches 6 mm further down below the latch.
+
+**Clearances**
+
+| | |
+|---|---|
+| Hinges, all three, over the lid's whole way | 0.125 mm at the sides, as designed; the cones touch their hollows |
+| Tools to the lid while it turns | 0.125 mm at the extender's shoulder, where there is 0.25 mm in all; about 0.25 mm around the others |
+| Walls in the bottom, between pockets and to the outside, hinges and latch | 1.5 mm |
+| Walls in the lid, to the outside, hinges and latch | 1.5 mm |
+| Walls in the lid, between pockets | 0.75 mm between the adapter and the ratchet's head; 0.8 mm between the shaft and what is behind it, and between 7/16 and 13/32 |
+
+Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the parting plane. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
+
+Not printed yet.
+
+![Sections](case/grid/sections.png)
 
 ## Tried and dropped
 

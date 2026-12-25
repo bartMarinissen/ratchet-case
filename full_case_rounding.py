@@ -3,7 +3,7 @@
   uv run --all-groups full_case_rounding.py
 
 Compared with a case with sharp edges, rounding may not make a half's thinnest wall any
-thinner, come closer than LABEL_GAP to a label, or take anything off the latch's teeth or
+thinner, come closer to a label than Case.label_gap, or take anything off the latch's teeth or
 the room for the hinges.
 """
 from collections.abc import Callable
@@ -14,7 +14,6 @@ from manifold3d import Manifold
 
 from full_case import Case
 from hinge_shapes import box
-from layout import LABEL_GAP
 
 Limit = tuple[str, Callable[[Manifold], bool]]
 
@@ -51,7 +50,7 @@ def limits(c: Case, up: int) -> list[Limit]:
         teeth = l.teeth(0) ^ box(-w, w, -l.snap.radius + 0.001, l.wall, l.under, -l.axis_height)
         out.append(("teeth of the latch", inside(c.from_latch(teeth))))
         labels = c.labels.trim_by_plane((0, 0, -1), 0)
-        out.append(("labels", lambda m: bool(labels.min_gap(around(m), 3.0) >= LABEL_GAP)))
+        out.append(("labels", lambda m: bool(labels.min_gap(around(m), 3.0) >= c.label_gap)))
     return out
 
 
@@ -70,8 +69,7 @@ def largest(tests: list[Limit], shape: Callable[[float], Manifold], most: float)
         return sorted(found for found in pool.map(one, tests) if found)
 
 
-def main() -> None:
-    c = Case()
+def study(c: Case) -> None:
     halves = {"bottom": (-1, limits(c, -1)), "lid": (1, limits(c, 1))}
 
     def report(what: str, found: list[tuple[float, str]]) -> None:
@@ -86,6 +84,10 @@ def main() -> None:
         most = 0.99 * (c.latch.lid_height if up > 0 else c.latch.bottom_height) / float(np.sin(np.radians(c.bed_overhang)))
         report(f"{name}, across the corners (at most {most:.1f}, the height)",
                largest(tests, lambda r, up=up, edge=edge: c.slab(up, edge, c.corner, r), most))     # type: ignore[misc]
+
+
+def main() -> None:
+    study(Case())
 
 
 if __name__ == "__main__":

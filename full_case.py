@@ -91,6 +91,12 @@ class Case:
     relief: float = 0.3         # depth of the lid's relief over the labels, which stand TEXT_PROUD
     relief_margin: float = 0.4  # around them
     lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
+    text: float = TEXT          # font size of the labels
+    # What check() asks for at least.
+    wall: float = WALL - 0.05   # between voids in the bottom
+    lid_wall: float = 1.2       # and in the lid
+    side_wall: float = 1.8      # from voids to the outside, hinges and latch
+    label_gap: float = LABEL_GAP - 0.1
     plan: Plan = Plan()
     hinge: Hinge = Hinge()
     latch: CatchLatch = field(default_factory=CatchLatch)
@@ -181,7 +187,9 @@ class Case:
             void, real = (solid(parts.reducer(inv.REDUCER, clr=c)) for c in (CLR, 0.0))
             void, real = (m.translate((0, 0, -m.bounding_box()[5] / 2)) for m in (void, real))
             cuts = [x + inv.REDUCER["length"] / 2 - inv.REDUCER["body_len"]]
-        void, real = centred(void, x, y), centred(real, x, y)
+        # At their shoulders there is CLR / 2 in all, not on each side; they lie in the middle of that.
+        shift = {"extender": -CLR / 4, "adapter": CLR / 4}.get(t.name, 0.0)
+        void, real = centred(void, x, y), centred(real, x + shift, y)
         up = void.trim_by_plane((0, 0, 1), 0)
         ends = [-999.0, *cuts, 999.0]
         layers = [up.trim_by_plane((0, 0, -1), -level), up.trim_by_plane((0, 0, 1), level)] if level else [up]
@@ -216,7 +224,7 @@ class Case:
     def labels(self) -> Manifold:
         out = []
         for text, x0, y0, x1, y1 in self.label_boxes:
-            m = solid(parts.label(text, size=TEXT, depth=TEXT_DEPTH), 0.02, 0.4)
+            m = solid(parts.label(text, size=self.text, depth=TEXT_DEPTH), 0.02, 0.4)
             m = m.rotate((0, 0, 90)) if y1 - y0 > x1 - x0 else m
             out.append(centred(m, (x0 + x1) / 2, (y0 + y1) / 2).translate((0, 0, TEXT_PROUD)))
         return union(out)
@@ -288,8 +296,9 @@ class Case:
                 b, dia = mouth.bounds(), inv.RATCHET["head_dia"]
                 mouth ^= CrossSection.square((200, 200)).translate((b[2] - 0.85 * dia, 0))
             mouth = mouth.hull()
-            wide = mouth.offset(c, quality=96).extrude(0.001)
-            out[name] = Manifold.batch_hull([wide, wide.translate((0, 0, -1)), mouth.extrude(0.001).translate((0, 0, c))])
+            # No points at z = 0: rounding errors there can leave a film over the pocket.
+            wide = mouth.offset(c, quality=96).extrude(1.001).translate((0, 0, -1))
+            out[name] = Manifold.batch_hull([wide, mouth.extrude(0.001).translate((0, 0, c))])
         return out
 
     @cached_property
@@ -344,6 +353,28 @@ def check(c: Case) -> list[Check]:
         return [Check(f"lid opens to {h.open_angle - 1:g} deg with all tools and labels in", hit < 0.1, f"worst overlap {hit:.3f} mm3 at {at:g} deg"),
                 Check("lid stops there", over > 10, f"overlap {over:.0f} mm3 three degrees past {h.open_angle:g}")]
 
+    def clearances() -> list[Check]:
+        """The least room between what moves and what stays, over the lid's whole way."""
+        ring = both(rod(h.cone_r + 0.2, h.x_knuckle, h.x_knuckle + 4))      # cones and hollows do touch
+        r, w = h.radius + 1, h.x_end + 3
+        off = 0.02          # stay off the parting plane, where the halves do touch
+        angles = [*np.arange(0, 10, 2.0), *np.arange(10, h.open_angle - 1, 10), h.open_angle - 1]
+        found = []
+        for i, x in enumerate(c.hinge_xs):
+            on, base = c.to_hinge(lid, x) - ring, c.to_hinge(bottom, x)
+            knuckle = on ^ box(-h.x_knuckle - 0.01, h.x_knuckle + 0.01, -r, r, -r, -off)
+            ears = base ^ both(box(h.x_ear - 0.01, h.x_end + 0.01, -r, r, off, r))
+            near = on ^ box(-w, w, -3 * r, 3 * r, -3 * r, 3 * r)
+            found += [(turn(m, float(a)).min_gap(to, 1.0), f"hinge {i + 1} at {a:g} deg")
+                      for m, to in ((knuckle, base), (near, ears)) for a in angles]
+        gap, where = min(found)
+        least = min(h.radial_gap, h.side_gap, h.end_gap)
+        out = [Check("room around the hinges while the lid turns", gap >= least - 0.01, f"{gap:.3f} mm, {where}")]
+        up = {t.name: t.real.trim_by_plane((0, 0, 1), off) for t in c.tools}
+        gap, where = min((c.opened(lid, float(a)).min_gap(m, 1.0), f"{k} at {a:g} deg")
+                         for a in (0, 1, 3, 6, 10, 15, 20, 30) for k, m in up.items())
+        return out + [Check("room around the tools while the lid turns", gap >= CLR / 4 - 0.01, f"{gap:.3f} mm, {where}")]
+
     def straight() -> list[Check]:
         """Would the sweep have been needed?"""
         plain = c.fitted[1] - union([t.void for t in c.tools])
@@ -375,7 +406,7 @@ def check(c: Case) -> list[Check]:
     def walls() -> list[Check]:
         low = {t.name: t.void for t in c.tools} | {"finger cutout": c.finger_cut}
         out = []
-        for name, voids, block, half, least in (("bottom", low, c.blocks[0], c.fitted[0], WALL - 0.05), ("lid", c.lid_voids, c.blocks[1], c.fitted[1], 1.2)):
+        for name, voids, block, half, least in (("bottom", low, c.blocks[0], c.fitted[0], c.wall), ("lid", c.lid_voids, c.blocks[1], c.fitted[1], c.lid_wall)):
             sign = -1 if name == "bottom" else 1
             here = {k: v.trim_by_plane((0, 0, sign), 0) for k, v in voids.items()}
             gap, where = thinnest(here)
@@ -384,7 +415,7 @@ def check(c: Case) -> list[Check]:
             z0, z1 = (z0, 0.0) if sign < 0 else (0.0, z1)
             taken = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, z0 - 5 * (sign < 0), z1 + 5 * (sign > 0)) - half
             gap, where = min((v.min_gap(taken, 6.0), k) for k, v in here.items())
-            out.append(Check(f"{name}: walls to the outside, hinges and latch", gap >= 1.8, f"{gap:.2f} mm, {where}"))
+            out.append(Check(f"{name}: walls to the outside, hinges and latch", gap >= c.side_wall, f"{gap:.2f} mm, {where}"))
         return out
 
     def rims() -> list[Check]:
@@ -399,7 +430,7 @@ def check(c: Case) -> list[Check]:
         x0, y0, _, x1, y1, _ = c.blocks[0].bounding_box()
         top["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -TEXT_DEPTH, 0) - c.fitted[0]
         gap, where = min((v.min_gap(labels, 3.0), k) for k, v in top.items())
-        return [Check("room around the labels", gap >= LABEL_GAP - 0.1, f"{gap:.2f} mm, {where}")]
+        return [Check("room around the labels", gap >= c.label_gap, f"{gap:.2f} mm, {where}")]
 
     def printing() -> list[Check]:
         out = []
@@ -413,19 +444,17 @@ def check(c: Case) -> list[Check]:
         return out
 
     with ThreadPoolExecutor(4) as pool:
-        jobs = [pool.submit(f) for f in (solids, convex, tools, swing, straight, going_on, latching, walls, rims, label_gaps, printing)]
+        jobs = [pool.submit(f) for f in (solids, convex, tools, swing, clearances, straight, going_on, latching, walls, rims, label_gaps, printing)]
         return [one for job in jobs for one in job.result()]
 
 
 # ---------------------------------------------------------------- output
-def save(m: Manifold, name: str) -> None:
-    """Unlike export(), leaves it where it is: bottom and labels have to line up."""
-    mesh(m).export(OUT / name)
-
-
-def main() -> None:
-    c = Case()
-    OUT.mkdir(parents=True, exist_ok=True)
+def make(c: Case, out: Path) -> None:
+    """Export the parts and check the case."""
+    def save(m: Manifold, name: str) -> None:
+        """Unlike export(), leaves it where it is: bottom and labels have to line up."""
+        mesh(m).export(out / name)
+    out.mkdir(parents=True, exist_ok=True)
     up = (0, 0, c.latch.bottom_height)
     save(c.bottom.translate(up), "bottom.stl")
     save(c.labels.translate(up), "labels.stl")
@@ -435,6 +464,10 @@ def main() -> None:
     print(f"outside {c.length:.1f} x {c.depth:.1f} x {c.latch.bottom_height + c.latch.lid_height:g} mm")
     if not show(check(c)):
         raise SystemExit("some checks failed")
+
+
+def main() -> None:
+    make(Case(), OUT)
 
 
 if __name__ == "__main__":

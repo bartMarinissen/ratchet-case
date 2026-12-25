@@ -55,7 +55,7 @@ An earlier stage: only the voids of the tools, for a plain rectangular case.
 - `preview.py` renders `negative_preview.png` from the STL.
 - `HINGE_LAYOUT.md` describes the layout of the case with hinges and a clasp.
 - `full_case.py` builds the whole case, `full_case_draw.py` draws it.
-- `grid_layout.py` plans a smaller layout, 2 × 6 gridfinity cells; [GRID_LAYOUT.md](GRID_LAYOUT.md) describes it. `full_case.py` does not build it yet.
+- `grid_layout.py` plans a smaller layout, 2 × 6 gridfinity cells; `grid_case.py` builds the case from it; [GRID_LAYOUT.md](GRID_LAYOUT.md) describes both.
 - `hinge_layout.py` plans that layout in 2D for any hinge and clasp size, and writes `hinge_layout.png` and `hinge_layout.csv` (positions).
 
 ## Run
