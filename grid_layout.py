@@ -51,7 +51,6 @@ class GridPlan:
     disk_room: float = 2.1      # extra between clasp and disk: in the lid, the latch goes deeper
     twelve_gap: float = 2.0     # between the 12-points
     imperial_pairs: int = 5     # this many columns of two imperial sockets, left of the largest ones
-    zigzag_room: float = 2.2    # extra between the largest imperial sockets, for thicker walls in the lid
     stack_room: float = 0.65    # extra between the shaft and those
     middle_hinge: float = 0.0   # moved this far to the right
 
@@ -212,30 +211,22 @@ def build(p: GridPlan) -> Layout:
     room_s = s.up(big, behind)
     big = move(big, 0, room_s)
 
-    # The four largest zigzag: the first one at the back, the second one in front as far to the left as it goes, the
-    # others at the back, clear of that one and with equal gaps up to the extender.
+    # The largest with their centres on a straight line, from the shaft up to the back, with equal gaps up to the
+    # extender.
     e = inv.EXTENSION
-    first, second, *rest = order[n:]
-
-    def beside(o: inv.Socket, x: float, front_row: bool) -> Thing:
-        """Socket with its left side at x, or as little further to the right as it has to be."""
-        r = (o[3] + CLR) / 2
-        while x < p.length:
-            t = s.upright(o, x + r, r)
-            t = t.at(0, line + r) if front_row else to_the_back(t)
-            if s.closest([t], [*front, *big]) >= p.zigzag_room:
-                return t
-            x += 0.05
-        raise AssertionError(f"no room for {o[0]}")
-
-    big.append(beside(first, x, False))
-    front.append(beside(second, x, True))
+    rest = order[n:]
+    cells = [s.size(socket_text(o))[1] + 2 * p.label_gap for o in rest]
+    free = right - e["length"] - CLR - x - sum(o[3] + CLR for o in rest) - sum(cells)
+    assert free > 0, "the imperial row is too long"
     last: list[Thing] = []
     for o in rest:
-        last.append(beside(o, last[-1].bounds[2] + p.label_gap if last else x, False))
-    free = right - e["length"] - CLR - p.label_gap - last[-1].bounds[2]
-    assert free > 0, "the imperial row is too long"
-    big += [to_the_back(t.at(free * (i + 1) / (len(last) + 1), 0)) for i, t in enumerate(last)]
+        r = (o[3] + CLR) / 2
+        x += free / (len(rest) + 1)
+        last.append(s.upright(o, x + r, r))
+        x = last[-1].bounds[2] + p.label_gap
+    start = last[0].at(0, line + (rest[0][3] + CLR) / 2)
+    a, b = solid(start).centroid, solid(to_the_back(last[-1])).centroid
+    big += [t.at(0, a.y + (b.y - a.y) * (solid(t).centroid.x - a.x) / (b.x - a.x)) for t in last]
 
     # The extender right of those, behind the ratchet's head, with its thin end in front of the right hinge.
     thick, high = e["female_len"] + CLR / 2, e["female_od"] + CLR
