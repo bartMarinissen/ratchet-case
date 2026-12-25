@@ -40,10 +40,15 @@ class LatchTest(CatchLatch):
     bottom_height: float = 30       # as in grid_case.py
     lid_height: float = 13
     # On trial.
-    leg: float = 6.0                # was 5.0
-    slit_bend: float = 3.5          # was 4.0; the slits jog less, so there is less room for the bends
+    leg: float = 7.5                # was 5.0
+    ear: float = 9.5                # was 7.0: the whole slit is moved over, by as much as the legs are thicker
+    flex: float = 0.6               # was 0.8, so that the thicker legs are not strained more
+    tilt: float = 0.95              # was 1.1; found by trying, so that the ears flex 0.6
+    flats_gap: float = 1.1          # was 0.9; the thicker ears tilt more
+    length: float = 27.0            # was 25.5: room for the scallop below the post
     nail: float = 2.2               # was 1.2
-    scallop: float = 0.8            # was none
+    scallop: float = 2.0            # was none
+    scallop_width: float = 20.0
     ball_back: float = 1.0          # was 0
     # For this test only.
     preload: float = -0.3           # room below the teeth, instead of 0.05 overlap
@@ -106,19 +111,23 @@ def checks(l: LatchTest) -> list[Check]:
     out.append(Check("firm latch is one solid", len(other.decompose()) == 1, f"{other.volume() / 1000:.1f} cm3"))
     room = l.lid.min_gap(l.pegs(0).trim_by_plane((0, 0, 1), 0.02 - l.axis_height), 1.0)
     out.append(Check("pegs fit the lid", room > l.peg_gap - 0.02, f"{room:.2f} mm of room"))
-    lip = l.plate - l.nail - l.scallop * 2 ** 0.5
-    out.append(Check("lower edge thick enough at the scallop", lip > 1.2, f"{lip:.2f} mm"))
+    wall = l.scoop.min_gap(l.bar(l.post_gap, -6, 9) ^ box(-20, 20, -l.snap.radius, l.rear, -40, 0), 9)
+    out.append(Check("wall between scallop and post", wall > 1, f"{wall:.2f} mm"))
     steep = overhang(other.rotate((90, 0, 0)), l.edge + 1)
     out.append(Check("firm latch prints without support", steep < 0.1, f"{steep:.2f} mm2 leans more than {l.edge:g} deg"))
     return out
 
 
 def picture(l: LatchTest) -> None:
-    fig = plt.figure(figsize=(25, 8))
-    grid = fig.add_gridspec(1, 4, width_ratios=(1.5, 1, 1.4, 1.4), left=0.01, right=0.99, top=0.9, bottom=0.02)
-    front, side = fig.add_subplot(grid[0]), fig.add_subplot(grid[1])
-    for m, color in ((l.bottom, BOX), (l.lid, LID), (l.latch, LATCH)):
-        draw(front, m.rotate((90, 0, 0)).slice(l.front + 0.1).mirror((0, 1)), color)
+    fig = plt.figure(figsize=(24, 15))
+    grid = fig.add_gridspec(2, 3, left=0.01, right=0.99, top=0.95, bottom=0.02)
+    fronts = [fig.add_subplot(grid[0, i]) for i in (0, 1)]
+    side = fig.add_subplot(grid[0, 2])
+    first = CatchLatch(bottom_height=l.bottom_height, lid_height=l.lid_height)
+    for ax, one, name in zip(fronts, (first, l), ("Before", "Now")):
+        for m, color in ((one.bottom, BOX), (one.lid, LID), (one.latch, LATCH)):
+            draw(ax, m.rotate((90, 0, 0)).slice(one.front + 0.1).mirror((0, 1)), color)
+        ax.set_title(f"{name}: legs {one.leg:g} mm, ears {one.ear:g} mm", fontsize=14)
     z = l.ball_at[2]
     old = replace(l, ball_back=0.0)
     for up, one in ((0.0, l), (9.0, old)):
@@ -127,14 +136,13 @@ def picture(l: LatchTest) -> None:
             draw(side, part.slice(z).translate((0, up)), color)
     side.text(0, 1.9, "now", ha="center", fontsize=14)
     side.text(0, 10.9, "before", ha="center", fontsize=14)
-    front.set_title("Closed, just behind the front", fontsize=14)
     side.set_title("Post, prongs and balls from above, front at the bottom", fontsize=14)
-    for ax in (front, side):
+    for ax in (*fronts, side):
         ax.set_aspect("equal")
         ax.autoscale_view()
         ax.axis("off")
-    view(fig.add_subplot(grid[2]), "The latch, from the front", 0.54, l.latch.rotate((0, 0, 180)).translate((0, 0, 11)))
-    view(fig.add_subplot(grid[3]), "Its rear, as it lies on the bed: deeper bevel, scallop", 0.54, l.latch.rotate((90, 0, 0)).rotate((0, 0, 180)))
+    view(fig.add_subplot(grid[1, 0]), "The latch, from the front", 0.54, l.latch.rotate((0, 0, 180)).translate((0, 0, 11)))
+    view(fig.add_subplot(grid[1, 1]), "From behind", 0.54, l.latch.translate((0, 0, 11)))
     fig.savefig(OUT / "test.png", dpi=70)
 
 

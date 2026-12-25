@@ -263,9 +263,13 @@ These changes are on trial. They are set in `latch_test.py` only, so both cases 
 
 | | was | now |
 |---|---|---|
-| Legs of the ears (`leg`) | 5.0 mm | 6.0 mm: 1.7 × the force to flex an ear, strain 1.9% instead of 1.6% (beam formula) |
+| Legs of the ears (`leg`) | 5.0 mm | 7.5 mm |
+| Ears (`ear`) | 7.0 mm | 9.5 mm: the whole slit is moved over by 2.5 mm, and the lid's flanges with it |
+| How far the ears snap in (`flex`) | 0.8 mm | 0.6 mm. That still takes 2.5 × the force, at about the same strain, 1.8% (beam formula) |
+| Room for the cones' flats in the slots (`flats_gap`) | 0.9 mm | 1.1 mm, because thicker ears tilt more |
 | Bevel at the lower rear edge (`nail`) | 1.2 mm | 2.2 mm |
-| Scallop in the middle of that bevel (`scallop`) | none | 0.8 mm deep, 18 mm wide; leaves 1.4 mm of edge |
+| Scallop in the lower edge, seen from the front (`scallop`) | none | 2 mm deep, 20 mm wide; the bevel follows it |
+| Length below the axis (`length`) | 25.5 mm | 27 mm, for the wall between scallop and post. That just reaches the underside of the case that is 24 mm high below the lid |
 | Balls, and the dimples in the post (`ball_back`) | mid-thickness | 1 mm to the rear |
 | Teeth in their notches, **for this test only** (`preload`) | 0.05 mm overlap | 0.3 mm of room |
 
