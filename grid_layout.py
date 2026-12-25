@@ -11,7 +11,7 @@ X to the right, Y to the back, from the front left outside corner of the case.
 """
 import argparse
 from collections.abc import Sequence
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from math import sqrt
 from pathlib import Path
 
@@ -50,6 +50,7 @@ class GridPlan:
     twelve_gap: float = 2.0     # between the 12-points
     imperial_pairs: int = 5     # this many columns of two imperial sockets, left of the largest ones
     stack_room: float = 0.65    # extra between the shaft and those
+    cut_room: float = 2.1       # extra between the finger cutout and the clasp, and the sockets behind it
     middle_hinge: float = 0.0   # moved this far to the right
 
     @property
@@ -114,6 +115,11 @@ class Space:
         return Thing(f"{s[0]} socket", Point(x, 0).buffer((s[3] + CLR) / 2, 64), text,
                      box(x0, -h / 2, x0 + w, h / 2), turned=True)
 
+    def labelled(self, t: Thing, text: str, x: float, y: float) -> Thing:
+        """With this label around (x, y)."""
+        w, h = self.size(text)
+        return replace(t, text=text, label=box(x - w / 2, y - h / 2, x + w / 2, y + h / 2))
+
     def pack(self, row: Sequence[inv.Socket]) -> list[float]:
         """Centres in x, from the left edge of the first, for sockets that line up at one side."""
         rs = [(s[3] + CLR) / 2 for s in row]
@@ -170,6 +176,10 @@ def build(p: GridPlan) -> Layout:
         t = t.at(0, back - 25 - t.bounds[3])
         return t.at(0, s.up([t], behind))
 
+    def behind_of(b: tuple[float, float, float, float]) -> tuple[float, float]:
+        """Middle of a label behind something with these bounds."""
+        return (b[0] + b[2]) / 2, b[3] + p.label_gap + s.size("d")[1] / 2
+
     # In front the large metric sockets, in line along the shaft, which takes them over the clasp.
     large, small = inv.METRIC_6PT[:p.metric_big], inv.METRIC_6PT[p.metric_big:]
     low = p.label_edge + max(s.size(socket_text(o))[1] for o in inv.METRIC_6PT) + p.label_gap
@@ -185,6 +195,8 @@ def build(p: GridPlan) -> Layout:
     # In front of the ratchet's neck and head: the adapter on its end.
     ra = (inv.REDUCER["body_dia"] + CLR) / 2
     adapter = Thing("adapter", Point(min(t.bounds[0] for t in block) - p.wall - ra, p.edge + ra).buffer(ra, 64))
+    w = s.size("adapter")[0]
+    adapter = s.labelled(adapter, "adapter", solid(adapter).bounds[0] - p.label_gap - w / 2, solid(adapter).centroid.y)
 
     tool, neck = ratchet(p)
     tool, = s.down([tool], [*metric, *block, adapter])
@@ -206,41 +218,35 @@ def build(p: GridPlan) -> Layout:
     room_s = s.up(big, behind)
     big = move(big, 0, room_s)
 
-    # The largest with their centres on a straight line, from halfway the last column up to the back, the largest one
-    # first: it fills the space there, and the line leaves more room towards the ratchet's head. The first one
-    # goes as far to the left as it can, between the two labels there, and the gaps up to the extender are equal.
+    # The largest in one row with their front edges in line, as far back as the middle hinge lets them, with equal
+    # gaps up to the extender.
     e = inv.EXTENSION
-    rest = order[n:][::-1]
-    middle = (solid(front[-1]).centroid.y + solid(big[-1]).centroid.y) / 2
-    r = (rest[0][3] + CLR) / 2
-    first = s.upright(rest[0], x + r, r).at(0, middle)
-    while s.closest([first.at(-0.05, 0)], [*front, *big]) >= 0:
-        first = first.at(-0.05, 0)
-        assert first.bounds[0] > left, "nothing left of the largest imperial sockets"
-    last = [first]
-    cells = [s.size(socket_text(o))[1] + 2 * p.label_gap for o in rest[1:]]
-    x = first.bounds[2] + p.label_gap
-    free = right - e["length"] - CLR - x - sum(o[3] + CLR for o in rest[1:]) - sum(cells)
+    rest = order[n:]
+    cells = [s.size(socket_text(o))[1] + 2 * p.label_gap for o in rest]
+    free = right - e["length"] - CLR - x - sum(o[3] + CLR for o in rest) - sum(cells)
     assert free > 0, "the imperial row is too long"
-    for o in rest[1:]:
+    last: list[Thing] = []
+    for o in rest:
         r = (o[3] + CLR) / 2
-        x += free / len(rest)
-        last.append(s.upright(o, x + r, r))
-        x = last[-1].bounds[2] + p.label_gap
-    a, b = solid(first).centroid, solid(to_the_back(last[-1])).centroid
-    big += [first, *(t.at(0, a.y + (b.y - a.y) * (solid(t).centroid.x - a.x) / (b.x - a.x)) for t in last[1:])]
+        last.append(s.upright(o, x + r, r).at(0, line + r))
+        x = last[-1].bounds[2] + p.label_gap + free / len(rest)
+    last = move(last, 0, s.up(last, behind))
+    big += last
 
     # The disk on its edge behind the shaft, in front of those, as far to the left as it goes.
     disk = Thing("driver disk", box(0, line, inv.DISC["dia"] + CLR, line + inv.DISC["thick"] + CLR)).at(neck, 0)
     while s.closest([disk.at(-0.05, 0)], [*front, *big]) >= 0:
         disk = disk.at(-0.05, 0)
         assert disk.bounds[0] > left, "nothing left of the disk"
+    disk = s.labelled(disk, "driver disk", *behind_of(solid(disk).bounds))
 
     # The extender right of those, behind the ratchet's head, with its thick end in front of the right hinge.
     thick, high = e["female_len"] + CLR / 2, e["female_od"] + CLR
     long = e["length"] + CLR
     lying = stepped(0, long - thick, e["shaft_dia"] + CLR, thick, high)
     extender = to_the_back(Thing("extender", lying).at(right - long, 0))
+    thin = solid(extender).intersection(box(0, 0, right - thick - 1, p.depth)).bounds
+    extender = s.labelled(extender, "extender", *behind_of(thin))
 
     # 12-points behind the metric block.
     twelve: list[Thing] = []
@@ -251,13 +257,20 @@ def build(p: GridPlan) -> Layout:
     twelve = s.down(twelve, [*block, tool])
     twelve = move(twelve, 0, s.closest(twelve, [*big, extender]) / 2)
 
+    # Room for fingers on both sides of the shaft, next to the head. The latch goes deeper into the lid than the
+    # clasp is here, and the pockets of the sockets behind it are wider there.
+    cut = Thing("finger cutout", box(
+        max(solid(metric[-1]).bounds[2], solid(disk).bounds[2]) + p.wall, p.clasp_depth + p.wall + p.cut_room,
+        adapter.bounds[0] - p.label_gap, min(solid(t).bounds[1] for t in last) - p.wall - p.cut_room))
+
     shaft_front = max(solid(t).bounds[3] for t in metric)
     things = [*metric, *block, adapter, disk, tool, *front, *big, extender, *twelve]
-    return Layout(things, [*hinges, clasp], [], {
+    return Layout(things, [*hinges, clasp], [cut], {
         "large imperial ones to the extender": s.closest(big, [extender]), "rows of the stack": room_s,
         "12-points to what is behind them": s.closest(twelve, [*big, extender]), "ratchet to the block": s.closest([tool], block),
-        "space behind the shaft": min(t.bounds[1] for t in big) - shaft[3],
-        "disk to the sockets behind it": s.closest([disk], big), "in front of its neck": shaft[1] - solid(clasp).bounds[3], "metric row to the shaft": shaft[1] - shaft_front})
+        "cutout behind the shaft": solid(cut).bounds[3] - shaft[3],
+        "in front of it": shaft[1] - solid(cut).bounds[1], "disk to the sockets behind it": s.closest([disk], big),
+        "metric row to the shaft": shaft[1] - shaft_front})
 
 
 def problems(p: GridPlan, l: Layout) -> list[str]:
@@ -288,8 +301,7 @@ def main() -> None:
     bad = problems(p, l)
     print(*bad, f"{len(bad)} problem(s)", sep="\n")
     write_csv(out.with_suffix(".csv"), l.things, l.hardware, l.cuts)
-    write_png(out.with_suffix(".png"), l.things, l.hardware, l.cuts, p.length, p.depth,
-              names=("extender", "adapter", "driver disk"))
+    write_png(out.with_suffix(".png"), l.things, l.hardware, l.cuts, p.length, p.depth)
 
 
 if __name__ == "__main__":
