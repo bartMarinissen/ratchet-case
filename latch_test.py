@@ -1,15 +1,14 @@
-"""Test print of the latch alone, to get a positive lock on the post: three parts and a spare latch.
+"""Test print of the latch alone, to get a positive lock on the post: three parts.
 
   uv run latch_test.py               build, check and export to case/latch_test/
   uv run latch_test.py click=0.3     the same with other settings
   uv run latch_test.py draw          a picture of it: test.png
 
 The latch of latch_catch.py with changes that are on trial, so they are set here and not there:
-the cases keep the old latch until this one is confirmed. The teeth sit loosely in their
-notches, for this test only: what holds the latch shut is then the balls on the post.
+the cases keep the old latch until this one is confirmed. The teeth have a bit of room in
+their notches: what holds the latch shut is the balls on the post.
 
 Without a hinge nothing would keep the lid in place, so two pegs on the bottom do.
-latch_firm.stl has balls that stick out further, for the same bottom.
 """
 import sys
 from dataclasses import dataclass, replace
@@ -25,7 +24,7 @@ from manifold3d import CrossSection, Manifold
 
 from hinge_behind import cut
 from hinge_draw import LID, draw
-from hinge_flats import Check, overhang, show
+from hinge_flats import Check, show
 from hinge_shapes import both, box, export, turn
 from latch_catch import CatchLatch, check
 from latch_flex_draw import view
@@ -46,10 +45,9 @@ class LatchTest(CatchLatch):
     nail: float = 3.7               # was 1.2; the 1 mm that is left is round
     scallop: float = 2.0            # was none
     scallop_width: float = 20.0
-    ball_back: float = 1.0          # was 0
-    # For this test only.
-    preload: float = -0.3           # room below the teeth, instead of 0.05 overlap
-    tooth_gap: float = 0.35         # was 0.15
+    click: float = 0.4              # was 0.25; the dimples in the post are as much deeper
+    preload: float = -0.2           # room below the teeth, instead of 0.05 overlap
+    tooth_gap: float = 0.25         # was 0.15
     # The test pieces.
     behind: float = 15.0            # they reach this far behind the axis
     peg: float = 5.0                # diameter
@@ -81,37 +79,28 @@ class LatchTest(CatchLatch):
         return super().bottom + self.pegs(0)
 
 
-def firm(l: LatchTest) -> LatchTest:
-    """Its balls do not fit the dimples all the way, so its prongs stay bent a bit when closed."""
-    return replace(l, click=l.click + 0.15)
-
-
-def catching(l: LatchTest, latch: LatchTest, name: str) -> Check:
-    """How far the prongs bend while the latch closes on the bottom of l."""
+def catching(l: LatchTest) -> Check:
+    """How far the prongs bend while the latch closes."""
     ways = np.arange(0, 6, 0.25)
-    x, _, z = l.ball_at
+    z = l.ball_at[2]
     bends = []
     for way in ways:
-        ball = turn(latch.balls, float(np.degrees(way / -z))).trim_by_plane((1, 0, 0), 0)
+        ball = turn(l.balls, float(np.degrees(way / -z))).trim_by_plane((1, 0, 0), 0)
         steps = np.arange(0, 0.8, 0.01)
         bends.append(next(float(d) for d in steps if (ball.translate((float(d), 0, 0)) ^ l.bottom).volume() < 1e-3))
     most, start = max(bends), float(ways[np.array(bends) > 0.02].max())
     full = ways[np.array(bends) > most - 0.02]
-    return Check(f"{name}: balls lock on the post", most - bends[0] > 0.2,
+    return Check("balls lock on the post", most > 0.3 and bends[0] < 0.02,
                  f"prongs bend {most:.2f} mm, from {start:.2f} mm before closed, most from {full.max():.2f} to {full.min():.2f}; {bends[0]:.2f} when closed")
 
 
 def checks(l: LatchTest) -> list[Check]:
     out = check(l)
-    out += [catching(l, l, "latch"), catching(l, firm(l), "firm latch")]
-    other = firm(l).latch
-    out.append(Check("firm latch is one solid", len(other.decompose()) == 1, f"{other.volume() / 1000:.1f} cm3"))
+    out.append(catching(l))
     room = l.lid.min_gap(l.pegs(0).trim_by_plane((0, 0, 1), 0.02 - l.axis_height), 1.0)
     out.append(Check("pegs fit the lid", room > l.peg_gap - 0.02, f"{room:.2f} mm of room"))
     wall = l.scoop.min_gap(l.bar(l.post_gap, -6, 9) ^ box(-20, 20, -l.snap.radius, l.rear, -40, 0), 9)
     out.append(Check("wall between scallop and post", wall > 1, f"{wall:.2f} mm"))
-    steep = overhang(other.rotate((90, 0, 0)), l.edge + 1)
-    out.append(Check("firm latch prints without support", steep < 0.1, f"{steep:.2f} mm2 leans more than {l.edge:g} deg"))
     return out
 
 
@@ -126,7 +115,7 @@ def picture(l: LatchTest) -> None:
             draw(ax, m.rotate((90, 0, 0)).slice(one.front + 0.1).mirror((0, 1)), color)
         ax.set_title(f"{name}: legs {one.leg:g} mm, ears {one.ear:g} mm", fontsize=14)
     z = l.ball_at[2]
-    old = replace(l, ball_back=0.0)
+    old = replace(l, click=0.25)
     for up, one in ((0.0, l), (9.0, old)):
         for m, color in ((one.bottom, BOX), (one.latch, LATCH)):
             part = m ^ box(-8, 8, -9, 5, z - 1, z + 1)
@@ -160,7 +149,6 @@ def main() -> None:
     export(l.lid.rotate((180, 0, 0)), OUT / "lid.stl")
     export(l.bottom, OUT / "bottom.stl")
     export(l.latch.rotate((90, 0, 0)), OUT / "latch.stl")
-    export(firm(l).latch.rotate((90, 0, 0)), OUT / "latch_firm.stl")
     if not show(checks(l)):
         raise SystemExit("some checks failed")
 
