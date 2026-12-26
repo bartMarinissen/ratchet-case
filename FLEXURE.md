@@ -7,6 +7,7 @@ Every socket pocket of [the grid case](GRID_LAYOUT.md) gets four spring fingers 
 ```
 uv run --all-groups flexure.py          # build and check, writes bottom.stl and fingers.png to case/flexures/
 uv run --all-groups flexure.py place    # after a change of the layout: first find new places, in flexure.csv
+uv run --all-groups flexure_stress.py   # stress in the fingers by finite elements, writes stress.png
 ```
 
 Print `case/flexures/bottom.stl` in place of `case/grid/bottom.stl`. PETG, 0.4 mm nozzle, no supports. Not printed yet.
@@ -33,17 +34,36 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Slot past the pocket's wall | 1.72 mm at most, and closed 5.85 mm below the face |
 | Case below the slot | 2.2 mm or more |
 
-| | Socket stored, 0.2 mm | Flush with the wall, 0.45 mm |
-|---|---|---|
-| Force of one finger | 0.46 N | 1.03 N |
-| Strain on the stretched side | 0.11 % | 0.25 % |
-| Strain on the pressed side | 0.13 % | 0.29 % |
+## Stress
 
 ![Stress](case/flexures/stress.png)
 
-These are from finite elements in the plane of the side view, with 2000 MPa for printed PETG. That calculation is not in this repository; `flexure.py` checks the finger as a beam, which gives 0.49 N and the same strain. The stretched side is pulled apart across the layers. 0.5 % is the limit used there: an estimate, not a measurement.
+| | Socket stored, 0.2 mm | Flush with the wall, 0.45 mm |
+|---|---|---|
+| Force of one finger | 0.46 N | 1.02 N |
+| Most on the stretched side, at the fillet | 2.3 MPa, 0.11 % | 5.1 MPa, 0.26 % |
+| Most on the pressed side, at the fillet | 2.6 MPa, 0.13 % | 5.8 MPa, 0.29 % |
+| Left behind the finger | | 0.02 mm |
 
-**15 mm** has a deeper pocket, with only 11.8 mm of case below it. Its fingers are as high in the case as those of the other metric sockets, 10.8 mm above their own floor, and tilted outward by 3°. Otherwise their lower part would be 0.47 mm inside the socket. They have 0.43 N and the same strain; their slots reach 2.7 mm past the wall at the root.
+`flexure_stress.py` calculates this by finite elements in the plane of the side view: the finger with its fillets and the case around its root, linear, with 2000 MPa for printed PETG and the socket as a force on one point. It first checks itself on a straight beam (within 0.5 % of the textbook) and with smaller triangles (within 1 %). `flexure.py` has a quicker check of the finger as a beam, without fillets: 0.49 N and the same strain.
+
+The stretched side is pulled apart across the layers. The limit of 0.5 % in the checks is an estimate, not a measurement.
+
+For another finger, give `width`, `root`, `gap`, `back` or `fillet`; this only prints the numbers:
+
+```
+uv run --all-groups flexure_stress.py fillet=0.4
+```
+
+| Fillet | Strain on the stretched side, socket stored |
+|---|---|
+| 0.2 mm | 0.19 % |
+| 0.4 mm | 0.15 % |
+| 0.8 mm | 0.11 % |
+
+## The 15 mm pocket
+
+It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the case as those of the other metric sockets, 10.8 mm above their own floor, and tilted outward by 3°. Otherwise their lower part would be 0.47 mm inside the socket. They have 0.43 N and the same strain; their slots reach 2.7 mm past the wall at the root.
 
 ## Places
 

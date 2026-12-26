@@ -98,13 +98,13 @@ class Finger:
         mid = (a + b) / 2
         behind = outline([(mid, -30), (20, -30), (20, 20), (-0.55, 20), (-0.55, 5), (-0.05, 1.5), (0.25, -3), (mid, self.root)])
 
-        def room(x: float, way: int, gap: float) -> CrossSection:
-            """For the fillet, with a ceiling of 45 degrees."""
+        def room(x: float, way: int) -> CrossSection:
+            """For the fillet, with a ceiling of 45 degrees that runs on into the finger's place."""
             r, up = self.fillet, self.root + self.fillet
-            p = [(x, self.root), (x + way * r, self.root), (x + way * r, up), (x + way * gap, up + r - gap), (x, up + r - gap)]
+            p = [(x - way * r, self.root), (x + way * r, self.root), (x + way * r, up), (x - way * r, up + 2 * r)]
             return outline(p if way > 0 else p[::-1])
         out = self.body.offset(self.gap, quality=64) + (self.body.offset(self.back, quality=64) ^ behind)
-        out += room(a, -1, self.gap) + room(b, 1, self.back)
+        out += room(a, -1) + room(b, 1)
         return out ^ CrossSection.square((40, 40)).translate((-20, self.root))
 
     def solid(self, section: CrossSection, wider: float = 0.0) -> Manifold:
@@ -113,8 +113,8 @@ class Finger:
         return section.extrude(w).translate((0, 0, -w / 2)).rotate((90, 0, 0))
 
     def bend(self, push: float) -> tuple[float, float]:
-        """Force and largest strain with the contact pushed this far out, as a beam. Finite elements, which have
-        the fillets and the give of the case below them, say 0.46 N and 0.11 % at 0.2 mm."""
+        """Force and largest strain with the contact pushed this far out, as a beam: a quick check.
+        flexure_stress.py has the fillets and the give of the case around them too."""
         y = np.linspace(self.root, self.contact[1], 400)
         a, b = self.across(y)
         t, arm = b - a, self.contact[1] - y
