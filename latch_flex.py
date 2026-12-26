@@ -151,6 +151,11 @@ class FlexLatch(Latch):
 
     @cached_property
     def latch(self) -> Manifold:
+        return self.slitted
+
+    @cached_property
+    def slitted(self) -> Manifold:
+        """The latch of this version, also for those that build on it."""
         h, half = self.slots, self.width / 2 - self.snap.side_gap
         m = self.solid(self.profile, half)
         holes = turn(self.at_end(h.cone(h.hollow_r, h.cone_gap) + h.slot()), self.flat_tilt - self.insertion_angle)

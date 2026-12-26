@@ -41,11 +41,19 @@ class LatchTest(CatchLatch):
     # On trial.
     leg: float = 7.0                # was 5.0. As thick as the ears, so the slits are straight and the lid stays the same
     flex: float = 0.6               # was 0.8, so that the thicker legs are not strained more
-    length: float = 29.0            # was 25.5
+    length: float = 30.0            # was 25.5
     nail: float = 3.7               # was 1.2; the 1 mm that is left is round
     scallop: float = 2.0            # was none
     scallop_width: float = 20.0
     click: float = 0.4              # was 0.25; the dimples in the post are as much deeper
+    # Post, prongs and slits are 1 mm lower, for the slope on the post's top.
+    corner_high: float = -6.15      # was -5.15
+    corner_low: float = -17.35      # was -16.35
+    slit_depth: float = 20.55       # was 19.55
+    post_top: bool = True           # was False
+    post_bevel: bool = True         # was False: the balls slide down it and push the latch open
+    proud: float = 1.0              # was -0.3
+    tooth_z: float = -11.75         # was -21.25: level with the middle of the post
     preload: float = -0.2           # room below the teeth, instead of 0.05 overlap
     tooth_gap: float = 0.25         # was 0.15
     # The test pieces.
@@ -79,8 +87,8 @@ class LatchTest(CatchLatch):
         return super().bottom + self.pegs(0)
 
 
-def catching(l: LatchTest) -> Check:
-    """How far the prongs bend while the latch closes."""
+def catching(l: LatchTest) -> list[Check]:
+    """How far the prongs bend while the latch closes, or opens."""
     ways = np.arange(0, 6, 0.25)
     z = l.ball_at[2]
     bends = []
@@ -89,14 +97,17 @@ def catching(l: LatchTest) -> Check:
         steps = np.arange(0, 0.8, 0.01)
         bends.append(next(float(d) for d in steps if (ball.translate((float(d), 0, 0)) ^ l.bottom).volume() < 1e-3))
     most, start = max(bends), float(ways[np.array(bends) > 0.02].max())
-    full = ways[np.array(bends) > most - 0.02]
-    return Check("balls lock on the post", most > 0.3 and bends[0] < 0.02,
-                 f"prongs bend {most:.2f} mm, from {start:.2f} mm before closed, most from {full.max():.2f} to {full.min():.2f}; {bends[0]:.2f} when closed")
+    # Where the ball has rolled over the crest so far that the slope beats friction.
+    free = next(i for i in range(int(np.argmax(bends)), len(ways) - 1) if bends[i] - bends[i + 1] > 0.3 * 0.25)
+    return [Check("balls lock on the post", most > 0.3 and bends[0] < 0.02,
+                  "prongs bend " + ", ".join(f"{b:.2f} at {w:g}" for w, b in zip(ways, bends) if w <= start + 0.25) + " mm from closed"),
+            Check("latch springs open past the crest", bends[free] > 0.5 * most,
+                  f"by itself from {ways[free]:.2f} mm from closed on, with friction of 0.3; the prongs are still bent {bends[free]:.2f} mm there")]
 
 
 def checks(l: LatchTest) -> list[Check]:
     out = check(l)
-    out.append(catching(l))
+    out += catching(l)
     room = l.lid.min_gap(l.pegs(0).trim_by_plane((0, 0, 1), 0.02 - l.axis_height), 1.0)
     out.append(Check("pegs fit the lid", room > l.peg_gap - 0.02, f"{room:.2f} mm of room"))
     wall = l.scoop.min_gap(l.bar(l.post_gap, -6, 9) ^ box(-20, 20, -l.snap.radius, l.rear, -40, 0), 9)
@@ -112,22 +123,22 @@ def picture(l: LatchTest) -> None:
     first = CatchLatch(bottom_height=l.bottom_height, lid_height=l.lid_height)
     for ax, one, name in zip(fronts, (first, l), ("Before", "Now")):
         for m, color in ((one.bottom, BOX), (one.lid, LID), (one.latch, LATCH)):
-            draw(ax, m.rotate((90, 0, 0)).slice(one.front + 0.1).mirror((0, 1)), color)
+            draw(ax, m.rotate((90, 0, 0)).slice(0.4 - one.snap.radius).mirror((0, 1)), color)
         ax.set_title(f"{name}: legs {one.leg:g} mm, ears {one.ear:g} mm", fontsize=14)
-    z = l.ball_at[2]
-    old = replace(l, click=0.25)
-    for up, one in ((0.0, l), (9.0, old)):
+    old = CatchLatch()
+    for up, one in ((0.0, l), (10.0, old)):
+        z = one.ball_at[2]
         for m, color in ((one.bottom, BOX), (one.latch, LATCH)):
-            part = m ^ box(-8, 8, -9, 5, z - 1, z + 1)
+            part = m ^ box(-8, 8, -9, 4, z - 1, z + 1)
             draw(side, part.slice(z).translate((0, up)), color)
     side.text(0, 1.9, "now", ha="center", fontsize=14)
-    side.text(0, 10.9, "before", ha="center", fontsize=14)
+    side.text(0, 11.9, "before", ha="center", fontsize=14)
     side.set_title("Post, prongs and balls from above, front at the bottom", fontsize=14)
     for ax in (*fronts, side):
         ax.set_aspect("equal")
         ax.autoscale_view()
         ax.axis("off")
-    view(fig.add_subplot(grid[1, 0]), "The latch, from the front", 0.54, l.latch.rotate((0, 0, 180)).translate((0, 0, 11)))
+    view(fig.add_subplot(grid[1, 0]), "Closed, without the lid", 0.5, l.latch.rotate((0, 0, 180)).translate((0, 0, 14)), l.bottom.rotate((0, 0, 180)).translate((0, 0, 14)))
     view(fig.add_subplot(grid[1, 1]), "From behind", 0.54, l.latch.translate((0, 0, 11)))
     edge = fig.add_subplot(grid[1, 2])
     for right, x, name in ((0.0, l.scallop_width / 2 + 2, "beside the scallop"), (9.0, 0.0, "in the middle of it")):

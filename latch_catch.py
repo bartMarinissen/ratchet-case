@@ -77,6 +77,10 @@ class CatchLatch(FlexLatch):
     post: float = 6.0               # width
     corner_high: float = -5.15      # where the prongs turn; the post's corners at the front too
     corner_low: float = -16.35
+    proud: float = -0.3             # how far the post sticks out of the latch; below 0: behind its face
+    post_top: bool = False          # whether the top of the post slopes like its underside
+    post_bevel: bool = False        # whether its sides are bevelled by 30 degrees in front of the dimples
+    post_crest: float = 0.2         # what is left between dimple and bevel
     post_gap: float = 0.25          # to the prongs
     tip_gap: float = 0.5            # above and below the post
     prong: float = 0.8              # width; two lines of a 0.4 mm nozzle
@@ -179,19 +183,33 @@ class CatchLatch(FlexLatch):
 
     def bar(self, grow: float, y0: float, y1: float) -> Manifold:
         """The post, or with grow the room for it: a hexagon from the front, whose underside
-        also rises from the back wall to the front."""
+        also rises from the back wall to the front. With post_top its top falls as much; both have
+        their nominal height at the face of the latch then, however far the post sticks out."""
         tip = self.tip_gap * 2 * RISE - self.post_gap * RISE if grow else 0.0
-        depth = self.wall - self.front
+        face = max(self.front, -self.snap.radius)
 
         def at(y: float) -> Manifold:
-            low = self.corner_low - RISE * depth + RISE * (self.wall - y)
-            return flat(hexagon(self.post / 2 + grow, low - tip, self.corner_high + tip), y - 0.001, y + 0.001)
-        return Manifold.batch_hull([at(y0), at(y1)])
+            rise = RISE * (y - face)
+            thin = 0.0 if grow else max(0.0, RISE * (self.post_edge - y))   # the bevel in front of the dimples
+            low, high = self.corner_low - rise, self.corner_high + (rise if self.post_top else 0.0)
+            # The corners shift so that the sloping faces above and below stay where they are.
+            shape = hexagon(self.post / 2 + grow - thin, low - tip - RISE * thin, high + tip + RISE * thin)
+            return flat(shape, y - 0.001, y + 0.001)
+        return Manifold.batch_hull([at(y) for y in sorted({y0, y1, min(max(self.post_edge, y0), y1)})])
+
+    @property
+    def post_edge(self) -> float:
+        """Where the bevel on the sides of the post starts, going to the front."""
+        if not self.post_bevel:
+            return self.front
+        r = self.ball + self.dimple_gap
+        rim = float(np.sqrt(r ** 2 - (self.ball - self.click) ** 2))       # of the dimple
+        return self.ball_at[1] - rim - self.post_crest
 
     @property
     def front(self) -> float:
-        """The front of the post, just behind the front of the case."""
-        return -self.snap.radius + 0.3
+        """The front of the post."""
+        return -self.snap.radius - self.proud
 
     @cached_property
     def balls(self) -> Manifold:
@@ -250,20 +268,24 @@ class CatchLatch(FlexLatch):
     def scoop(self) -> Manifold:
         """All below the lower edge. The scallop is a smooth dip, seen from the front, and that
         edge follows it."""
-        far, half = self.width / 2 + 1, self.scallop_width / 2
-        xs = [-far, *np.linspace(-half, half, 97).tolist(), far]
-        tops = [self.scallop * (1 + float(np.cos(np.pi * min(abs(x) / half, 1)))) / 2 - self.length for x in xs]
-        low, ends, line = -self.length - 3, list(zip(xs, tops)), self.lower_edge
-        return Manifold.batch_boolean(
-            [Manifold.hull_points([(x, y, z) for x, top in (a, b) for y, up in (c, d) for z in (low, top + up)])
-             for a, b in zip(ends, ends[1:]) for c, d in zip(line, line[1:])], OpType.Add)
+        # One long body, bent into the dip.
+        far, half, line = self.width / 2 + 1, self.scallop_width / 2, self.lower_edge
+        below = polygon([*line, (line[-1][0], -6.0), (line[0][0], -6.0)])
+
+        def dip(p: np.ndarray) -> np.ndarray:
+            top = self.scallop * (1 + np.cos(np.pi * np.minimum(np.abs(p[:, 0]) / half, 1))) / 2
+            moved: np.ndarray = p + np.stack([0 * top, 0 * top, top], axis=1)
+            return moved
+        long = below.extrude(2 * far, 260).rotate((90, 0, 90)).translate((-far, 0, 0))
+        return long.warp_batch(dip).translate((0, 0, -self.length))
 
     @cached_property
     def bare(self) -> Manifold:
         """The latch without its balls."""
         # The back is flat to the top, but for the ears and what backs the flanges beside them.
         x = self.x_in - self.slit - self.backing
-        m = super().latch - box(-x, x, self.rear, 9, -self.length, 9)
+        # Not super().latch: that would be kept as this latch's own `latch`.
+        m = self.slitted - box(-x, x, self.rear, 9, -self.length, 9)
         m = m - flat(self.slits, -9, 9) - self.bar(self.post_gap, -6, 9) - self.teeth(self.tooth_gap)
         if self.scallop:
             return m - self.scoop
@@ -291,7 +313,8 @@ class CatchLatch(FlexLatch):
         m += self.teeth(0) ^ box(-w - 1, w + 1, front, self.wall + 1, self.under, top)
         x, y, z = self.ball_at
         dimple = Manifold.sphere(self.ball + self.dimple_gap, 96).translate((x, y, z - self.tight))
-        return m + (self.bar(0, self.front, 3.0) - both(dimple))
+        # Its top may not rise above the box.
+        return m + (self.bar(0, self.front, 3.0).trim_by_plane((0, 0, -1), -top) - both(dimple))
 
     @cached_property
     def bottom(self) -> Manifold:

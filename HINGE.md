@@ -264,18 +264,29 @@ These changes are on trial. They are set in `latch_test.py` only, so both cases 
 | | was | now |
 |---|---|---|
 | Legs of the ears (`leg`) | 5.0 mm | 7.0 mm, as thick as the ears: the slits are straight |
-| How far the ears snap in (`flex`) | 0.8 mm | 0.6 mm. That still takes 2 × the force, at the same strain of 1.7% (beam formula) |
-| Length below the axis (`length`) | 25.5 mm | 29 mm. Fits the 2 × 6 case, but sticks 2 mm out below the case that is 24 mm high under the lid |
+| How far the ears snap in (`flex`) | 0.8 mm | 0.6 mm. With 2D finite elements: 22 N per ear instead of 21, strain about 1.5% |
+| Length below the axis (`length`) | 25.5 mm | 30 mm. Fits the 2 × 6 case, 3 mm above its underside, but sticks 3 mm out below the case that is 24 mm high under the lid |
 | Scallop in the lower edge, seen from the front (`scallop`) | none | 2 mm deep, 20 mm wide |
 | Lower edge, all along the scallop too (`nail`) | bevel of 1.2 mm at the rear | bevel of 3.7 mm; the 1 mm that is left is rounded off |
 | How far each prong bends (`click`), and with it the depth of the dimples in the post | 0.25 mm | 0.4 mm; strain at the ball about 2.6% instead of 1.6%, in proportion |
 | Teeth in their notches (`preload`) | 0.05 mm overlap | 0.2 mm of room |
+| Height of the teeth, below the axis (`tooth_z`) | 21.25 mm | 11.75 mm, level with the middle of the post |
+| Top of the post (`post_top`) | level | slopes by 30° like its underside, up to the parting plane |
+| Front of the post (`proud`) | 0.3 mm behind the latch's face | 1 mm in front of it |
+| Sides of the post in front of the dimples (`post_bevel`) | straight | bevelled by 30°, from 0.2 mm in front of the dimples |
+| Post, prongs and lower ends of the slits | | 1 mm lower, for the slope on top |
 
 Learned from printing the version before this one:
 
 - A `click` of 0.4 mm felt much nicer than 0.25.
 - With balls and dimples 1 mm further back (`ball_back`) the latch locked too far from fully closed. They are back in the middle of the latch's thickness.
 - No overlap at the teeth is good; 0.3 mm of room was a bit much.
+
+How the new parts work:
+
+- **The bevel on the post makes the latch spring open.** The balls roll over the crest right in front of the dimples and then push the latch outward. Without it they would stay on the sides of the longer post.
+- **All six sides of the post now slope back by 30°** in front of the dimples. At the latch's face its corners are level with the bends in the prongs, so the gap around it stays even.
+- **The notches are now in the legs,** which bend when the latch goes on. With 2D finite elements the strain in the notch is 1.5% there. It would be worst, 1.9%, with the teeth at 20 mm, near the end of the slits.
 
 About the test pieces:
 
