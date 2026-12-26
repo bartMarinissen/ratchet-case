@@ -153,20 +153,25 @@ class GridCase(Case):
         return out
 
 
-def check_air(c: GridCase) -> list[Check]:
-    """The layout's own check, and what the halves do and do not touch, closed."""
+def check_halves(c: GridCase) -> list[Check]:
+    """What the halves do and do not touch, closed."""
     s, w = c.shadow, c.latch.width / 2
     pads = both(box(w, w + s.pad, s.rim + 0.01, 12, -0.5, s.air))
     hinges = union([box(x - c.hinge.x_end - 1, x + c.hinge.x_end + 1, c.depth - 9, c.depth + 1, -9, 9) for x in c.hinge_xs])
     contact = (c.lid.translate((0, 0, -0.01)) ^ c.bottom ^ pads).volume() / 0.01
     rest = c.lid - pads - hinges - box(-w, w, -1, 9, -9, 9)
-    bad = problems(c.grid, c.drawn)
-    out = [Check("the layout keeps its spacing, labels included", not bad, "; ".join(bad) or "no problems"),
-           Check("the halves touch at the pads", contact > 60, f"{contact:.0f} mm2")]
+    out = [Check("the halves touch at the pads", contact > 60, f"{contact:.0f} mm2")]
     gap = rest.min_gap(c.bottom, 2.0)
     out.append(Check("and nowhere else but at the hinges", gap >= s.ledge - s.rim - 0.01, f"{gap:.2f} mm between them"))
     free = all((rest.translate((0, 0, -d)) ^ c.bottom).volume() < 1e-3 for d in (0.2, 0.45))
     out.append(Check("the lid could sink 0.45 mm before the rim lands", free, "nothing else in the way" if free else "something is in the way"))
+    return out
+
+
+def check_air(c: GridCase) -> list[Check]:
+    """The layout's own check, what the halves touch, and what the shadow line leaves of the walls."""
+    s, bad = c.shadow, problems(c.grid, c.drawn)
+    out = [Check("the layout keeps its spacing, labels included", not bad, "; ".join(bad) or "no problems"), *check_halves(c)]
     behind = box(3.2 - c.length / 2, c.length / 2 - 3.2, 65, c.depth, -1, s.air - 0.01) ^ c.fitted[1]
     cut = {k: (v ^ behind).volume() for k, v in (*c.lid_voids.items(), *c.lead_ins.items())}
     most = max(cut, key=lambda k: cut[k])

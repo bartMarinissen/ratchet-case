@@ -89,7 +89,7 @@ class LatchTest(CatchLatch):
         return super().bottom + self.pegs(0)
 
 
-def catching(l: LatchTest) -> list[Check]:
+def catching(l: CatchLatch) -> list[Check]:
     """How far the prongs bend while the latch closes, or opens."""
     ways = np.arange(0, 6, 0.25)
     z = l.ball_at[2]

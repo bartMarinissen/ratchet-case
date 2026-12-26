@@ -57,7 +57,7 @@ class HingeLatchTest(GridCase):
         return self.fitted[1]
 
 
-def picture(c: HingeLatchTest) -> None:
+def picture(c: HingeLatchTest, out: Path = OUT) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(24, 8))
     render(axes[0], "Closed", [(c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)], 20, 30, 700)
     wide = c.hinge.open_angle - 1
@@ -70,7 +70,7 @@ def picture(c: HingeLatchTest) -> None:
     axes[2].set_aspect("equal")
     axes[2].autoscale_view()
     fig.tight_layout()
-    fig.savefig(OUT / "test.png", dpi=70)
+    fig.savefig(out / "test.png", dpi=70)
 
 
 def main() -> None:
