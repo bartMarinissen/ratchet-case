@@ -18,7 +18,7 @@ from hinge_sweep import Row, case
 
 PICKS = {
     "G": Idea(slot_lean=-8, insertion_angle=53, open_angle=105, bevel_shift=0),
-    "L (chosen)": Idea(slot_lean=25, insertion_angle=30, open_angle=105, bevel_shift=0),
+    "L (chosen)": Idea(slot_lean=15, insertion_angle=30, open_angle=105, bevel_shift=0),
 }
 
 

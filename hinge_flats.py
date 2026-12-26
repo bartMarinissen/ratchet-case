@@ -44,7 +44,7 @@ class Hinge:
     open_angle: float = 105         # the bevelled rear edges then meet and stop the lid
     bevel_shift: float = 0          # degrees the lid is bevelled less than half of that, and the bottom more
     insertion_angle: float = 30     # lid angle at which the cones fit the slots
-    slot_lean: float = 25           # how far the slots lean forward from straight up; negative: backward
+    slot_lean: float = 15           # how far the slots lean forward from straight up; negative: backward
     # Snap
     flats_overlap: float = 0.2      # squeeze across the flats just before home
     flats_travel: float = 3.3       # distance from home where that squeeze starts
@@ -206,8 +206,8 @@ class Hinge:
 
     @cached_property
     def knuckle(self) -> Manifold:
-        """The lid's, closed. With slots that lean forward a round one would need a groove in front of
-        the hinge to go in. Instead it has a flat, along the slot, that just passes the edge there."""
+        """The lid's, closed. With slots that lean over 15 degrees forward a round one would need a groove
+        in front of the hinge to go in. Instead it gets a flat, along the slot, that just passes the edge there."""
         whole = rod(self.knuckle_r, -self.x_knuckle, self.x_knuckle)
         if self.slot_lean <= 0:
             return whole
