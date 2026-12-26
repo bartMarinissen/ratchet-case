@@ -306,6 +306,9 @@ def problems(p: GridPlan, l: Layout) -> list[str]:
     every = [*l.things, *l.hardware]
     bad = [f"{a.name} <-> {b.name}: {-gap:.2f} mm too close"
            for i, a in enumerate(every) for b in every[i + 1:] if (gap := s.slack(a, b)) < -TOL]
+    bad += [f"{t.name} <-> its own label: {-gap:.2f} mm too close" for t in l.things if t.void is not None and t.label is not None
+            and (gap := float(t.void.distance(t.label)) - p.label_gap) < -TOL]
+
     def room(edge: float) -> Polygon:
         return box(edge, edge, p.length - edge, p.depth - p.back_edge).buffer(TOL)
     bad += [f"{t.name}: outside the case" for t in l.things
@@ -330,6 +333,8 @@ def main() -> None:
     print(*bad, f"{len(bad)} problem(s)", sep="\n")
     write_csv(out.with_suffix(".csv"), l.things, l.hardware, l.cuts)
     write_png(out.with_suffix(".png"), l.things, l.hardware, l.cuts, p.length, p.depth)
+    if bad:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

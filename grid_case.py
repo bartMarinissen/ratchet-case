@@ -25,7 +25,7 @@ import full_case_rounding
 import inventory as inv
 import parts
 from full_case import Case, Tool, centred, make, solid, union
-from grid_layout import GridPlan, Layout, build, ratchet
+from grid_layout import GridPlan, Layout, build, problems, ratchet
 from hinge_layout import Thing
 from hinge_flats import Check, show
 from hinge_shapes import both, box
@@ -154,13 +154,15 @@ class GridCase(Case):
 
 
 def check_air(c: GridCase) -> list[Check]:
-    """What the halves do and do not touch, closed."""
+    """The layout's own check, and what the halves do and do not touch, closed."""
     s, w = c.shadow, c.latch.width / 2
     pads = both(box(w, w + s.pad, s.rim + 0.01, 12, -0.5, s.air))
     hinges = union([box(x - c.hinge.x_end - 1, x + c.hinge.x_end + 1, c.depth - 9, c.depth + 1, -9, 9) for x in c.hinge_xs])
     contact = (c.lid.translate((0, 0, -0.01)) ^ c.bottom ^ pads).volume() / 0.01
     rest = c.lid - pads - hinges - box(-w, w, -1, 9, -9, 9)
-    out = [Check("the halves touch at the pads", contact > 60, f"{contact:.0f} mm2")]
+    bad = problems(c.grid, c.drawn)
+    out = [Check("the layout keeps its spacing, labels included", not bad, "; ".join(bad) or "no problems"),
+           Check("the halves touch at the pads", contact > 60, f"{contact:.0f} mm2")]
     gap = rest.min_gap(c.bottom, 2.0)
     out.append(Check("and nowhere else but at the hinges", gap >= s.ledge - s.rim - 0.01, f"{gap:.2f} mm between them"))
     free = all((rest.translate((0, 0, -d)) ^ c.bottom).volume() < 1e-3 for d in (0.2, 0.45))
