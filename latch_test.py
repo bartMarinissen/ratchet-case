@@ -21,7 +21,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from manifold3d import Manifold
+from manifold3d import CrossSection, Manifold
 
 from hinge_behind import cut
 from hinge_draw import LID, draw
@@ -40,13 +40,10 @@ class LatchTest(CatchLatch):
     bottom_height: float = 30       # as in grid_case.py
     lid_height: float = 13
     # On trial.
-    leg: float = 7.5                # was 5.0
-    ear: float = 9.5                # was 7.0: the whole slit is moved over, by as much as the legs are thicker
+    leg: float = 7.0                # was 5.0. As thick as the ears, so the slits are straight and the lid stays the same
     flex: float = 0.6               # was 0.8, so that the thicker legs are not strained more
-    tilt: float = 0.95              # was 1.1; found by trying, so that the ears flex 0.6
-    flats_gap: float = 1.1          # was 0.9; the thicker ears tilt more
-    length: float = 27.0            # was 25.5: room for the scallop below the post
-    nail: float = 2.2               # was 1.2
+    length: float = 29.0            # was 25.5
+    nail: float = 3.7               # was 1.2; the 1 mm that is left is round
     scallop: float = 2.0            # was none
     scallop_width: float = 20.0
     ball_back: float = 1.0          # was 0
@@ -143,6 +140,14 @@ def picture(l: LatchTest) -> None:
         ax.axis("off")
     view(fig.add_subplot(grid[1, 0]), "The latch, from the front", 0.54, l.latch.rotate((0, 0, 180)).translate((0, 0, 11)))
     view(fig.add_subplot(grid[1, 1]), "From behind", 0.54, l.latch.translate((0, 0, 11)))
+    edge = fig.add_subplot(grid[1, 2])
+    for right, x, name in ((0.0, l.scallop_width / 2 + 2, "beside the scallop"), (9.0, 0.0, "in the middle of it")):
+        section = cut(l.latch, x) ^ CrossSection.square((20, 9.5)).translate((-10, -l.length - 1))
+        draw(edge, section.translate((right, 0)), LATCH)
+        edge.text(right + l.rear - l.plate / 2, -l.length - 1, name, ha="center", fontsize=13)
+    edge.set(aspect="equal", xlim=(-5, 11), ylim=(-l.length - 1.5, -l.length + 9))
+    edge.set_title("Lower edge from the side, front to the left", fontsize=14)
+    edge.axis("off")
     fig.savefig(OUT / "test.png", dpi=70)
 
 
