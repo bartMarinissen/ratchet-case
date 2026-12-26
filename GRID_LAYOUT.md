@@ -11,6 +11,43 @@ uv run --group plan grid_layout.py --wall 1.4 --out try     # try something else
 
 Here the size is given, and the script prints how much room is left. Every field of `GridPlan` is an option.
 
+## Design intent
+
+What this case has to be. The rest of this page describes how the current version does it, and may change.
+
+**A neat, logical order matters more than the tightest packing.** Most of the rules for the layout follow from this.
+
+Size:
+
+- It fits a footprint of 2 × 6 gridfinity cells. The height is free.
+- Avoid stacking; try very hard not to need it.
+
+Layout:
+
+- Metric and imperial are separated, and like sizes sit together. Which goes where is open.
+- Sizes follow a logical progression by position: within a subseries, and ideally within the entire series.
+- Subseries form straight lines or rectangles. Lines may slant.
+- Labels have the same orientation within a series.
+- Everything weakly tries to be visually aligned, and centred in the space it has.
+- The driver disk stands upright to save space.
+- There is clear space beyond the thick end of the extender, to grab it. The extender fits well near the hinges.
+- The ratchet has a finger cutout. Its rims are rounded for comfort, not for space.
+
+Case:
+
+- The lid keeps a good margin of material above everything. The disk may have less.
+- Nothing may interfere with the hinges or their cutouts at any point while the lid closes: no tools, pockets, walls or rims.
+- The halves only touch at pads beside the latch and at the hinges, with air between them everywhere else. With few contact points, exactly where the latch applies its force, margins cause fewer problems. It also keeps anything from getting leverage on the hinges.
+- A shadow line hides that air: a lip on the lid almost lands on a ledge around the bottom. The lip widens at 45° for strength.
+- The ledge of 1.2 mm and the lip of 0.8 mm are the smallest comfortable sizes.
+
+Chosen margins, which can change: 1.6 mm between the voids and the ledge, 2.5 mm of air between the halves.
+
+Not done yet:
+
+- The thick end of the extender has no space to grab it: it is 2.8 mm from the side of the case.
+- The labels will be laser engraved. The model still has them as inlays, 0.8 mm deep.
+
 ## Arrangement
 
 - **Metric at the front, imperial at the back.** Everything but the ratchet has a label.
