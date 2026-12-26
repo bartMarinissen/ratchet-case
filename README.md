@@ -127,7 +127,7 @@ uv run latch_flex.py                                # latch with flexing ears: t
 uv run latch_flex_draw.py                           # drawings of it
 uv run latch_catch.py                               # the same latch with what holds the case shut: three test pieces
 uv run latch_catch_draw.py                          # drawing of it
-uv run latch_test.py                                # the latch alone, with changes on trial: three parts and a spare latch
+uv run latch_test.py                                # the latch alone, with changes on trial: three parts
 uv run latch_test.py draw                           # picture of it
 uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts
 uv run --all-groups hinge_latch_test.py draw        # picture of it

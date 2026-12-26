@@ -255,7 +255,7 @@ Model in `hinge_latch_test.py`, output in `case/hinge_latch_test/`: bottom, lid 
 
 ## Test print of the latch alone
 
-Model in `latch_test.py`, output in `case/latch_test/`. Not printed. The aim is a positive lock of the balls on the post, which could not be felt on the print before this one.
+Model in `latch_test.py`, output in `case/latch_test/`. This version is not printed. The aim is a positive lock of the balls on the post, which could not be felt on the print with hinges.
 
 ![Latch on trial](case/latch_test/test.png)
 
@@ -268,12 +268,18 @@ These changes are on trial. They are set in `latch_test.py` only, so both cases 
 | Length below the axis (`length`) | 25.5 mm | 29 mm. Fits the 2 × 6 case, but sticks 2 mm out below the case that is 24 mm high under the lid |
 | Scallop in the lower edge, seen from the front (`scallop`) | none | 2 mm deep, 20 mm wide |
 | Lower edge, all along the scallop too (`nail`) | bevel of 1.2 mm at the rear | bevel of 3.7 mm; the 1 mm that is left is rounded off |
-| Balls, and the dimples in the post (`ball_back`) | mid-thickness | 1 mm to the rear |
-| Teeth in their notches, **for this test only** (`preload`) | 0.05 mm overlap | 0.3 mm of room |
+| How far each prong bends (`click`), and with it the depth of the dimples in the post | 0.25 mm | 0.4 mm; strain at the ball about 2.6% instead of 1.6%, in proportion |
+| Teeth in their notches (`preload`) | 0.05 mm overlap | 0.2 mm of room |
 
-- **Balls further back:** they meet the post 4 mm before closed, not 3, and are pushed out all the way over 2.25 mm, not 1.25. How far they are pushed out stays the same: 0.25 mm each (`click`).
-- **`latch_firm.stl`** has a `click` of 0.4 mm and fits the same bottom. Its prongs bend 0.4 mm on the way in and stay bent 0.1 mm when closed. The strain at the ball is then about 2.6%.
-- **Only the latch changes** between versions of this test, so far: the lid and bottom of the first one still fit. The ears have to stay 7 mm for that, because the lid's flanges sit in the slits. Tried in the model and dropped: slits 2.5 mm further in, which needs a new lid.
+Learned from printing the version before this one:
+
+- A `click` of 0.4 mm felt much nicer than 0.25.
+- With balls and dimples 1 mm further back (`ball_back`) the latch locked too far from fully closed. They are back in the middle of the latch's thickness.
+- No overlap at the teeth is good; 0.3 mm of room was a bit much.
+
+About the test pieces:
+
+- **The lid has not changed** since the first version of this test, so that one still fits. The ears have to stay 7 mm for that, because the lid's flanges sit in the slits. Tried in the model and dropped: slits 2.5 mm further in, which needs a new lid.
 - **Two pegs** on the bottom keep the lid in place, as there is no hinge.
 
 ## Next
