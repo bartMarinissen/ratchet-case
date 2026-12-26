@@ -37,7 +37,7 @@ uv run --all-groups full_case_rounding.py   # how far the edges can be rounded, 
 
   The latch itself is not rounded, so its lower edge stands up to 0.9 mm proud of the round underside: something to pull on.
 - Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; the radii are settings of `Case`.
-- **Put the lid on while the case is empty.** It goes on nearly closed, at 15°, and 30° forward of straight down: some of the tools would be in its way.
+- **Put the lid on while the case is empty.** It goes on nearly closed, at 25°, and 30° forward of straight down: some of the tools would be in its way.
 - Not printed yet, and neither are the latch's test pieces. An earlier version of the hinge was, and [broken on purpose](HINGE.md#break-test-the-slot-moved-forward).
 
 ![Sections](case/full/sections.png)

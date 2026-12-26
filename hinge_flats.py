@@ -43,7 +43,7 @@ class Hinge:
     # Movement
     open_angle: float = 105         # the bevelled rear edges then meet and stop the lid
     bevel_shift: float = 0          # degrees the lid is bevelled less than half of that, and the bottom more
-    insertion_angle: float = 15     # lid angle at which the cones fit the slots
+    insertion_angle: float = 25     # lid angle at which the cones fit the slots
     slot_lean: float = 30           # how far the slots lean forward from straight up; negative: backward
     # Snap
     flats_overlap: float = 0.2      # squeeze across the flats just before home

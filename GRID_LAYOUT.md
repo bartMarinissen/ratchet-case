@@ -120,7 +120,7 @@ Rim and ledge end at the hinges' axis. Around the rear corners the line would ha
 
 ![The bottom from above](case/grid/top.png)
 
-**Put the lid on while the case is empty.** It goes on nearly closed, at 15°, and 30° forward of straight down: some of the tools would be in its way.
+**Put the lid on while the case is empty.** It goes on nearly closed, at 25°, and 30° forward of straight down: some of the tools would be in its way.
 
 **Clearances**
 
