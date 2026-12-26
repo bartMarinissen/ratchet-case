@@ -1,7 +1,8 @@
-"""Versions that open to 105 degrees, by the bevel of the lid: picks.png.
+"""Versions with even bevels that open to 105 degrees: picks.png.
 
   uv run hinge_picks.py       holds and all checks of hinge_flats.py, and a drawing
 """
+import math
 from concurrent.futures import ProcessPoolExecutor
 
 import matplotlib
@@ -16,10 +17,8 @@ from hinge_shapes import turn
 from hinge_sweep import Row, case
 
 PICKS = {
-    "G lid bevel 52.5° (even)": Idea(slot_lean=-8, insertion_angle=53, open_angle=105, bevel_shift=0),
-    "H lid bevel 45°": Idea(slot_lean=-10, insertion_angle=55, open_angle=105, bevel_shift=7.5),
-    "I lid bevel 40°": Idea(slot_lean=-15, insertion_angle=55, open_angle=105, bevel_shift=12.5),
-    "J lid bevel 30°": Idea(slot_lean=-25, insertion_angle=55, open_angle=105, bevel_shift=22.5),
+    "G": Idea(slot_lean=-8, insertion_angle=53, open_angle=105, bevel_shift=0),
+    "L (chosen)": Idea(slot_lean=15, insertion_angle=30, open_angle=105, bevel_shift=0),
 }
 
 
@@ -48,7 +47,8 @@ def main() -> None:
             ax.set_aspect("equal")
             ax.axis("off")
         lean = f"{abs(h.slot_lean):g}° {'forward' if h.slot_lean > 0 else 'backward'}"
-        axes[0, k].set_title(f"{name}\nslot {lean}\nhold closed {r.closed:.1f}, open {r.opened:.1f} mm\n\nclosed", fontsize=14)
+        opened = f"{r.opened:.1f}" if r.opened < math.inf else "over 4"     # as far as hinge_escape.py opens a jaw
+        axes[0, k].set_title(f"{name}\nslot {lean}\nhold closed {r.closed:.1f}, open {opened} mm\n\nclosed", fontsize=14)
         axes[1, k].set_title(f"going in at {h.insertion_angle:g}°", fontsize=14)
         axes[2, k].set_title(f"fully open, {h.open_angle:g}°", fontsize=14)
     fig.tight_layout()

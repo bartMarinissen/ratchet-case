@@ -409,8 +409,13 @@ def check(c: Case) -> list[Check]:
         ring = [c.from_hinge(both(rod(h.cone_r + 0.2, h.x_knuckle, h.x_knuckle + 4)), x) for x in c.hinge_xs]
         body = c.to_hinge(lid - union(ring))
         there = turn(body, h.insertion_angle)
-        hit = max((c.from_hinge(h.along_slot(there, float(d))) ^ kept).volume() for d in np.arange(0, 14, 0.5))
-        return [Check(f"lid goes on at {h.insertion_angle:g} deg", hit < 0.1, f"{hit:.2f} mm3 in the way, cones left out")]
+        way = [c.from_hinge(h.along_slot(there, float(d))) for d in np.arange(0, 14, 0.5)]
+        hit = max((m ^ (bottom + labels)).volume() for m in way)
+        out = [Check(f"lid goes on at {h.insertion_angle:g} deg", hit < 0.1, f"{hit:.2f} mm3 in the way, cones left out")]
+        if c.tools:
+            tools = [t.name for t in c.tools if max((m ^ t.real).volume() for m in way) > 0.1]
+            out.append(Check("it also does with the tools in", None if tools else True, f"in the way: {', '.join(tools) or 'nothing'}"))
+        return out
 
     def latching() -> list[Check]:
         part, on = l.latch, c.to_latch(lid)
