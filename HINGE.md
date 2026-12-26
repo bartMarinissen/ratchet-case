@@ -255,7 +255,7 @@ Model in `hinge_latch_test.py`, output in `case/hinge_latch_test/`: bottom, lid 
 
 ## Test print of the latch alone
 
-Model in `latch_test.py`, output in `case/latch_test/`. This version is not printed. The aim is a positive lock of the balls on the post, which could not be felt on the print with hinges.
+Model in `latch_test.py`, output in `case/latch_test/`: one bottom, one lid, and four versions of the latch that fit them. None of the four is printed. The aim is a positive lock of the balls on the post, which could not be felt on the print with hinges.
 
 ![Latch on trial](case/latch_test/test.png)
 
@@ -265,16 +265,32 @@ These changes are on trial. They are set in `latch_test.py` only, so both cases 
 |---|---|---|
 | Legs of the ears (`leg`) | 5.0 mm | 7.0 mm, as thick as the ears: the slits are straight |
 | How far the ears snap in (`flex`) | 0.8 mm | 0.6 mm. With 2D finite elements: 22 N per ear instead of 21, strain about 1.5% |
-| Length below the axis (`length`) | 25.5 mm | 30 mm. Fits the 2 × 6 case, 3 mm above its underside, but sticks 3 mm out below the case that is 24 mm high under the lid |
+| Length below the axis (`length`) | 25.5 mm | 29.5 mm, to where the rounding below the front of the 2 × 6 case starts. Sticks 2.5 mm out below the case that is 24 mm high under the lid |
 | Scallop in the lower edge, seen from the front (`scallop`) | none | 2 mm deep, 20 mm wide |
-| Lower edge, all along the scallop too (`nail`) | bevel of 1.2 mm at the rear | bevel of 3.7 mm; the 1 mm that is left is rounded off |
-| How far each prong bends (`click`), and with it the depth of the dimples in the post | 0.25 mm | 0.4 mm; strain at the ball about 2.6% instead of 1.6%, in proportion |
+| Lower edge, all along the scallop too (`nail`) | bevel of 1.2 mm at the rear | bevel of 2.2 mm; the 2.5 mm that is left is rounded off. A larger bevel would thin the wall between scallop and post, now 1.0 mm |
+| How far each prong bends (`click`), and with it the depth of the dimples in the post | 0.25 mm | 0.4 mm |
 | Teeth in their notches (`preload`) | 0.05 mm overlap | 0.2 mm of room |
-| Height of the teeth, below the axis (`tooth_z`) | 21.25 mm | 11.75 mm, level with the middle of the post |
+| Height of the teeth, below the axis (`tooth_z`) | 21.25 mm | 12.5 mm, level with the middle of the post |
 | Top of the post (`post_top`) | level | slopes by 30° like its underside, up to the parting plane |
 | Front of the post (`proud`) | 0.3 mm behind the latch's face | 1 mm in front of it |
 | Sides of the post in front of the dimples (`post_bevel`) | straight | bevelled by 30°, from 0.2 mm in front of the dimples |
-| Post, prongs and lower ends of the slits | | 1 mm lower, for the slope on top |
+| Straight part of the post and the prongs (`corner_high` to `corner_low`) | 11.2 mm | 12.7 mm, for less strain in the prongs. The top is 1 mm lower, for the slope |
+| Lower ends of the ear slits (`slit_depth`) | 19.55 mm, level with the slits along the prongs | 20.55 mm, level with the lower tip of the post |
+| Radius of the prongs' corners (`prong_bend`) | 1.6 mm | 2.4 mm |
+
+The four versions differ in the prongs only. Calculated with 3D finite elements, 2000 MPa and friction 0.3, prongs bent by the full 0.4 mm:
+
+| | Width (`prong`) | Ends (`prong_ends`) | Squeezed at the ball | Squeezed in the corners | Stretched, at most | Pull at the lower edge to open |
+|---|---|---|---|---|---|---|
+| `short_nose` | 0.8 mm | 4 mm | 2.7% | 2.3% | 1.6% | 8.5 N |
+| `latch_a` | 0.8 mm | 4 mm | 2.3% | 1.8% | 1.4% | 6.8 N |
+| `latch_a_long_ends` | 0.8 mm | 5.5 mm | 2.1% | 1.6% | 1.3% | 6.1 N |
+| `latch_a_wide` | 1.0 mm | 4 mm | 2.7% | 2.1% | 1.6% | 11.8 N |
+| `latch_a_long_ends_wide` | 1.0 mm | 5.5 mm | 2.5% | 1.9% | 1.5% | 10.6 N |
+
+- **The highest strain is squeezing,** in a small spot at the edge of the ball. The stretch is highest on the outer side, behind the ball: look for white marks there. Left out: where the ball touches the post.
+- **A corner radius beyond 2.4 mm** hardly relieves the corners any more, and strains the prong more at the ball. With 4 mm: corners 1.7%, ball 2.5%.
+- **`short_nose/`** holds the version before these four, not printed either as far as known. It needs its own bottom, which is there too, and has corners of 1.6 mm. The script no longer makes it.
 
 Learned from printing the version before this one:
 
@@ -286,7 +302,7 @@ How the new parts work:
 
 - **The bevel on the post makes the latch spring open.** The balls roll over the crest right in front of the dimples and then push the latch outward. Without it they would stay on the sides of the longer post.
 - **All six sides of the post now slope back by 30°** in front of the dimples. At the latch's face its corners are level with the bends in the prongs, so the gap around it stays even.
-- **The notches are now in the legs,** which bend when the latch goes on. With 2D finite elements the strain in the notch is 1.5% there. It would be worst, 1.9%, with the teeth at 20 mm, near the end of the slits.
+- **The notches are now in the legs,** which bend when the latch goes on. With 2D finite elements the strain in the notch is about 1.5% there. It would be worst, 1.9%, with the teeth at 20 mm, near the end of the slits.
 
 About the test pieces:
 

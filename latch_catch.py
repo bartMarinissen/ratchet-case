@@ -356,8 +356,8 @@ def check(l: CatchLatch) -> list[Check]:
     add("flanges backed by the middle", min(behind) > 4, ", ".join(f"{b:.1f}" for b in behind) + " mm2 each, from closed to open")
     hit = max((turn(l.balls, a) ^ l.bottom).volume() for a in np.arange(1, 8, 0.5))
     add("balls catch on the post", hit > 0.1, f"overlap up to {hit:.2f} mm3; each prong has to bend {l.click:g} mm")
-    low = l.slit_outline.bounds()[1], l.slits.bounds()[1]
-    add("ear slits end level with the prongs", abs(low[0] - low[1]) < 0.05, f"at {low[0]:.2f} and {low[1]:.2f} mm")
+    low = l.slit_outline.bounds()[1], l.corner_low - l.post / 2 * RISE if l.post_top else l.slits.bounds()[1]
+    add(f"ear slits end level with the {'tip of the post' if l.post_top else 'prongs'}", abs(low[0] - low[1]) < 0.05, f"at {low[0]:.2f} and {low[1]:.2f} mm")
     room = l.prong_gap - l.click
     add("room for the prongs to bend", room > 0.2, f"{room:.2f} mm left in the slits")
     steep = overhang(l.bottom, 52)
