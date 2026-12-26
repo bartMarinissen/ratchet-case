@@ -54,7 +54,7 @@ class LatchTest(CatchLatch):
     slit_depth: float = 20.55       # was 19.55
     post_top: bool = True           # was False
     post_bevel: bool = True         # was False: the balls slide down it and push the latch open
-    proud: float = 1.0              # was -0.3
+    proud: float = 0.3              # was -0.3
     tooth_z: float = -12.485        # was -21.25: level with the middle of the post
     preload: float = -0.2           # room below the teeth, instead of 0.05 overlap
     tooth_gap: float = 0.25         # was 0.15

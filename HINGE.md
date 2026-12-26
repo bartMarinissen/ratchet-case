@@ -272,7 +272,7 @@ These changes are on trial. They are set in `latch_test.py` only, so both cases 
 | Teeth in their notches (`preload`) | 0.05 mm overlap | 0.2 mm of room |
 | Height of the teeth, below the axis (`tooth_z`) | 21.25 mm | 12.5 mm, level with the middle of the post |
 | Top of the post (`post_top`) | level | slopes by 30° like its underside, up to the parting plane |
-| Front of the post (`proud`) | 0.3 mm behind the latch's face | 1 mm in front of it |
+| Front of the post (`proud`) | 0.3 mm behind the latch's face | 0.3 mm in front of it |
 | Sides of the post in front of the dimples (`post_bevel`) | straight | bevelled by 30°, from 0.2 mm in front of the dimples |
 | Straight part of the post and the prongs (`corner_high` to `corner_low`) | 11.2 mm | 12.7 mm, for less strain in the prongs. The top is 1 mm lower, for the slope |
 | Lower ends of the ear slits (`slit_depth`) | 19.55 mm, level with the slits along the prongs | 20.55 mm, level with the lower tip of the post |
