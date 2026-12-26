@@ -41,8 +41,6 @@ class Plan:
     hinge_width: float = 16.55  # of the room for the ears in the lid
     hinge_depth: float = 8.25   # from the back of the case; more makes the box deeper
     hinge_offset: float = 8.0   # side hinges, from the ends of the case
-    groove_depth: float = 12.3  # from the back of the case, of the groove for the knuckle's way in; labels stay off it
-    groove_width: float = 6.25
     clasp_width: float = 58.0   # of the recess, 50, and 4 mm of solid wall on each side of it
     clasp_depth: float = 7.0    # of the recess where labels are, at the top of the bottom half
     metric_raise: float = 2.0   # 15 to 10 mm, up from as low as they can go
@@ -272,13 +270,11 @@ def build(p: Plan) -> tuple[list[Thing], list[Thing], Polygon, float, float, dic
         needs[g[0].name if len(g) == 1 else "12-points"] = max(tops)
     depth = max(needs.values())
     hinges = [h.at(0, depth - p.hinge_depth) for h in flat]
-    grooves = [Thing("groove", box(x - p.groove_width / 2, depth - p.groove_depth, x + p.groove_width / 2, depth)) for x in centres]
 
     # Then everything as far back as it goes; the 12-points no further than the adapter's axis.
     def back(g: list[Thing], limit: float = 1e9) -> list[Thing]:
         up = min(depth - p.back_edge - max(t.bounds[3] for t in g), limit)
-        behind = hinges if g[0].void is not None else [*hinges, *grooves]
-        y = slide(g, behind, 0.0, up) if up > 0 else 0.0
+        y = slide(g, hinges, 0.0, up) if up > 0 else 0.0
         return [t.at(0, y) for t in g]
 
     def axis(t: Thing) -> float:

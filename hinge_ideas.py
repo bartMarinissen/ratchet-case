@@ -8,7 +8,7 @@ off-centre   slot and flats moved off the axis. The flat that faces down when th
              printed gets small, the other one large; width between them stays the same
 uneven       the lid loses less of its rear edge and the bottom more; together they still
              give the opening angle. This hides a slot that leans further back.
-             The other way round (negative) it saves notches: see hinge_picks.py
+             The other way round (negative) it saves notches
 
 "ledge" is how far the flat that faces down sticks out from the knuckle, in mm. With an
 overhang above 45 degrees that is the length that prints over nothing.

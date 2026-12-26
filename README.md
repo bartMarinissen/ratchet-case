@@ -36,8 +36,8 @@ uv run --all-groups full_case_rounding.py   # how far the edges can be rounded, 
   **Across the corners** these arcs are larger, 13 mm at the underside and 7.5 mm at the top, so the corners are soft like a pillow's. The upright edge is 8 mm where lid and bottom meet and gets rounder from there. It still leans 60° at most. The lid could go to 7.6 mm (the 5/32 socket's pocket) and the underside to 23 (the hinges), but that looks like a boat's hull.
 
   The latch itself is not rounded, so its lower edge stands up to 0.9 mm proud of the round underside: something to pull on.
-- **Snap the lid on before the tools go in**: it goes on from the front, only 30° down, so tools near the hinges would be in its way. In front of each hinge the bottom has a groove for that; the middle one cuts 1.1 mm deep into the rim of the extender's pocket.
 - Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; the radii are settings of `Case`.
+- **Put the lid on while the case is empty.** It goes on nearly closed, at 15°, and 30° forward of straight down: some of the tools would be in its way.
 - Not printed yet, and neither are the latch's test pieces. An earlier version of the hinge was, and [broken on purpose](HINGE.md#break-test-the-slot-moved-forward).
 
 ![Sections](case/full/sections.png)

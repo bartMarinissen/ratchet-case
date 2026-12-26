@@ -2,7 +2,7 @@
 
 26 December 2026
 
-The case gets a snap-in lid hinge of two printed parts, with no pins or screws. The flush hinge, as version H, was printed and [broken on purpose](#break-test-the-slot-moved-forward); version L is the answer to that and is not printed yet. There are two designs:
+The case gets a snap-in lid hinge of two printed parts, with no pins or screws. An earlier version of the flush hinge was printed and [broken on purpose](#break-test-the-slot-moved-forward); version L is the answer to that and is not printed yet. There are two designs:
 
 - **Flush hinge, version L: the one to use.** Nothing sticks out, and the lid opens to 105°. Everything below is about this one, unless it says otherwise. Model: `hinge_flats.py`.
 - **[Hinge that sticks out behind](#second-option-a-hinge-that-sticks-out-behind): the second option**, for when the lid has to open to 180° or more. It sticks out 4 mm or more. Model: `hinge_behind.py`.
@@ -31,38 +31,45 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 | Cones | 89° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
 | Opening angle | 105° |
 | Rear bevels | even, 52.5° on lid and bottom |
-| Slot angle | 60° forward: its lower side runs just above the top of the body |
-| Insertion angle | 55° |
-| Overhang | 60° in the slots, bottom printed upright; 65° on the flats, lid printed upside down |
+| Slot angle | 30° forward |
+| Insertion angle | 15° |
+| Flat on the knuckle | 0.4 mm deep, along the slot; follows from the slot angle |
 
 ## Break test: the slot moved forward
 
-Of all ways to force the hinge, opening the lid too far is the weakest. In version H (slot 10° backward, bevels 45° and 60°) that broke the rear corners of the slots.
+Of all ways to force the hinge, opening the lid too far is the weakest. In the version that was printed (slot 10° backward, bevels 45° and 60°) that broke the rear corners of the slots.
 
-- **Why there:** the lid then turns on the outer edge of its rear bevel, which pulls the cones out square to the bevels: to the rear and 30° up in version H. The slot's rear corner was only 22° further round the ear, and the edge of the cone reached 5° past it.
-- **Slot far forward:** in version L it leans 60° forward. Its rear corner is then 85° from the pull, and the ear is closed all around the rear and the top. In front, solid body takes the ear's place; a nib of 0.55 mm is left of it.
-- **How far it can go:** at 65° the slot's lower side is level with the top of the body, at 68° it cuts into it. L stays 5° short of level.
+- **Why there:** the lid then turns on the outer edge of its rear bevel, which pulls the cones out square to the bevels: to the rear and 30° up in that version. The slot's rear corner was only 22° further round the ear, and the edge of the cone reached 5° past it.
+- **Slot forward:** in version L that corner is 55° from the pull, and the edge of the cone stays 35° short of it.
 - **Even bevels:** the closed lid hides a forward slot anyway, so the bevels need not differ. The lid now turns on an edge further from the axis, 6.6 mm instead of 5.7, so the same force on the lid pulls 14% less on the hinges.
+- **Hold when closed matters less** than was thought before, so the insertion angle can be small.
 
-Compared with version H, for the same force on the lid opened too far. Hold and overhang are explained [below](#first-comparison-even-bevels).
+### As far forward as goes without cutouts
 
-| slot | insertion | rear corner of the slot | foot of the ear | hold closed | hold open |
-|---|---|---|---|---|---|
-| 10° back (H, broke) | 55° | | | 2.7 mm | 2.6 mm |
-| 10° forward | 45° | 35 to 40% less | 20 to 25% less | 2.1 mm | 3.4 mm |
-| **60° forward (L)** | 55° | **over 80% less** | **half** | 2.7 mm | 5.4 mm |
-| 65° forward | 55° | over 80% less | half | 2.7 mm | 5.4 mm |
+A slot that leans forward can ask for two cutouts to get the lid on. Both are ugly, and L has neither:
 
-What it costs:
+- **Openings in the lid's rear wall,** above the ears. They are needed once slot angle + insertion angle passes 103° ([below](#first-comparison-even-bevels)). In L that is 45°.
+- **A groove in the bottom,** in front of the hinge, where the round knuckle comes in. Any forward slot needs one, longer the further it leans. L has a flat on the knuckle instead (`Hinge.knuckle`), parallel to the slot. It just passes the edge there, with 0.1 mm of room (`way_in_gap`). It is on the inside when closed, and faces up when the lid is open.
 
-- **Overhang.** In layers of 0.2 mm, the ceiling of the slots reaches up to 0.46 mm past the layer below, and the cones' flats up to 0.64 mm. Nothing starts in the air. If the flats sag, the cones get thicker and the snap harder.
-- **A harder snap.** The rear half of the ear now does nearly all the bending: 30% more force and 15 to 25% more strain than in H, for the same 0.2 mm. `flats_overlap=0.17` would bring the strain back to about that of H.
-- **Higher openings in the lid's rear wall,** above the ears: 1.2 mm more than the bevel takes off. The ears pass there when the lid goes on. The slots still do not show.
-- **A groove in the bottom,** in front of each hinge: the knuckle's way in, 6.25 mm wide, up to 12.3 mm from the back of the case, getting shallower.
-- **The lid only goes on while the case is empty.** It goes on from the front, only 30° down, so the tools near the hinges are in its way. Once it is on, it turns freely with all tools in.
-- **The tip of the hollow** gains nothing: the stress there is the same as in H or up to 15% more, and it is the highest anywhere in the calculation. It is a sharp point there, which exaggerates it, but look there first if L breaks.
+So 30° is not a hard limit, but further forward something else gives. *Rear corner* and *foot of the ear* are the highest stresses there, for the same force on the lid opened too far, compared with the version that broke:
 
-The stresses are calculated with 3D finite elements, for solid material without friction, and not tested. They only compare versions. For H they put the highest stress at the foot of the ear and the tip of the hollow, not at the corner that broke: that one is loaded mostly in shear along the print's layers, which are weaker than solid material. The script is not kept here. The hold did not foresee the break either: it takes the ears as rigid.
+| slot | insertion | rear corner of the slot | foot of the ear | flat on the knuckle | flats overhang | hold closed | hold open |
+|---|---|---|---|---|---|---|---|
+| 10° back (broke) | 55° | | | none | 45° | 2.7 mm | 2.6 mm |
+| 20° forward | 25° | 55 to 60% less | 35% less | 0.1 mm | 45° | 0.7 mm | over 4 mm |
+| **30° forward (L)** | 15° | **70% less** | **40% less** | 0.4 mm | 45° | 0.4 mm | 5.8 mm |
+| 35° forward | 10° | | | 0.6 mm | 45° | 0.3 mm | 5.8 mm |
+| 40° forward | 15° | 80% less | 45% less | 0.8 mm | 55° | 0.4 mm | 5.8 mm |
+| 45° forward | 15° | | | 1.1 mm | 60° | 0.4 mm | 5.8 mm |
+| 60° forward | 55° | over 80% less | half | none, but both cutouts | 65° | 2.7 mm | 5.4 mm |
+
+- **30° is the furthest that prints as well as the version that broke** and still holds the closed lid by more than the snap of 0.2 mm. At 35° only 0.3 mm is left; beyond that the flats overhang more than 45°.
+- **What L gives up is the hold when closed:** 0.4 mm instead of 2.7. The closed lid is only 15° from where it goes on, so a hard pull up at the hinges can unsnap it.
+- **The snap** takes about 10% more force and strain than before: the rear half of the ear does more of the bending.
+- **Put the lid on while the case is empty.** It goes on nearly closed and 30° forward of straight down, so some of the tools are in its way. Once on, it turns freely with all tools in.
+- **The tip of the hollow** has the highest stress in the calculation, about the same as before. It is a sharp point there, which exaggerates it, but look there first if L breaks.
+
+The stresses are calculated with 3D finite elements, for solid material without friction, and not tested. They only compare versions. For the one that broke they put the highest stress at the foot of the ear and the tip of the hollow, not at the corner that broke: that one is loaded mostly in shear along the print's layers, which are weaker than solid material. The script is not kept here. The hold did not foresee the break either: it takes the ears as rigid.
 
 ## How the angles were chosen
 
@@ -97,18 +104,13 @@ Requirements: the slot is hidden when closed, and the lid opens 95° to 120° (m
 
 | at 105° | slot | insertion | bevel lid / bottom | flats overhang | slot seen | hold closed | hold open | ears steeper than 60° |
 |---|---|---|---|---|---|---|---|---|
-| G even bevels | 8° back | 53° | 52.5° / 52.5° | 45° | 0.21 mm | 2.7 mm | 2.7 mm | 0 mm² |
-| H (broke) | 10° back | 55° | 45° / 60° | 45° | 0 | 2.7 mm | 2.6 mm | 0 mm² |
-| I | 15° back | 55° | 40° / 65° | 40° | 0 | 2.7 mm | 2.6 mm | 3 mm² |
-| J | 25° back | 55° | 30° / 75° | 30° | 0 | 2.7 mm | 2.5 mm | 9 mm² |
-| **L (chosen)** | 60° forward | 55° | 52.5° / 52.5° | 65° | 0 | 2.7 mm | 5.4 mm | 0 mm² |
+| G | 8° back | 53° | 52.5° / 52.5° | 45° | 0.21 mm | 2.7 mm | 2.7 mm | 0 mm² |
+| **L (chosen)** | 30° forward | 15° | 52.5° / 52.5° | 45° | 0 | 0.4 mm | 5.8 mm | 0 mm² |
 
-![The five versions](case/hinge_test_flats/picks.png)
+![Both versions](case/hinge_test_flats/picks.png)
 
-All five pass every check. L has warnings for the overhang of its slots and flats, and a notch of 1.2 mm in the lid's rear wall; the others need none. The 0.21 mm of G is a glimpse through the gap between lid and ear.
+Both pass every check and need no notches. The 0.21 mm of G is a glimpse through the gap between lid and ear.
 
-- **A flatter lid bevel** lets the slot lean further back. That lowers the overhang of the flats and hides the slot better, but the hold stays the same: at 105° it balances at about 55° insertion.
-- The bottom's bevel gets steeper by as much, and with it the underside of the ears: harder to print.
 - **Narrower flats are ruled out.** They would raise the closed hold to about 3.5 mm, with a thinner cone.
 - **Hiding the slot** also limits the insertion angle, to 70° to 80° at any opening angle: beyond that the lid's pocket uncovers the slot.
 - **Closed hold** stops growing at about 60° insertion; after that only a narrower slot helps. The thinner cone is weaker, which the hold does not show.
@@ -124,8 +126,8 @@ All five pass every check. L has warnings for the overhang of its slots and flat
 | `hinge.py`: 9 mm, slot at the rear, lid in at 80° | yes | snapped together well |
 | `hinge_c_ears.py`: open C-shaped ears, nine variants from `hinge_variants.py` | yes | all snapped, but the ears printed badly and looked bad |
 | Closed 9 mm ears, slot straight up, lid in at 45° (`six_pairs.stl`) | no result yet | replaced by the 8 mm version |
-| `hinge_flats.py`, version H: slot 10° backward | yes | forced past its stop, the slots' rear corners broke |
-| `hinge_flats.py`, version L: slot 60° forward, the current design | no | passes all checks in the model |
+| `hinge_flats.py` with the slot 10° backward and uneven bevels | yes | forced past its stop, the slots' rear corners broke |
+| `hinge_flats.py`, version L: slot 30° forward, the current design | no | passes all checks in the model |
 
 ## Second option: a hinge that sticks out behind
 
@@ -275,7 +277,7 @@ Model in `latch_catch.py`: the latch with flexing ears, plus teeth and a catch. 
 
 ## Next
 
-1. Print the flush hinge's new test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`. Look at the slots' ceilings and at the cones' flats that faced down, feel how hard it snaps, and break it the same way as version H.
+1. Print the flush hinge's new test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`. Break it the same way as the last one, and also try whether the closed lid holds well enough.
 2. Print the latch's three test pieces, from `case/latch_catch/`, and tune the click.
 3. Then print the whole case, from `case/full/`: three of these hinges and one latch. It is built by `full_case.py` ([README](README.md#the-whole-case)).
 

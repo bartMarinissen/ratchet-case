@@ -120,7 +120,7 @@ Rim and ledge end at the hinges' axis. Around the rear corners the line would ha
 
 ![The bottom from above](case/grid/top.png)
 
-**Snap the lid on before the tools go in**: it goes on from the front, only 30° down, so tools near the hinges would be in its way. In front of each hinge the bottom has a groove for that; the right one cuts 0.8 mm deep into the rim of the extender's pocket.
+**Put the lid on while the case is empty.** It goes on nearly closed, at 15°, and 30° forward of straight down: some of the tools would be in its way.
 
 **Clearances**
 

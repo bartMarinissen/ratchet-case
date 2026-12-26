@@ -1,4 +1,4 @@
-"""Versions that open to 105 degrees, by the bevel of the lid: picks.png.
+"""Versions with even bevels that open to 105 degrees: picks.png.
 
   uv run hinge_picks.py       holds and all checks of hinge_flats.py, and a drawing
 """
@@ -16,11 +16,8 @@ from hinge_shapes import turn
 from hinge_sweep import Row, case
 
 PICKS = {
-    "G lid bevel 52.5° (even)": Idea(slot_lean=-8, insertion_angle=53, open_angle=105, bevel_shift=0),
-    "H lid bevel 45°": Idea(slot_lean=-10, insertion_angle=55, open_angle=105, bevel_shift=7.5),
-    "I lid bevel 40°": Idea(slot_lean=-15, insertion_angle=55, open_angle=105, bevel_shift=12.5),
-    "J lid bevel 30°": Idea(slot_lean=-25, insertion_angle=55, open_angle=105, bevel_shift=22.5),
-    "L lid bevel 52.5° (even)": Idea(slot_lean=60, insertion_angle=55, open_angle=105, bevel_shift=0),
+    "G": Idea(slot_lean=-8, insertion_angle=53, open_angle=105, bevel_shift=0),
+    "L (chosen)": Idea(slot_lean=30, insertion_angle=15, open_angle=105, bevel_shift=0),
 }
 
 
