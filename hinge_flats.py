@@ -42,9 +42,10 @@ class Hinge:
     ear_width: float = 5.0          # along the axis, each
     # Movement
     open_angle: float = 105         # the bevelled rear edges then meet and stop the lid
-    bevel_shift: float = 7.5        # degrees the lid is bevelled less than half of that, and the bottom more
+    bevel_shift: float = 0          # degrees the lid is bevelled less than half of that, and the bottom more
     insertion_angle: float = 55     # lid angle at which the cones fit the slots
-    slot_lean: float = -10          # how far the slots lean forward from straight up; negative: backward
+    slot_lean: float = 60           # how far the slots lean forward from straight up; negative: backward.
+                                    # At 65 their lower side is level with the top of the body
     # Snap
     flats_overlap: float = 0.2      # squeeze across the flats just before home
     flats_travel: float = 3.3       # distance from home where that squeeze starts
@@ -198,9 +199,15 @@ class Hinge:
         pass bevel=False, or it cuts into the first."""
         m = m - self.bevel(-1) if bevel else m
         r = self.radius
-        knuckle = rod(self.knuckle_r + self.radial_gap, -self.x_ear, self.x_ear)
         space = both(box(self.x_ear, self.x_end, -r, r + 5, -self.foot, r + 5))
-        return m - Manifold.batch_hull([knuckle, self.along_slot(knuckle, 15)]) - space + self.ears
+        return m - self.groove - space + self.ears
+
+    @cached_property
+    def groove(self) -> Manifold:
+        """Room for the knuckle, also on its way in: with slots that lean far forward it
+        runs on in front of the hinge, getting shallower."""
+        knuckle = rod(self.knuckle_r + self.radial_gap, -self.x_ear, self.x_ear)
+        return Manifold.batch_hull([knuckle, self.along_slot(knuckle, 15)])
 
     def cut_lid(self, m: Manifold, bevel: bool = True) -> Manifold:
         """Closed lid with this hinge worked in; see cut_bottom()."""
@@ -339,7 +346,9 @@ def check(h: Hinge) -> list[Check]:
     add("slot hidden when closed", (h.slot() ^ seen).volume() < 1e-3, "none of it may show in the open rear bevel")
     # Not the round underside of the ears themselves, which leans up to the bottom's bevel.
     steep = overhang(h.ears.trim_by_plane((0, 0, 1), -0.7 * h.radius))
-    add("slots print without support", steep < 0.05, f"{steep:.2f} mm2 leans more than 45 deg")
+    # Nothing starts in the air, but at 60 degrees layers of 0.2 mm reach up to 0.46 mm past the one below.
+    out.append(Check("slots print without support", True if steep < 0.05 else None if abs(h.slot_lean) <= 65 else False,
+                     f"{steep:.2f} mm2 leans more than 45 deg, the slots {abs(h.slot_lean):g}"))
     out.append(Check("flats print without support", True if h.flat_lean <= 46 else None,
                      f"they lean {h.flat_lean:g} deg (slot_lean + insertion_angle)"))
     return out

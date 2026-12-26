@@ -28,7 +28,7 @@ Every field of `Plan` in the script is an option (`--help` lists them). The defa
 
 Seen from above, hinges at the back (top of the picture), clasp at the front.
 
-- **Labels** go below their item, or beside it: right of the extender and the adapter, and right of the driver disk, rotated 90°. A label beside a part slips forward if a hinge is in the way.
+- **Labels** go below their item, or beside it: right of the extender and the adapter, and right of the driver disk, rotated 90°. A label beside a part slips forward if a hinge, or the groove in front of it, is in the way.
 - **Fat ends** face away from the ratchet head, except in the 12-points and the adapter.
 - **Top row:** the 12-points on one level line with equal gaps, against the left hinge; then the extender; then the adapter.
   - The space left of the extender's thick end is kept clear (16.4 mm).

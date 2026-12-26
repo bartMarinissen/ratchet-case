@@ -400,8 +400,19 @@ def check(c: Case) -> list[Check]:
         ring = [c.from_hinge(both(rod(h.cone_r + 0.2, h.x_knuckle, h.x_knuckle + 4)), x) for x in c.hinge_xs]
         body = c.to_hinge(lid - union(ring))
         there = turn(body, h.insertion_angle)
-        hit = max((c.from_hinge(h.along_slot(there, float(d))) ^ kept).volume() for d in np.arange(0, 14, 0.5))
-        return [Check(f"lid goes on at {h.insertion_angle:g} deg", hit < 0.1, f"{hit:.2f} mm3 in the way, cones left out")]
+        way = [c.from_hinge(h.along_slot(there, float(d))) for d in np.arange(0, 14, 0.5)]
+        hit = max((m ^ (bottom + labels)).volume() for m in way)
+        out = [Check(f"lid goes on at {h.insertion_angle:g} deg", hit < 0.1, f"{hit:.2f} mm3 in the way, cones left out")]
+        tools = [t.name for t in c.tools if max((m ^ t.real).volume() for m in way) > 0.1]
+        out.append(Check("it also does with the tools in", None if tools else True, f"in the way: {', '.join(tools) or 'nothing'}"))
+        return out
+
+    def grooves() -> list[Check]:
+        """The knuckles' way in, in front of the hinges; it may cut a little off the rim of a pocket."""
+        cut = [(-(t.void ^ c.from_hinge(h.groove, x)).bounding_box()[2], t.name) for t in c.tools for x in c.hinge_xs
+               if (t.void ^ c.from_hinge(h.groove, x)).volume() > 1e-3]
+        deep, where = max(cut, default=(0.0, "none"))
+        return [Check("grooves in front of the hinges miss the pockets", None if 0 < deep < 1.5 else not cut, f"{deep:.2f} mm deep into the rim: {where}")]
 
     def latching() -> list[Check]:
         part, on = l.latch, c.to_latch(lid)
@@ -421,7 +432,10 @@ def check(c: Case) -> list[Check]:
     def walls() -> list[Check]:
         low = {t.name: t.void for t in c.tools} | {"finger cutout": c.finger_cut}
         out = []
-        for name, voids, block, half, least in (("bottom", low, c.blocks[0], c.plain[0], c.wall), ("lid", c.lid_voids, c.blocks[1], c.plain[1], c.lid_wall)):
+        # Without the grooves, which have a check of their own.
+        filled = c.plain[0] + (union([c.from_hinge(h.groove, x) for x in c.hinge_xs]) ^ c.blocks[0]
+                               ^ box(-c.length, c.length, 0, c.axis_y - h.radius - h.radial_gap, -99, 0))
+        for name, voids, block, half, least in (("bottom", low, c.blocks[0], filled, c.wall), ("lid", c.lid_voids, c.blocks[1], c.plain[1], c.lid_wall)):
             sign = -1 if name == "bottom" else 1
             here = {k: v.trim_by_plane((0, 0, sign), c.air if sign > 0 else 0) for k, v in voids.items()}
             gap, where = thinnest(here)
@@ -459,7 +473,7 @@ def check(c: Case) -> list[Check]:
         return out
 
     with ThreadPoolExecutor(4) as pool:
-        jobs = [pool.submit(f) for f in (solids, convex, tools, swing, clearances, straight, going_on, latching, walls, rims, label_gaps, printing)]
+        jobs = [pool.submit(f) for f in (solids, convex, tools, swing, clearances, straight, going_on, grooves, latching, walls, rims, label_gaps, printing)]
         return [one for job in jobs for one in job.result()]
 
 
