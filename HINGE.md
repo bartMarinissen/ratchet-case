@@ -31,17 +31,18 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 | Cones | 89° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
 | Opening angle | 105° |
 | Rear bevels | even, 52.5° on lid and bottom |
-| Slot angle | 30° forward |
-| Insertion angle | 25° |
+| Slot angle | 25° forward |
+| Slot width | 2.9 to 3.0 mm: 44° of the ear's outside, 59° of the edge of the hollow |
+| Insertion angle | 30° |
 | Overhang of the flats | 55°, lid printed upside down |
-| Flat on the knuckle | 0.4 mm deep, along the slot; follows from the slot angle |
+| Flat on the knuckle | 0.2 mm deep, along the slot; follows from the slot angle |
 
 ## Break test: the slot moved forward
 
 Of all ways to force the hinge, opening the lid too far is the weakest. In the version that was printed (slot 10° backward, bevels 45° and 60°) that broke the rear corners of the slots.
 
 - **Why there:** the lid then turns on the outer edge of its rear bevel, which pulls the cones out square to the bevels: to the rear and 30° up in that version. The slot's rear corner was only 22° further round the ear, and the edge of the cone reached 5° past it.
-- **Slot forward:** in version L that corner is 55° from the pull, and the edge of the cone stays 35° short of it.
+- **Slot forward:** in version L that corner is 50° from the pull, and the edge of the cone stays 20° short of it.
 - **Even bevels:** the closed lid hides a forward slot anyway, so the bevels need not differ. The lid now turns on an edge further from the axis, 6.6 mm instead of 5.7, so the same force on the lid pulls 14% less on the hinges.
 - **Hold when closed matters less** than was thought before, so the insertion angle can be small.
 
@@ -52,40 +53,42 @@ A slot that leans forward can ask for two cutouts to get the lid on. Both are ug
 - **Openings in the lid's rear wall,** above the ears. They are needed once slot angle + insertion angle passes 103° ([below](#first-comparison-even-bevels)). In L that is 55°.
 - **A groove in the bottom,** in front of the hinge, where the round knuckle comes in. Any forward slot needs one, longer the further it leans. L has a flat on the knuckle instead (`Hinge.knuckle`), parallel to the slot. It just passes the edge there, with 0.1 mm of room (`way_in_gap`). It is on the inside when closed, and faces up when the lid is open.
 
-So 30° is not a hard limit, but further forward something else gives. *Rear corner* and *foot of the ear* are the highest stresses there, for the same force on the lid opened too far, compared with the version that broke:
+So neither cutout sets a hard limit, but further forward something else gives. *Rear corner* and *foot of the ear* are the highest stresses there, for the same force on the lid opened too far, compared with the version that broke:
 
 | slot | insertion | rear corner of the slot | foot of the ear | flat on the knuckle | flats overhang | hold closed | hold open |
 |---|---|---|---|---|---|---|---|
 | 10° back (broke) | 55° | | | none | 45° | 2.7 mm | 2.6 mm |
-| 20° forward | 25° | 55 to 60% less | 35% less | 0.1 mm | 45° | 0.7 mm | over 4 mm |
-| **30° forward (L)** | 25° | **70% less** | **40% less** | 0.4 mm | 55° | 0.8 mm | 5.8 mm |
+| 20° forward | 35° | 55 to 60% less | 30% less | 0.1 mm | 55° | 1.3 mm | over 4 mm |
+| **25° forward (L)** | 30° | **60 to 65% less** | **35% less** | 0.2 mm | 55° | 1.0 mm | over 4 mm |
+| 30° forward | 25° | 70% less | 40% less | 0.4 mm | 55° | 0.8 mm | 5.8 mm |
 | 35° forward | 10° | | | 0.6 mm | 45° | 0.3 mm | 5.8 mm |
 | 40° forward | 15° | 80% less | 45% less | 0.8 mm | 55° | 0.4 mm | 5.8 mm |
 | 45° forward | 15° | | | 1.1 mm | 60° | 0.4 mm | 5.8 mm |
 | 60° forward | 55° | over 80% less | half | none, but both cutouts | 65° | 2.7 mm | 5.4 mm |
 
-- **Why not further than 30°:** the hold when closed comes from the insertion angle, and the overhang of the flats is slot angle + insertion angle. So each degree further forward costs a degree of one or the other: 40° forward holds half as much as L at the same overhang. The flat on the knuckle doubles too.
-- **What L gives up is the hold when closed:** 0.8 mm instead of 2.7. The closed lid is only 25° from where it goes on, so a hard pull up at the hinges can unsnap it.
+- **Why not further than 25°:** the hold when closed comes from the insertion angle, and the overhang of the flats is slot angle + insertion angle. So each degree further forward costs a degree of one or the other: 40° forward holds less than half as much as L at the same overhang. The flat on the knuckle grows too. The other way, 20° forward holds a bit more, and takes a bit less stress off the corner that broke.
+- **What L gives up is the hold when closed:** 1.0 mm instead of 2.7. The closed lid is only 30° from where it goes on, so a hard pull up at the hinges can unsnap it.
 - **The snap** takes about 10% more force and strain than before: the rear half of the ear does more of the bending.
-- **Put the lid on while the case is empty.** It goes on nearly closed and 30° forward of straight down, so some of the tools are in its way. Once on, it turns freely with all tools in.
+- **Put the lid on while the case is empty.** It goes on nearly closed and 25° forward of straight down, so some of the tools are in its way. Once on, it turns freely with all tools in.
 - **The tip of the hollow** has the highest stress in the calculation, about the same as before. It is a sharp point there, which exaggerates it, but look there first if L breaks.
 
 ### Hold when closed, by the tilt of the flats
 
-With the slot at 30° forward, only the insertion angle is left to choose. It sets how far the cones' flats tilt when the lid is closed, and with that both the hold and the overhang. *Reach* is how far a 0.2 mm layer of the cones sticks out past the one below, at worst.
+With the slot at 25° forward, only the insertion angle is left to choose. It sets how far the cones' flats tilt when the lid is closed, and with that both the hold and the overhang. *Reach* is how far a 0.2 mm layer of the cones sticks out past the one below, at worst.
 
 | insertion | flats overhang | reach | hold closed | hold open | opening in the lid's rear wall |
 |---|---|---|---|---|---|
-| 15° | 45° | 0.34 mm | 0.4 mm | 5.8 mm | none |
-| **25° (L)** | 55° | 0.38 mm | 0.8 mm | 5.8 mm | none |
-| 30° | 60° | 0.47 mm | 1.0 mm | 5.8 mm | none |
-| 40° | 70° | 0.70 mm | 1.6 mm | 5.8 mm | none |
-| 75° | 75°, the other way | 1.06 mm | 2.8 mm | 2.0 mm | 0.2 mm |
-| 105° | 45°, the other way | 0.34 mm | not worked out | none | 4.7 mm |
+| 20° | 45° | 0.34 mm | 0.5 mm | over 4 mm | none |
+| **30° (L)** | 55° | 0.38 mm | 1.0 mm | over 4 mm | none |
+| 35° | 60° | 0.47 mm | 1.3 mm | over 4 mm | none |
+| 45° | 70° | 0.70 mm | 2.1 mm | over 4 mm | none |
+| 80° | 75°, the other way | 1.06 mm | 2.8 mm | 1.5 mm | 0.2 mm |
+| 105° | 50°, the other way | 0.37 mm | not worked out | none | 3.6 mm |
 
-- **25° costs little:** twice the hold of 15°, for flats that lean 55°. The stress when the lid is opened too far stays the same. If the flats print cleanly, 30° is the next step; if they do not, go back to 15°. Only the lid changes: the bottom is the same for 15° and 25°.
-- **Tilting the flats the other way does not work.** At 45° they line up with the slot at 105°, where the lid is fully open: it would come off just where it gets forced. The lid would also need large openings in its rear wall again. Tilts in between print worse.
-- **Slot and flats 0.4 mm off-centre** would add another 0.2 mm of hold. Not used: it moves the slot's rear corner back towards the pull that broke it.
+- **Where the hold comes from:** the cone is as wide as the slot, 58°. So only with an insertion angle of about 60° is a closed cone completely past the slot; at 30° half of it still lies in front of it.
+- **30° costs little:** twice the hold of 20°, for flats that lean 55°. If the flats print cleanly, 35° is the next step; if they do not, go back to 20°. Only the lid changes: the bottom does not depend on the insertion angle.
+- **Tilting the flats the other way does not work.** At 50° they line up with the slot at 105°, where the lid is fully open: it would come off just where it gets forced. At 45° they never line up, so the lid would not go on. It would also need large openings in its rear wall again. Tilts in between print worse.
+- **Slot and flats 0.4 mm off-centre** would add about 0.2 mm of hold. Not used: it moves the slot's rear corner back towards the pull that broke it.
 
 The stresses are calculated with 3D finite elements, for solid material without friction, and not tested. They only compare versions. For the one that broke they put the highest stress at the foot of the ear and the tip of the hollow, not at the corner that broke: that one is loaded mostly in shear along the print's layers, which are weaker than solid material. The script is not kept here. The hold did not foresee the break either: it takes the ears as rigid.
 
@@ -123,7 +126,7 @@ Requirements: the slot is hidden when closed, and the lid opens 95° to 120° (m
 | at 105° | slot | insertion | bevel lid / bottom | flats overhang | slot seen | hold closed | hold open | ears steeper than 60° |
 |---|---|---|---|---|---|---|---|---|
 | G | 8° back | 53° | 52.5° / 52.5° | 45° | 0.21 mm | 2.7 mm | 2.7 mm | 0 mm² |
-| **L (chosen)** | 30° forward | 25° | 52.5° / 52.5° | 55° | 0 | 0.8 mm | 5.8 mm | 0 mm² |
+| **L (chosen)** | 25° forward | 30° | 52.5° / 52.5° | 55° | 0 | 1.0 mm | over 4 mm | 0 mm² |
 
 ![Both versions](case/hinge_test_flats/picks.png)
 
@@ -145,7 +148,7 @@ Both pass every check and need no notches; L has a warning for the overhang of i
 | `hinge_c_ears.py`: open C-shaped ears, nine variants from `hinge_variants.py` | yes | all snapped, but the ears printed badly and looked bad |
 | Closed 9 mm ears, slot straight up, lid in at 45° (`six_pairs.stl`) | no result yet | replaced by the 8 mm version |
 | `hinge_flats.py` with the slot 10° backward and uneven bevels | yes | forced past its stop, the slots' rear corners broke |
-| `hinge_flats.py`, version L: slot 30° forward, the current design | no | passes all checks in the model, with a warning for flats that lean 55° |
+| `hinge_flats.py`, version L: slot 25° forward, the current design | no | passes all checks in the model, with a warning for flats that lean 55° |
 
 ## Second option: a hinge that sticks out behind
 
