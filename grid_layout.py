@@ -33,7 +33,8 @@ class GridPlan:
     cells_y: int = 2
     wall: float = 1.5           # least material between voids
     label_gap: float = 0.47     # around labels; with more, the imperial sockets do not fit in a row
-    name_gap: float = 1.5       # between disk or extender and the label behind it
+    name_gap: float = 1.5       # between the extender and the label behind it
+    disk_name_gap: float = 1.0  # the same for the disk: 15/32 and 1/2 are close behind it
     adapter_room: float = 0.5   # extra between it and the ratchet's head, for a thicker wall in the lid
     adapter_down: float = 3.0   # its label is this much in front of its middle
     text: float = 4.0           # font size
@@ -57,7 +58,7 @@ class GridPlan:
     twelve_gap: float = 2.0     # between the 12-points
     imperial_pairs: int = 5     # this many columns of two imperial sockets, left of the largest ones
     stack_room: float = 0.65    # extra between the shaft and those
-    disk_room: float = 0.5      # extra between shaft and disk, for a thicker wall in the lid
+    disk_room: float = 0.4      # extra between shaft and disk, for a thicker wall in the lid
     cut_room: float = 2.1       # extra in front of and behind the finger cutout, for round rims
     middle_hinge: float = 0.0   # moved this far to the right
 
@@ -185,9 +186,9 @@ def build(p: GridPlan) -> Layout:
         t = t.at(0, back - 25 - t.bounds[3])
         return t.at(0, s.up([t], behind))
 
-    def behind_of(b: tuple[float, float, float, float]) -> tuple[float, float]:
+    def behind_of(b: tuple[float, float, float, float], gap: float) -> tuple[float, float]:
         """Middle of a label behind something with these bounds."""
-        return (b[0] + b[2]) / 2, b[3] + p.name_gap + s.size("d")[1] / 2
+        return (b[0] + b[2]) / 2, b[3] + gap + s.size("d")[1] / 2
 
     # In front the large metric sockets, in line along the shaft, which takes them over the clasp.
     large, small = inv.METRIC_6PT[:p.metric_big], inv.METRIC_6PT[p.metric_big:]
@@ -264,7 +265,7 @@ def build(p: GridPlan) -> Layout:
         assert disk.bounds[0] > left, "nothing left of the disk"
     space = solid(metric[-1]).bounds[2] + p.wall - (disk.bounds[0] - p.label_gap)
     disk = disk.at((space - solid(disk).bounds[2] + solid(disk).bounds[0]) / 2 - p.label_gap, 0)
-    disk = s.labelled(disk, "driver disk", *behind_of(solid(disk).bounds))
+    disk = s.labelled(disk, "driver disk", *behind_of(solid(disk).bounds, p.disk_name_gap))
 
     # The extender right of those, behind the ratchet's head, with its thick end in front of the right hinge.
     thick, high = e["female_len"] + CLR / 2, e["female_od"] + CLR
@@ -272,7 +273,7 @@ def build(p: GridPlan) -> Layout:
     lying = stepped(0, long - thick, e["shaft_dia"] + CLR, thick, high)
     extender = to_the_back(Thing("extender", lying).at(right - long, 0))
     thin = solid(extender).intersection(box(0, 0, right - thick - 1, p.depth)).bounds
-    extender = s.labelled(extender, "extender", *behind_of(thin))
+    extender = s.labelled(extender, "extender", *behind_of(thin, p.name_gap))
 
     # 12-points behind the metric block.
     twelve: list[Thing] = []

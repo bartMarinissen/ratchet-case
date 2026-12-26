@@ -1,8 +1,8 @@
 """Air between lid and bottom, and a shadow line around the front and the sides.
 
 The lid has a rim, thin at its end, that reaches down in front of a ledge around the bottom and ends just above it.
-The halves only touch at two pads beside the latch, and at the hinges. In the lid, walls remain around the hinges, behind
-the latch and along the rear bevel; they end just above the bottom.
+The halves only touch at two pads beside the latch, and at the hinges. In the lid, walls remain around the hinges and
+along the rear bevel; they end just above the bottom.
 
 Rim and ledge end at the hinges' axis: what is behind it goes down when the lid opens.
 
@@ -50,8 +50,7 @@ class ShadowLine:
         # The front of the hinges' recesses.
         front = c.axis_y - h.radius - h.radial_gap
         wide = h.x_end + self.behind
-        keep = [box(-w - self.pad, w + self.pad, -1, deep + self.behind, self.near, self.air),
-                both(box(w, w + self.pad, -1, self.pad_end, 0, self.air)),
+        keep = [both(box(w, w + self.pad, -1, self.pad_end, 0, self.air)),
                 box(-x, x, c.axis_y - self.behind, far, self.near, self.air),
                 *(box(at - wide, at + wide, front - self.behind, far, self.near, self.air) for at in c.hinge_xs)]
         # The parts of hinges and latch in their recesses stay as they are.
