@@ -66,10 +66,11 @@ def pictures(c: Case, places: list[tuple[str, float]], out: Path) -> None:
     opened = c.opened(c.lid, c.hinge.open_angle - 1)
     swung = c.opened(c.from_latch(turn(c.latch.latch, 20)), c.hinge.open_angle - 1)
     tools = [(t.real, TOOL) for t in c.tools]
+    labels = c.labels.translate((0, 0, 0.05))       # or they are lost in the face they are flush with
     fig, axes = plt.subplots(2, 2, figsize=(22, 17))
     render(axes[0, 0], "Closed", [(c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)], 15, 28)
-    render(axes[0, 1], "Open, with the tools in", [(c.bottom, BOX), (opened, LID), (swung, LATCH), (c.labels, INK), *tools], 38, 20)
-    render(axes[1, 0], "Bottom and labels, as printed", [(c.bottom, BOX), (c.labels, INK)], 65, 0)
+    render(axes[0, 1], "Open, with the tools in", [(c.bottom, BOX), (opened, LID), (swung, LATCH), (labels, INK), *tools], 38, 20)
+    render(axes[1, 0], "Bottom, with its labels engraved" if c.engraved else "Bottom and labels, as printed", [(c.bottom, BOX), (labels, INK)], 65, 0)
     render(axes[1, 1], "Lid, as printed", [(c.lid.rotate((180, 0, 0)), LID)], 65, 0)
     fig.tight_layout()
     fig.savefig(out / "case.png", dpi=80)

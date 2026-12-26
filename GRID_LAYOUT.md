@@ -27,10 +27,10 @@ Layout:
 - Metric and imperial are separated, and like sizes sit together. Which goes where is open.
 - Sizes follow a logical progression by position: within a subseries, and ideally within the entire series.
 - Subseries form straight lines or rectangles. Lines may slant.
-- Labels have the same orientation within a series.
+- Labels have the same orientation within a series. They are laser engraved, but count in the layout and its checks like everything else.
 - Everything weakly tries to be visually aligned, and centred in the space it has.
 - The driver disk stands upright to save space.
-- There is clear space beyond the thick end of the extender, to grab it. The extender fits well near the hinges.
+- There is clear space beyond the thick end of the extender, to grab it. At the edge of the case that is a given: half of it sticks out above the bottom, and next to it there is only open air. The extender fits well near the hinges.
 - The ratchet has a finger cutout. Its rims are rounded for comfort, not for space.
 
 Case:
@@ -42,11 +42,6 @@ Case:
 - The ledge of 1.2 mm and the lip of 0.8 mm are the smallest comfortable sizes.
 
 Chosen margins, which can change: 1.6 mm between the voids and the ledge, 2.5 mm of air between the halves.
-
-Not done yet:
-
-- The thick end of the extender has no space to grab it: it is 2.8 mm from the side of the case.
-- The labels will be laser engraved. The model still has them as inlays, 0.8 mm deep.
 
 ## Arrangement
 
@@ -99,7 +94,7 @@ Sockets stick out 2 mm less than in the larger case (`grab`). How much wider the
 
 ![The case](case/grid/case.png)
 
-`grid_case.py` builds it with the hinges, latch and checks of `full_case.py`, and writes `bottom.stl`, `labels.stl`, `lid.stl` and `latch.stl` to `case/grid/`. Print them as those of [the larger case](README.md#the-whole-case).
+`grid_case.py` builds it with the hinges, latch and checks of `full_case.py`, and writes `bottom.stl`, `lid.stl`, `latch.stl` and `labels.svg` to `case/grid/`. Print them as those of [the larger case](README.md#the-whole-case).
 
 ```
 uv run --all-groups grid_case.py            # build and check
@@ -111,7 +106,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit: 8.1 mm on the upright edges (the outer hinges), 12.2 around the underside (the latch's teeth) and 6.4 around the top (the extender).
 
-**The labels are flush** with the bottom's face and 0.8 mm deep, so the lid has no relief over them.
+**The labels are laser engraved,** so the bottom is printed with a smooth face and the lid has no relief over them. `labels.svg` has them as filled outlines in mm, seen from above, on a page of 251.5 × 83.5 mm. The red outline of the case is only there to line them up; do not engrave it. The ears of the hinges stand 4 mm above the face that is engraved. Not tried yet.
 
 **Air and a shadow line** (`shadow_line.py`). Between the faces of the halves there is 2.5 mm of air. Along the front and the sides, the lid has a rim that reaches down in front of a ledge around the bottom. The halves only touch at two pads of 9 mm wide beside the latch, and at the hinges, so a print that is slightly warped still closes.
 

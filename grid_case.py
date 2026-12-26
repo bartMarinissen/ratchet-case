@@ -1,6 +1,6 @@
 """The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built as in full_case.py.
 
-  uv run --all-groups grid_case.py              build, check and export to case/grid/
+  uv run --all-groups grid_case.py              build, check and export to case/grid/, with the labels to engrave as labels.svg
   uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png and top.png
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
@@ -9,6 +9,7 @@ Same hinges and latch, a higher bottom and lid, lower sockets, thinner walls, sm
 import sys
 from dataclasses import dataclass, field
 from functools import cached_property
+from html import escape
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +45,8 @@ class GridCase(Case):
     pillow_bottom: float = 4.0
     round_lid: float = 4.0
     pillow_lid: float = 4.0
-    text_proud: float = 0.0         # flush
+    engraved: bool = True           # with a laser; they still have their place in the layout and the checks
+    text_proud: float = 0.0
     relief: float = 0.0
     finger_in_lid: bool = False
     lead_in: float = 1.0
@@ -173,6 +175,26 @@ def check_air(c: GridCase) -> list[Check]:
     return out
 
 
+def write_labels(c: GridCase, path: Path) -> None:
+    """The labels as filled outlines in mm, seen from above, on a page as large as the case. The outline of the
+    case is there to line them up, in a layer and a colour of its own; it is not to be engraved."""
+    def outline(s: CrossSection) -> str:
+        return " ".join("M" + " L".join(f"{x + c.length / 2:.3f},{c.depth - y:.3f}" for x, y in p) + " Z" for p in s.to_polygons())
+    text = c.labels.slice(-0.1)
+    paths = []
+    for name, x0, y0, x1, y1 in c.label_boxes:
+        one = text ^ CrossSection.square((x1 - x0 + 0.4, y1 - y0 + 0.4)).translate((x0 - 0.2, y0 - 0.2))
+        assert one.area() > 0, name
+        paths.append(f'    <path d="{outline(one)}"><title>{escape(name)}</title></path>')
+    layer = 'inkscape:groupmode="layer" inkscape:label'
+    path.write_text("\n".join([
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
+        f'width="{c.length:g}mm" height="{c.depth:g}mm" viewBox="0 0 {c.length:g} {c.depth:g}">',
+        f'  <g id="labels" {layer}="labels" fill="#000000" fill-rule="evenodd" stroke="none">', *paths, "  </g>",
+        f'  <g id="outline" {layer}="outline, not to engrave" fill="none" stroke="#ff0000" stroke-width="0.1">',
+        f'    <path d="{outline(c.blocks[0].slice(-9))}"/>', "  </g>", "</svg>", ""]))
+
+
 def draw_top(c: GridCase, path: Path) -> None:
     """The bottom seen from above, like the picture of the layout, but from the finished parts."""
     fig, ax = plt.subplots(figsize=(14, 5.1))
@@ -215,6 +237,7 @@ def main() -> None:
     else:
         case = GridCase()
         make(case, OUT)
+        write_labels(case, OUT / "labels.svg")
         if not show(check_air(case)):
             raise SystemExit("some checks failed")
 

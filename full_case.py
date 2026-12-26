@@ -88,6 +88,7 @@ class Case:
     pillow_bottom: float = 13.0 # up to 23 fits, but looks like a boat's hull
     pillow_lid: float = 7.5     # more would thin the wall at the 5/32 socket's pocket
     bed_overhang: float = 60    # both of these start on the bed at this overhang, not level with it
+    engraved: bool = False      # the labels come later, on the finished bottom: no room for them in it
     text_proud: float = TEXT_PROUD  # how far the labels stick out of the bottom
     relief: float = 0.3         # depth of the lid's relief over them, 0 for none
     relief_margin: float = 0.4  # around them
@@ -317,7 +318,7 @@ class Case:
 
     @cached_property
     def bottom(self) -> Manifold:
-        return self.fitted[0] - union([t.void for t in self.tools] + [self.finger_cut, self.labels])
+        return self.fitted[0] - union([t.void for t in self.tools] + [self.finger_cut] + ([] if self.engraved else [self.labels]))
 
     @cached_property
     def lid(self) -> Manifold:
@@ -471,7 +472,8 @@ def make(c: Case, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     up = (0, 0, c.latch.bottom_height)
     save(c.bottom.translate(up), "bottom.stl")
-    save(c.labels.translate(up), "labels.stl")
+    if not c.engraved:
+        save(c.labels.translate(up), "labels.stl")
     save(c.lid.rotate((180, 0, 0)).translate((0, c.depth, c.latch.lid_height)), "lid.stl")
     latch = c.latch.latch.rotate((90, 0, 0))
     save(latch.translate((0, 0, -latch.bounding_box()[2])), "latch.stl")
