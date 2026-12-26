@@ -9,12 +9,13 @@ Model in `next_test.py`, output in `case/next_test/`. Not printed yet.
 | | On trial | Status |
 |---|---|---|
 | 1 | [The new latch, on a real case with hinges](#1-the-new-latch) | ready to print |
+| 2 | [Spring fingers that keep sockets from rattling](#2-the-spring-fingers) | ready to print |
 
 ## The piece
 
-- A small, solid case of 66 × 40 × 43 mm with two hinges and one latch, the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
+- A small case of 66 × 40 × 43 mm with two hinges, one latch, and pockets for the sockets of 10 and 15 mm. It is solid otherwise. It is the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
 - Only what is on trial differs from that case, and it is set in `next_test.py`.
-- **Print** all three parts as they are in the files, without support: the bottom upright, the lid upside down, the latch on its front and in PETG. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
+- **Print** all three parts as they are in the files, without support: the bottom upright, the lid upside down, the latch on its front. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
 - **Put together:** the latch on the loose lid first, swung inward by 45°. Then the lid on the bottom, opened to 55°, with both hinges in line with their slots.
 
 ## 1. The new latch
@@ -30,6 +31,25 @@ What changed and why is in [HINGE.md](HINGE.md#test-print-of-the-latch-alone). I
 | Do prongs and arms last? | Click it 50 times. Look for white marks on the outer side of the prongs, behind the balls, and on the arms at the V notches | 1.3% stretch in the prongs, about 1.5% strain in the arms | |
 
 **If it is good,** its settings move from `latch_test.py` to the defaults in `latch_catch.py`, and the cases are rebuilt with it. The case that is 24 mm high under the lid is too low for it: the latch would stick out 2.5 mm below.
+
+## 2. The spring fingers
+
+In each pocket four fingers stick out of the wall and press on the outside of the socket. What they look like and why is in [FLEXURE.md](FLEXURE.md). The pockets are those of the real case, 15 mm because it is deeper and has its fingers tilted.
+
+![The fingers in the next test print](case/next_test/fingers.png)
+
+| Question | How to test | Expected from the model | Result |
+|---|---|---|---|
+| Are all eight fingers loose? | Before the first socket goes in: push each one outward with a small screwdriver | 0.2 mm of gap at the sides and in front, 0.5 mm behind. They stick out 0.45 mm and go back flush with the wall | |
+| Do the sockets go in and out easily? | Put them in and take them out with one hand | A light push over the last 5 mm (10 mm) or 11 mm (15 mm). About 0.4 N per finger, so about 0.5 N in all with friction of 0.3 | |
+| Do they still rattle sideways? | Shake the closed case left and right, with one socket at a time | They touch the wall from 1.1 N on: 5 times the weight of the 10 mm socket, but less than twice that of the 15 mm one | |
+| And up and down? | The same, up and down | There is 0.5 mm of room under the lid, and only friction holds them. Enough for the 10 mm socket, hardly for the 15 mm one | |
+| Do the fingers last? | Each socket in and out 50 times. Then leave them in for two weeks, and see how far the fingers still stick out | 0.13% strain with a socket in, 0.29% flush with the wall | |
+| Are the slots clean? | Look into them from above, at the closed upper ends | Bridges of 4.4 mm, less than 1 mm deep | |
+
+**If it is good,** the bottom of `flexure.py` becomes that of `grid_case.py`. **If the 15 mm socket still moves,** heavy sockets need stiffer fingers, or something soft in the lid against moving up and down.
+
+Bottom and lid keep the walls of the real case, with one exception: the 15 mm pocket takes a corner off the lid's walls around the hinges. About 1 mm is left there.
 
 ## Also in this print
 

@@ -75,7 +75,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 - The ceilings of the slots, less than 1 mm deep and 4.4 mm wide, are bridges.
 - The force: stiffness of a print can differ a lot from the 2000 MPa.
 
-A test print of the pockets of 10 and 15 mm would tell.
+The pockets of 10 and 15 mm are in [the next test print](NEXT_TEST.md#2-the-spring-fingers).
 
 ## What was compared
 

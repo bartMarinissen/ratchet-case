@@ -321,6 +321,11 @@ class Case:
         return self.fitted[0] - union([t.void for t in self.tools] + [self.finger_cut] + ([] if self.engraved else [self.labels]))
 
     @cached_property
+    def stiff(self) -> Manifold:
+        """The bottom without what a tool pushes aside."""
+        return self.bottom
+
+    @cached_property
     def lid(self) -> Manifold:
         m = self.relief_margin
         relief = [box(x0 - m, x1 + m, y0 - m, y1 + m, -1, self.relief) for _, x0, y0, x1, y1 in self.label_boxes if self.relief]
@@ -359,7 +364,7 @@ def check(c: Case) -> list[Check]:
         return [Check("swept pieces match the voids", off[0] < 0.02, f"{off[0]:.1%} apart at most: {off[1]}")]
 
     def tools() -> list[Check]:
-        hit = (real ^ (bottom + lid)).volume()
+        hit = (real ^ (c.stiff + lid)).volume()
         return [Check("tools fit in the closed case", hit < 0.05, f"{hit:.3f} mm3 overlap")]
 
     def swing() -> list[Check]:

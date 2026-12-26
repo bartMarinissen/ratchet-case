@@ -49,12 +49,8 @@ class HingeLatchTest(GridCase):
         return Manifold()
 
     @cached_property
-    def bottom(self) -> Manifold:
-        return self.fitted[0]
-
-    @cached_property
-    def lid(self) -> Manifold:
-        return self.fitted[1]
+    def finger_cut(self) -> Manifold:
+        return Manifold()
 
 
 def picture(c: HingeLatchTest, out: Path = OUT) -> None:

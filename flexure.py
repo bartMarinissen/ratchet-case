@@ -209,6 +209,10 @@ class FlexCase(GridCase):
     def bottom(self) -> Manifold:
         return self.slotted + union([finger for f in self.fingers.values() for _, finger in f])
 
+    @cached_property
+    def stiff(self) -> Manifold:
+        return self.slotted
+
     # ------------------------------------------------ what a slot has to stay away from
     @cached_property
     def outside(self) -> Manifold:

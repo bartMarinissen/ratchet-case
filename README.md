@@ -134,7 +134,7 @@ uv run latch_test.py options                        # latches with other prongs,
 uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts
 uv run --all-groups hinge_latch_test.py draw        # picture of it
 uv run --all-groups next_test.py                    # the next test print, see NEXT_TEST.md: three parts
-uv run --all-groups next_test.py draw               # picture of it
+uv run --all-groups next_test.py draw               # pictures of it
 ```
 
 Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/` and `case/next_test/`. To keep a setting, change its default in `Hinge`.
