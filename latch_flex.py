@@ -41,7 +41,6 @@ class FlexLatch(Latch):
     plate: float = 4.7              # as thick as passes the lid's lower corner going on
     length: float = 23
     flex: float = 0.8               # of each ear, at the axis, along it
-    tilt: float = 1.1               # the slots push this much more than flex, as the ear's tilt changes what is left
     ramp: float = 4.0               # distance from home where the ears start to flex
     ear: float = 6.0                # thickness of the ear, along the axis
     leg: float = 4.5                # and of the leg below it
@@ -70,7 +69,7 @@ class FlexLatch(Latch):
     def slots(self) -> Hinge:
         """The hinge whose slots the ears get."""
         # The ear lets go where the ramp meets the hollow's 45 degree side, `flex` before home.
-        crest = self.tilt * self.flex
+        crest = 1.1 * self.flex     # the tilt of the flexing ear takes about a tenth off
         overlap = crest / (1 - crest / self.ramp)
         share = self.snap.slot_share + self.flats_gap / 2 / self.snap.hollow_r
         return replace(self.snap, points_overlap=2 * overlap, points_travel=self.ramp, slot_share=share)
