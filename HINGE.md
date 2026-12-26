@@ -255,7 +255,7 @@ Model in `hinge_latch_test.py`, output in `case/hinge_latch_test/`: bottom, lid 
 
 ## Test print of the latch alone
 
-Model in `latch_test.py`, output in `case/latch_test/`: one bottom, one lid, and four versions of the latch that fit them. None of the four is printed. The aim is a positive lock of the balls on the post, which could not be felt on the print with hinges.
+Model in `latch_test.py`, output in `case/latch_test/`. This version is not printed. The aim is a positive lock of the balls on the post, which could not be felt on the print with hinges.
 
 ![Latch on trial](case/latch_test/test.png)
 
@@ -276,21 +276,21 @@ These changes are on trial. They are set in `latch_test.py` only, so both cases 
 | Sides of the post in front of the dimples (`post_bevel`) | straight | bevelled by 30°, from 0.2 mm in front of the dimples |
 | Straight part of the post and the prongs (`corner_high` to `corner_low`) | 11.2 mm | 12.7 mm, for less strain in the prongs. The top is 1 mm lower, for the slope |
 | Lower ends of the ear slits (`slit_depth`) | 19.55 mm, level with the slits along the prongs | 20.55 mm, level with the lower tip of the post |
-| Radius of the prongs' corners (`prong_bend`) | 1.6 mm | 2.4 mm |
 
-The four versions differ in the prongs only. Calculated with 3D finite elements, 2000 MPa and friction 0.3, prongs bent by the full 0.4 mm:
+Compared before choosing. All but `short_nose` have the same post, so they fit the same bottom and lid. Calculated with 3D finite elements, 2000 MPa and friction 0.3, prongs bent by the full 0.4 mm:
 
-| | Width (`prong`) | Ends (`prong_ends`) | Squeezed at the ball | Squeezed in the corners | Stretched, at most | Pull at the lower edge to open |
-|---|---|---|---|---|---|---|
-| `short_nose` | 0.8 mm | 4 mm | 2.7% | 2.3% | 1.6% | 8.5 N |
-| `latch_a` | 0.8 mm | 4 mm | 2.3% | 1.8% | 1.4% | 6.8 N |
-| `latch_a_long_ends` | 0.8 mm | 5.5 mm | 2.1% | 1.6% | 1.3% | 6.1 N |
-| `latch_a_wide` | 1.0 mm | 4 mm | 2.7% | 2.1% | 1.6% | 11.8 N |
-| `latch_a_long_ends_wide` | 1.0 mm | 5.5 mm | 2.5% | 1.9% | 1.5% | 10.6 N |
+| | Width (`prong`) | Ends (`prong_ends`) | Corner radius (`prong_bend`) | Squeezed at the ball | Squeezed in the corners | Stretched, at most | Pull at the lower edge to open |
+|---|---|---|---|---|---|---|---|
+| **`latch.stl`, chosen** | 0.8 mm | 4 mm | 1.6 mm | 2.2% | 1.9% | 1.3% | 6.4 N |
+| `short_nose/` | 0.8 mm | 4 mm | 1.6 mm | 2.7% | 2.3% | 1.6% | 8.5 N |
+| `options/latch_round.stl` | 0.8 mm | 4 mm | 2.4 mm | 2.3% | 1.8% | 1.4% | 6.8 N |
+| `options/latch_round_long_ends.stl` | 0.8 mm | 5.5 mm | 2.4 mm | 2.1% | 1.6% | 1.3% | 6.1 N |
+| `options/latch_round_wide.stl` | 1.0 mm | 4 mm | 2.4 mm | 2.7% | 2.1% | 1.6% | 11.8 N |
+| `options/latch_round_long_ends_wide.stl` | 1.0 mm | 5.5 mm | 2.4 mm | 2.5% | 1.9% | 1.5% | 10.6 N |
 
 - **The highest strain is squeezing,** in a small spot at the edge of the ball. The stretch is highest on the outer side, behind the ball: look for white marks there. Left out: where the ball touches the post.
-- **A corner radius beyond 2.4 mm** hardly relieves the corners any more, and strains the prong more at the ball. With 4 mm: corners 1.7%, ball 2.5%.
-- **`short_nose/`** holds the version before these four, not printed either as far as known. It needs its own bottom, which is there too, and has corners of 1.6 mm. The script no longer makes it.
+- **Rounder corners** were left out: they relieve the corners a little, but make the prong stiffer, so the ball's edge is strained more. With 4 mm: corners 1.7%, ball 2.5%.
+- **`short_nose/`** holds the version before this one, not printed either as far as known. It needs its own bottom, which is there too. The script no longer makes it.
 
 Learned from printing the version before this one:
 

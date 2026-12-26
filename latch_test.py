@@ -1,9 +1,9 @@
-"""Test print of the latch alone, to get a positive lock on the post: a bottom, a lid,
-and four versions of the latch that fit them.
+"""Test print of the latch alone, to get a positive lock on the post: three parts.
 
   uv run latch_test.py               build, check and export to case/latch_test/
-  uv run latch_test.py click=0.3     the same with other settings, for all versions
-  uv run latch_test.py draw          a picture of them: test.png
+  uv run latch_test.py click=0.3     the same with other settings
+  uv run latch_test.py draw          a picture of it: test.png
+  uv run latch_test.py options       latches with other prongs, that fit the same bottom and lid: options/
 
 The latch of latch_catch.py with changes that are on trial, so they are set here and not there:
 the cases keep the old latch until this one is confirmed. The teeth have a bit of room in
@@ -52,7 +52,6 @@ class LatchTest(CatchLatch):
     corner_high: float = -6.15      # was -5.15, lower for the slope on the post's top
     corner_low: float = -18.82      # was -16.35
     slit_depth: float = 20.55       # was 19.55
-    prong_bend: float = 2.4         # was 1.6. More relieves the corners, but strains the prong more at the ball
     post_top: bool = True           # was False
     post_bevel: bool = True         # was False: the balls slide down it and push the latch open
     proud: float = 1.0              # was -0.3
@@ -108,11 +107,12 @@ def catching(l: LatchTest) -> list[Check]:
                   f"by itself from {ways[free]:.2f} mm from closed on, with friction of 0.3; the prongs are still bent {bends[free]:.2f} mm there")]
 
 
-VERSIONS: dict[str, dict[str, float]] = {
-    "a": {},
-    "a_long_ends": {"prong_ends": 5.5},                     # was 4.0
-    "a_wide": {"prong": 1.0},                               # was 0.8
-    "a_long_ends_wide": {"prong_ends": 5.5, "prong": 1.0},
+# Not chosen, but kept. Their rounder corners relieve the corners, but strain the prongs more at the ball.
+OPTIONS: dict[str, dict[str, float]] = {
+    "round": {"prong_bend": 2.4},                           # instead of 1.6
+    "round_long_ends": {"prong_bend": 2.4, "prong_ends": 5.5},                      # instead of 4.0
+    "round_wide": {"prong_bend": 2.4, "prong": 1.0},                                # instead of 0.8
+    "round_long_ends_wide": {"prong_bend": 2.4, "prong_ends": 5.5, "prong": 1.0},
 }
 
 
@@ -126,20 +126,24 @@ def checks(l: LatchTest) -> list[Check]:
     return out
 
 
-def picture() -> None:
-    l = LatchTest()
-    fig = plt.figure(figsize=(32, 15))
-    grid = fig.add_gridspec(2, 4, left=0.01, right=0.99, top=0.95, bottom=0.02)
-    fronts = [fig.add_subplot(grid[0, i]) for i in range(4)]
-    for ax, (name, settings) in zip(fronts, VERSIONS.items()):
-        one = replace(l, **settings)        # type: ignore[arg-type]
+def picture(l: LatchTest) -> None:
+    fig = plt.figure(figsize=(24, 15))
+    grid = fig.add_gridspec(2, 3, left=0.01, right=0.99, top=0.95, bottom=0.02)
+    fronts = [fig.add_subplot(grid[0, i]) for i in (0, 1)]
+    side = fig.add_subplot(grid[0, 2])
+    first = CatchLatch(bottom_height=l.bottom_height, lid_height=l.lid_height)
+    for ax, one, name in zip(fronts, (first, l), ("Before", "Now")):
         for m, color in ((one.bottom, BOX), (one.lid, LID), (one.latch, LATCH)):
             draw(ax, m.rotate((90, 0, 0)).slice(0.4 - one.snap.radius).mirror((0, 1)), color)
-        ax.set_title(f"{name}: prongs {one.prong:g} mm wide, ends {one.prong_ends:g} mm", fontsize=18)
-    side = fig.add_subplot(grid[1, 2])
-    z = l.ball_at[2]
-    for m, color in ((l.bottom, BOX), (l.latch, LATCH)):
-        draw(side, (m ^ box(-8, 8, -9, 4, z - 1, z + 1)).slice(z), color)
+        ax.set_title(f"{name}: legs {one.leg:g} mm, ears {one.ear:g} mm", fontsize=14)
+    old = CatchLatch()
+    for up, one in ((0.0, l), (10.0, old)):
+        z = one.ball_at[2]
+        for m, color in ((one.bottom, BOX), (one.latch, LATCH)):
+            part = m ^ box(-8, 8, -9, 4, z - 1, z + 1)
+            draw(side, part.slice(z).translate((0, up)), color)
+    side.text(0, 1.9, "now", ha="center", fontsize=14)
+    side.text(0, 11.9, "before", ha="center", fontsize=14)
     side.set_title("Post, prongs and balls from above, front at the bottom", fontsize=14)
     for ax in (*fronts, side):
         ax.set_aspect("equal")
@@ -147,7 +151,7 @@ def picture() -> None:
         ax.axis("off")
     view(fig.add_subplot(grid[1, 0]), "Closed, without the lid", 0.5, l.latch.rotate((0, 0, 180)).translate((0, 0, 14)), l.bottom.rotate((0, 0, 180)).translate((0, 0, 14)))
     view(fig.add_subplot(grid[1, 1]), "From behind", 0.54, l.latch.translate((0, 0, 11)))
-    edge = fig.add_subplot(grid[1, 3])
+    edge = fig.add_subplot(grid[1, 2])
     for right, x, name in ((0.0, l.scallop_width / 2 + 2, "beside the scallop"), (9.0, 0.0, "in the middle of it")):
         section = cut(l.latch, x) ^ CrossSection.square((20, 9.5)).translate((-10, -l.length - 1))
         draw(edge, section.translate((right, 0)), LATCH)
@@ -158,30 +162,30 @@ def picture() -> None:
     fig.savefig(OUT / "test.png", dpi=70)
 
 
-def build(name: str, settings: dict[str, float]) -> tuple[list[Check], float, tuple[float, float, float, float, float, float]]:
-    l = LatchTest(**settings)       # type: ignore[arg-type]
-    export(l.latch.rotate((90, 0, 0)), OUT / f"latch_{name}.stl")
-    if name == "a":
-        export(l.lid.rotate((180, 0, 0)), OUT / "lid.stl")
-        export(l.bottom, OUT / "bottom.stl")
-    return checks(l), l.bottom.volume(), l.bottom.bounding_box()
+def option(name: str) -> list[Check]:
+    l, chosen = LatchTest(**OPTIONS[name]), LatchTest()       # type: ignore[arg-type]
+    export(l.latch.rotate((90, 0, 0)), OUT / "options" / f"latch_{name}.stl")
+    other = (l.bottom - chosen.bottom).volume() + (chosen.bottom - l.bottom).volume()
+    return [*checks(l), Check("fits the same bottom", other < 1e-3, f"{other:.3f} mm3 of difference")]
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "options").mkdir(parents=True, exist_ok=True)
     if sys.argv[1:] == ["draw"]:
-        picture()
+        picture(LatchTest())
         return
-    given = {k: float(v) for k, v in (a.split("=") for a in sys.argv[1:])}
-    good, first = True, (0.0, (0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
-    with ProcessPoolExecutor(4) as pool:
-        built = pool.map(build, VERSIONS, [{**settings, **given} for settings in VERSIONS.values()])
-        for name, (found, volume, bounds) in zip(VERSIONS, built):
-            print(f"\nlatch_{name}")
-            if name == "a":
-                first = volume, bounds
-            same = abs(volume - first[0]) < 1e-3 and np.allclose(bounds, first[1])
-            good = show([*found, Check("fits the bottom of version a", same, f"{volume / 1000:.2f} cm3")]) and good
+    if sys.argv[1:] == ["options"]:
+        good = True
+        with ProcessPoolExecutor(4) as pool:
+            for name, found in zip(OPTIONS, pool.map(option, OPTIONS)):
+                print(f"\n{name}")
+                good = show(found) and good
+    else:
+        l = LatchTest(**{k: float(v) for k, v in (a.split("=") for a in sys.argv[1:])})     # type: ignore[arg-type]
+        export(l.lid.rotate((180, 0, 0)), OUT / "lid.stl")
+        export(l.bottom, OUT / "bottom.stl")
+        export(l.latch.rotate((90, 0, 0)), OUT / "latch.stl")
+        good = show(checks(l))
     if not good:
         raise SystemExit("some checks failed")
 
