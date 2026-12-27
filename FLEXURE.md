@@ -76,7 +76,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 - Whether the slots' roofs come out clean. They lean 60°: each layer of 0.2 mm reaches up to 0.35 mm past the one below, over a width of 4.4 mm.
 - The force: stiffness of a print can differ a lot from the 2000 MPa.
 
-The pockets of 10 and 15 mm are in [the next test print](NEXT_TEST.md#2-the-spring-fingers).
+Pockets as deep as those of 10 and 15 mm are in [the next test print](NEXT_TEST.md#2-the-spring-fingers).
 
 ## What was compared
 

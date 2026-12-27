@@ -174,21 +174,14 @@ def check_air(c: GridCase) -> list[Check]:
     return [Check("the layout keeps its spacing, labels included", not bad, "; ".join(bad) or "no problems"), *check_halves(c), *check_rims(c)]
 
 
-def check_rims(c: GridCase, least: float | None = None) -> list[Check]:
-    """What the shadow line leaves of the walls around the pockets. With least, the pockets may cut into the lid's
-    walls at the hinges, as long as this much is left."""
+def check_rims(c: GridCase) -> list[Check]:
+    """What the shadow line leaves of the walls around the pockets."""
     s = c.shadow
     behind = box(3.2 - c.length / 2, c.length / 2 - 3.2, c.depth - 18.5, c.depth, -1, s.air - 0.01) ^ c.fitted[1]
     cut = {k: (v ^ behind).volume() for k, v in (*c.lid_voids.items(), *c.lead_ins.items())}
     most = max(cut, key=lambda k: cut[k])
     out = [Check("pockets stay out of the lid's walls at the back and the hinges", cut[most] < 0.01,
                  f"{sum(cut.values()):.1f} mm3 cut away" + (f", most by {most}" if cut[most] >= 0.01 else ""))]
-    if least is not None:
-        low, high = s.near, s.air - 0.01
-        hollow = box(-c.length / 2, c.length / 2, c.axis_y - c.hinge.radius - 1, c.depth, low, high) - c.plain[1]
-        cutters = union([*c.lid_voids.values(), *c.lead_ins.values()]) ^ box(-c.length, c.length, -1, c.depth, low, high)
-        left = cutters.min_gap(hollow, 6.0)
-        out = [Check("what pockets leave of the lid's walls at the back and the hinges", left >= least, f"{left:.2f} mm")]
     ledge = min((t.void.min_gap(c.plain[0] - c.fitted[0], 6.0), t.name) for t in c.tools)
     out.append(Check("walls beside the ledge", ledge[0] >= 1.55, f"{ledge[0]:.2f} mm, {ledge[1]}"))
     return out

@@ -379,9 +379,10 @@ def picture(c: FlexCase, path: Path) -> None:
         render(fig.add_subplot(grid[row, :]), title, [(case, BOX), (fingers, FINGER)], 62, 0, 2200)
     normal = next(s for s in c.seats.values() if not s.tilt)
     deep = next((s for s in c.seats.values() if s.tilt), None)
-    for k, (seat, title) in enumerate(((normal, "Side view of a finger"), (deep, "In the 15 mm pocket"))):
+    for k, (seat, title) in enumerate(((normal, "Side view of a finger"), (deep, "In the "))):
         if seat is None:
             continue
+        title += seat.name.replace("mm socket", " mm pocket") if seat.tilt else ""
         ax = fig.add_subplot(grid[2, 2 * k:2 * k + 2])
         high = -seat.up
         case_ = outline([(-7, -30 + high), (6, -30 + high), (6, high), (0, high), (0, seat.floor), (-7, seat.floor)])

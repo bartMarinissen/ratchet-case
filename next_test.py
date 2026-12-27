@@ -8,7 +8,7 @@ It is the small case of hinge_latch_test.py, so it follows the case of grid_case
 shadow line, heights and round edges. Only what is on trial is different, and is set here:
 
 1. The latch of latch_test.py.
-2. The spring fingers of flexure.py, in a pocket for a socket of 10 mm and one of 15 mm. Two more are on the sides of the
+2. The spring fingers of flexure.py, in a pocket for a socket of 10 mm and one of 14 mm. Two more are on the sides of the
    case, where they are easy to get at: all of it on the left, in a pocket that is cut open on the right.
 3. The hinge of hinge_flats.py. That one is not set here: it is new, but the cases have it already.
 """
@@ -16,13 +16,15 @@ import sys
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
+from typing import NamedTuple
 
 import matplotlib.pyplot as plt
 import numpy as np
 from manifold3d import Manifold
 
 import flexure
-from full_case import Tool, make, union
+import parts
+from full_case import Tool, centred, make, solid, union
 from full_case_draw import BOX, INK, render
 from grid_case import check_halves, check_rims
 from hinge_flats import Check, show
@@ -30,17 +32,29 @@ from hinge_latch_test import HingeLatchTest, picture
 from hinge_shapes import box, turn
 from latch_catch import CatchLatch
 from latch_test import LatchTest, catching
+from layout import CLR
 
 OUT = Path(__file__).parent / "case" / "next_test"
+
+
+class Socket(NamedTuple):
+    """One to test with, in mm. Only for this print: inventory.py has those the case is for."""
+    name: str
+    nominal: float
+    across: float       # outside
+    high: float         # as in the inventory, not measured; it only decides how deep the lid's pocket is
+    deep: float         # from the face of the bottom to the pocket's floor
+    x: float            # of the pocket's middle
+    y: float
 
 
 @dataclass(frozen=True)
 class NextTest(flexure.FlexCase, HingeLatchTest):
     """Settings in mm."""
     latch: CatchLatch = field(default_factory=LatchTest)
-    # Where the middles of the pockets are. The large one only fits between the hinges, and takes a corner off the
-    # lid's walls around them.
-    sockets: tuple[tuple[str, float, float], ...] = (("15mm socket", 0.0, 22.4), ("10mm socket", -19.7, 19.5))
+    # The large pocket only fits between the hinges.
+    sockets: tuple[Socket, ...] = (Socket("14mm socket", 14.0, 19.8, 25.7, 18.2, 0.0, 22.4),
+                                   Socket("10mm socket", 10.0, 13.8, 20.5, 13.0, -19.7, 19.5))
     side_y: float = 20.0            # of the fingers on both sides
     # The one on the left is in a recess that shows all of it, and is open at the top.
     side_deep: float = 2.9          # its foot needs 2.7
@@ -48,11 +62,12 @@ class NextTest(flexure.FlexCase, HingeLatchTest):
 
     @cached_property
     def tools(self) -> list[Tool]:
-        """As in the layout of the case, but in other places."""
-        things, out = {t.name: replace(t, label=None) for t in self.drawn.things}, []
-        for name, x, y in self.sockets:
-            x0, y0, x1, y1 = things[name].bounds
-            out.append(self.tool(things[name].at(x + self.length / 2 - (x0 + x1) / 2, y - (y0 + y1) / 2)))
+        """As Case.tool makes them, but of these sockets."""
+        out = []
+        for s in self.sockets:
+            void, real = (centred(solid(parts.socket(s.across, s.nominal, 6, s.high, clr=c)), s.x, s.y).translate((0, 0, -s.deep))
+                          for c in (CLR, 0.0))
+            out.append(Tool(s.name, void, real, [void.trim_by_plane((0, 0, 1), 0).hull()]))
         return out
 
     @cached_property
@@ -152,7 +167,7 @@ def main() -> None:
     settings = {k: float(v) for k, v in (a.split("=") for a in sys.argv[1:])}
     case = replace(NextTest(), **settings)      # type: ignore[arg-type]
     make(case, OUT)
-    if not show([*check_halves(case), *check_rims(case, 0.8), *catching(case.latch), *flexure.check(case), *putting_on(case), *on_the_sides(case)]):
+    if not show([*check_halves(case), *check_rims(case), *catching(case.latch), *flexure.check(case), *putting_on(case), *on_the_sides(case)]):
         raise SystemExit("some checks failed")
 
 
