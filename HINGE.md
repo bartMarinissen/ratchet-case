@@ -255,13 +255,13 @@ Model in `hinge_latch_test.py`, output in `case/hinge_latch_test/`: bottom, lid 
 
 ## Test print of the latch alone
 
-Model in `latch_test.py`, output in `case/latch_test/`. This version is not printed. The aim is a positive lock of the balls on the post, which could not be felt on the print with hinges.
+Model in `latch_test.py`, output in `case/latch_test/`. **Printed, and it works well.** The aim was a positive lock of the balls on the post, which could not be felt on the print with hinges.
 
-![Latch on trial](case/latch_test/test.png)
+![The new latch](case/latch_test/test.png)
 
-These changes are on trial. They are set in `latch_test.py` only, so both cases still have the old latch:
+It is `LongLatch` in `latch_catch.py`, and [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has it. The larger case is too low for it, only 24 mm under the lid, and keeps `CatchLatch`. The differences:
 
-| | was | now |
+| | `CatchLatch` | `LongLatch` |
 |---|---|---|
 | Legs of the ears (`leg`) | 5.0 mm | 7.0 mm, as thick as the ears: the slits are straight |
 | How far the ears snap in (`flex`) | 0.8 mm | 0.6 mm. With 2D finite elements: 22 N per ear instead of 21, strain about 1.5% |
@@ -292,7 +292,7 @@ Compared before choosing. All but `short_nose` have the same post, so they fit t
 - **Rounder corners** were left out: they relieve the corners a little, but make the prong stiffer, so the ball's edge is strained more. With 4 mm: corners 1.7%, ball 2.5%.
 - **`short_nose/`** holds the version before this one, not printed either as far as known. It needs its own bottom, which is there too. The script no longer makes it.
 
-Learned from printing the version before this one:
+Learned from printing the versions before this one:
 
 - A `click` of 0.4 mm felt much nicer than 0.25.
 - With balls and dimples 1 mm further back (`ball_back`) the latch locked too far from fully closed. They are back in the middle of the latch's thickness.
@@ -312,7 +312,7 @@ About the test pieces:
 ## Next
 
 1. Print the flush hinge's test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`.
-2. Print [hinge and latch together](#test-print-of-hinge-and-latch-together), from `case/hinge_latch_test/`, and tune the click. For the latch alone there are the three pieces in `case/latch_catch/`.
-3. Then print the whole case, from `case/full/`: three of these hinges and one latch. It is built by `full_case.py` ([README](README.md#the-whole-case)).
+2. Print [hinge and latch together](#test-print-of-hinge-and-latch-together), from `case/hinge_latch_test/`. It has the new latch, which works well [on its own](#test-print-of-the-latch-alone).
+3. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
 
 The commands are in the [README](README.md#hinge).

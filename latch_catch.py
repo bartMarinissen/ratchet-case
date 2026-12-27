@@ -323,6 +323,31 @@ class CatchLatch(FlexLatch):
         return self.cut_bottom(box(x, -x, -self.snap.radius, y1, self.under, -self.axis_height))
 
 
+@dataclass(frozen=True)
+class LongLatch(CatchLatch):
+    """The latch of the 2 x 6 case: printed (latch_test.py), and it works well. It needs a higher bottom half
+    than CatchLatch, which the larger case keeps. Besides being longer it has a finger scallop, a firmer
+    click, a post that springs it open, and room at the teeth instead of a pull on the lid."""
+    bottom_height: float = 30
+    leg: float = 7.0                # as thick as the ears, so the slits are straight
+    flex: float = 0.6               # so that the thicker legs are not strained more
+    length: float = 29.5            # to where the rounding below the front of the case starts
+    nail: float = 2.2               # the 2.5 mm that is left is round. More would thin the wall below the post
+    scallop: float = 2.0
+    scallop_width: float = 20.0
+    click: float = 0.4
+    # The post is long, for less strain in the prongs. Its lower tip is level with the ends of the ear slits.
+    corner_high: float = -6.15      # lower, for the slope on the post's top
+    corner_low: float = -18.82
+    slit_depth: float = 20.55
+    post_top: bool = True
+    post_bevel: bool = True         # the balls slide down it and push the latch open
+    proud: float = 0.3
+    tooth_z: float = -12.485        # level with the middle of the post
+    preload: float = -0.2           # room below the teeth
+    tooth_gap: float = 0.25
+
+
 def check(l: CatchLatch) -> list[Check]:
     out = latch_flex.check(l)
 

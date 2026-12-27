@@ -4,7 +4,7 @@
   uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png and top.png
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
-Same hinges and latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels.
+Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels.
 """
 import sys
 from dataclasses import dataclass, field
@@ -29,7 +29,7 @@ from grid_layout import GridPlan, Layout, build, problems, ratchet
 from hinge_layout import Thing
 from hinge_flats import Check, show
 from hinge_shapes import both, box
-from latch_catch import CatchLatch
+from latch_catch import CatchLatch, LongLatch
 from shadow_line import ShadowLine
 from layout import CLR, FINGER_DOWN, GRAB
 
@@ -62,7 +62,7 @@ class GridCase(Case):
     adapter_up: float = 6.0         # how far the adapter's void reaches above the parting plane
     grid: GridPlan = GridPlan()
     shadow: ShadowLine = ShadowLine()
-    latch: CatchLatch = field(default_factory=lambda: CatchLatch(bottom_height=30, lid_height=13))
+    latch: CatchLatch = field(default_factory=lambda: LongLatch(lid_height=13))
 
     @cached_property
     def drawn(self) -> Layout:

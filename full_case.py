@@ -416,7 +416,7 @@ def check(c: Case) -> list[Check]:
         hit = max((go(there, float(d), l.way_off) ^ shell).volume() for d in np.arange(0, 16, 1))
         out.append(Check("latch goes on the lid", hit < 0.05, f"{hit:.2f} mm3 in the way, cones left out"))
         base = c.to_latch(bottom)
-        hit = (part.translate((0, 0, -l.preload - 0.005)) ^ base).volume()
+        hit = (part.translate((0, 0, -l.tight - 0.005)) ^ base).volume()
         out.append(Check("latch closes on the bottom", hit < 0.01, f"{hit:.3f} mm3, once pulled tight"))
         hit = max((turn(l.bare, float(a)) ^ base).volume() for a in np.arange(8, l.swing + 0.5, 6))
         out.append(Check("latch clears teeth and post", hit < 0.01, f"{hit:.3f} mm3 from 8 deg on"))

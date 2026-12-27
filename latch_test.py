@@ -1,13 +1,12 @@
-"""Test print of the latch alone, to get a positive lock on the post: three parts.
+"""Test print of the long latch alone (LongLatch in latch_catch.py), for its lock on the post: three parts.
 
   uv run latch_test.py               build, check and export to case/latch_test/
   uv run latch_test.py click=0.3     the same with other settings
   uv run latch_test.py draw          a picture of it: test.png
   uv run latch_test.py options       latches with other prongs, that fit the same bottom and lid: options/
 
-The latch of latch_catch.py with changes that are on trial, so they are set here and not there:
-the cases keep the old latch until this one is confirmed. The teeth have a bit of room in
-their notches: what holds the latch shut is the balls on the post.
+Printed, and it works well. The teeth have a bit of room in their notches: what holds the
+latch shut is the balls on the post.
 
 Without a hinge nothing would keep the lid in place, so two pegs on the bottom do.
 """
@@ -28,7 +27,7 @@ from hinge_behind import cut
 from hinge_draw import LID, draw
 from hinge_flats import Check, show
 from hinge_shapes import both, box, export, turn
-from latch_catch import CatchLatch, check
+from latch_catch import CatchLatch, LongLatch, check
 from latch_flex_draw import view
 
 OUT = Path(__file__).parent / "case" / "latch_test"
@@ -36,28 +35,9 @@ BOX, LATCH = "#c9ccd3", "#7d8a99"
 
 
 @dataclass(frozen=True)
-class LatchTest(CatchLatch):
-    """Settings in mm, besides those of CatchLatch."""
-    bottom_height: float = 30       # as in grid_case.py
-    lid_height: float = 13
-    # On trial.
-    leg: float = 7.0                # was 5.0. As thick as the ears, so the slits are straight and the lid stays the same
-    flex: float = 0.6               # was 0.8, so that the thicker legs are not strained more
-    length: float = 29.5            # was 25.5; to where the rounding below the front of the case starts
-    nail: float = 2.2               # was 1.2; the 2.5 mm that is left is round. More would thin the wall below the post
-    scallop: float = 2.0            # was none
-    scallop_width: float = 20.0
-    click: float = 0.4              # was 0.25; the dimples in the post are as much deeper
-    # The post is long, for less strain in the prongs. Its lower tip is level with the ends of the ear slits.
-    corner_high: float = -6.15      # was -5.15, lower for the slope on the post's top
-    corner_low: float = -18.82      # was -16.35
-    slit_depth: float = 20.55       # was 19.55
-    post_top: bool = True           # was False
-    post_bevel: bool = True         # was False: the balls slide down it and push the latch open
-    proud: float = 0.3              # was -0.3
-    tooth_z: float = -12.485        # was -21.25: level with the middle of the post
-    preload: float = -0.2           # room below the teeth, instead of 0.05 overlap
-    tooth_gap: float = 0.25         # was 0.15
+class LatchTest(LongLatch):
+    """Settings in mm, besides those of LongLatch."""
+    lid_height: float = 13          # as in grid_case.py
     # The test pieces.
     behind: float = 15.0            # they reach this far behind the axis
     peg: float = 5.0                # diameter

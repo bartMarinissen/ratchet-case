@@ -1,6 +1,6 @@
 # Layout for 2 × 6 gridfinity cells
 
-251.5 × 83.5 mm outside, with the same three hinges and latch as [the layout of 97.2 mm deep](HINGE_LAYOUT.md). Nothing is stacked. `grid_case.py` [builds the case](#the-case-in-3d) from it.
+251.5 × 83.5 mm outside, with the same three hinges as [the layout of 97.2 mm deep](HINGE_LAYOUT.md), and a longer latch. Nothing is stacked. `grid_case.py` [builds the case](#the-case-in-3d) from it.
 
 ![layout](grid_layout.png)
 
@@ -104,7 +104,9 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 251.5 × 83.5 × 43 mm. The bottom is flat, without gridfinity feet.
 
-**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit: 8.1 mm on the upright edges (the outer hinges), 12.2 around the underside (the latch's teeth) and 6.4 around the top (the extender).
+**The latch** is the long one, `LongLatch` in `latch_catch.py`. [Its test print](HINGE.md#test-print-of-the-latch-alone) works well; `latch.stl` is the same file. The larger case is too low for it and has a shorter one.
+
+**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit: 8.1 mm on the upright edges (the outer hinges), 6.4 around the top (the extender) and at least 13 around the underside.
 
 **The labels are laser engraved,** so the bottom is printed with a smooth face and the lid has no relief over them. `labels.svg` has them as filled outlines in mm, seen from above, on a page of 251.5 × 83.5 mm. The red outline of the case is only there to line them up; do not engrave it. The ears of the hinges stand 4 mm above the face that is engraved. Not tried yet.
 
