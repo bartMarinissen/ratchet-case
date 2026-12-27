@@ -38,13 +38,15 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 
 ## Break test: the slot moved forward
 
-Of all ways to force the hinge, opening the lid too far is the weakest. In the version that was printed (slot 10° backward, bevels 45° and 60°) that broke the rear corners of the slots.
+Of all ways to force the hinge, opening the lid too far is the weakest. In the version before this one (slot 10° backward, bevels 45° and 60°) that broke the rear corners of the slots.
 
 **Result: it worked.** Version L was printed and tested:
 
 - **Opened too far on purpose,** the barrels that hold the cones snapped, the lid's knuckles, and not the slots. So the part that was made stronger is no longer the weakest. To make the hinge stronger still, the knuckle is next.
 - **Pulled straight up while closed,** it held fine. That was the open question, because this version gives up hold there.
 - **Everything else** worked fine too.
+
+Why the corners broke, and what version L does about it:
 
 - **Why there:** the lid then turns on the outer edge of its rear bevel, which pulls the cones out square to the bevels: to the rear and 30° up in that version. The slot's rear corner was only 22° further round the ear, and the edge of the cone reached 5° past it.
 - **Slot forward:** in version L that corner is 40° from the pull, and the edge of the cone stays 20° short of it.
