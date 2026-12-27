@@ -8,8 +8,8 @@ It is the small case of hinge_latch_test.py, so it follows the case of grid_case
 shadow line, heights and round edges. Only what is on trial is different, and is set here:
 
 1. The latch of latch_test.py.
-2. The spring fingers of flexure.py, in a pocket for a socket of 10 mm and one of 15 mm. One more is on the left side of the
-   case, where it is easy to get at.
+2. The spring fingers of flexure.py, in a pocket for a socket of 10 mm and one of 15 mm. Two more are on the sides of the
+   case, where they are easy to get at: all of it on the left, in a pocket that is cut open on the right.
 3. The hinge of hinge_flats.py. That one is not set here: it is new, but the cases have it already.
 """
 import sys
@@ -23,9 +23,8 @@ from manifold3d import Manifold
 
 import flexure
 from full_case import Tool, make, union
-from full_case_draw import BOX, INK, LATCH, render
+from full_case_draw import BOX, INK, render
 from grid_case import check_halves, check_rims
-from hinge_draw import LID
 from hinge_flats import Check, show
 from hinge_latch_test import HingeLatchTest, picture
 from hinge_shapes import box, turn
@@ -41,9 +40,9 @@ class NextTest(flexure.FlexCase, HingeLatchTest):
     latch: CatchLatch = field(default_factory=LatchTest)
     # Where the middles of the pockets are. The large one only fits between the hinges, and takes a corner off the
     # lid's walls around them.
-    sockets: tuple[tuple[str, float, float], ...] = (("15mm socket", 0.0, 22.4), ("10mm socket", 21.0, 20.5))
-    # The finger on the left side, in a recess that shows all of it.
-    side_y: float = 20.0
+    sockets: tuple[tuple[str, float, float], ...] = (("15mm socket", 0.0, 22.4), ("10mm socket", -19.7, 19.5))
+    side_y: float = 20.0            # of the fingers on both sides
+    # The one on the left is in a recess that shows all of it, and is open at the top.
     side_deep: float = 2.9          # its foot needs 2.7
     side_wide: float = 18.0         # at the back; it widens towards the outside, at 45 degrees
 
@@ -60,29 +59,39 @@ class NextTest(flexure.FlexCase, HingeLatchTest):
     def places(self) -> dict[str, list[float]]:
         return flexure.place(self)
 
+    def stand(self, s: flexure.Seat, angle: float) -> tuple[Manifold, Manifold]:
+        """A slot and its finger, like FlexCase.put, but for a pocket that no tool is stored in."""
+        f, sections = self.finger, self.sections(s)
+        slot, finger = (m.translate((s.r, 0, s.up)).rotate((0, 0, angle)).translate((s.x, s.y, 0))
+                        for m in (f.solid(sections[0], f.gap), f.solid(sections[1])))
+        return slot, finger
+
     @cached_property
-    def side(self) -> tuple[Manifold, Manifold]:
-        """The recess with a slot in its back, and the finger. All is as in a pocket and as high, but the pocket's wall is
-        flat, and its floor is as low as the finger's root."""
-        f, out, wide = self.finger, self.length / 2, self.side_wide / 2
-        slot, finger = self.sections(flexure.Seat("side", 0, 0, 0, self.level, 0, 0))
-        top = f.slot.bounds()[3] + 0.1
+    def sides(self) -> dict[str, tuple[Manifold, Manifold, float]]:
+        """What is taken away on each side, the finger, and where the wall is that it sticks out of.
+
+        On the left the wall is flat, and the floor in front of it as low as the finger's root. On the right it is
+        the pocket for 10 mm, without its peg, with its middle on the side of the case."""
+        out, y, wide = self.length / 2, self.side_y, self.side_wide / 2
+        wall = self.side_deep - out
 
         def layer(x: float) -> Manifold:
-            more = self.side_deep - x
-            return box(x, x + 0.001, -wide - more, wide + more, f.root, top + more)
-        recess = Manifold.batch_hull([layer(-1), layer(self.side_deep - 0.001)])
-        there = (-out, self.side_y, self.level)
-        at = (self.side_deep, 0, 0)
-        return ((recess + f.solid(slot, f.gap).translate(at)).translate(there), f.solid(finger).translate(at).translate(there))
+            more = wall - x
+            return box(x, x + 0.001, y - wide - more, y + wide + more, self.level + self.finger.root, 1)
+        recess = Manifold.batch_hull([layer(-out - 1), layer(wall - 0.001)])
+        left, bare = self.stand(flexure.Seat("left", wall, y, 0, self.level, 0, 0), 0)
+        like = self.seats["10mm socket"]
+        pocket = Manifold.cylinder(1 - like.up, like.r, like.r, 256).translate((out, y, like.up))
+        right, inside = self.stand(replace(like, x=out, y=y), 180)
+        return {"left": (recess + left, bare, wall), "right": (pocket + right, inside, out - like.r)}
 
     @cached_property
     def slotted(self) -> Manifold:
-        return super().slotted - self.side[0]
+        return super().slotted - union([room for room, _, _ in self.sides.values()])
 
     @cached_property
     def springs(self) -> Manifold:
-        return super().springs + self.side[1]
+        return super().springs + union([finger for _, finger, _ in self.sides.values()])
 
 
 def putting_on(c: NextTest) -> list[Check]:
@@ -95,36 +104,39 @@ def putting_on(c: NextTest) -> list[Check]:
     return [Check("lid goes on with the latch on it and the sockets in", hit < 0.05, f"{hit:.2f} mm3 in the way of the latch, worst at {a:g} deg")]
 
 
-def on_the_side(c: NextTest) -> list[Check]:
-    """The finger on the side of the case, and what its recess leaves of the rest."""
-    recess, finger = c.side
-    f, wall = c.finger, c.side_deep - c.length / 2
-    others = union([t.void for t in c.tools] + [slot for made in c.fingers.values() for slot, _ in made] + [c.blocks[0] - c.plain[0]])
-    apart = recess.min_gap(others, 6.0)
-    ledge = recess.min_gap(c.plain[0] - c.fitted[0], 6.0)
-    below = recess.bounding_box()[2] + c.latch.bottom_height
-    gap = finger.trim_by_plane((0, 0, 1), c.level + f.root + f.fillet + 0.2).min_gap(c.slotted, 1.0)
-    proud = wall - finger.trim_by_plane((0, 0, 1), c.level + 3).bounding_box()[0]
-    out = (finger - c.blocks[0]).volume()
-    return [Check("side finger: walls to pockets, hinges and latch", apart >= c.side_wall, f"{apart:.2f} mm"),
-            Check("side finger: wall to the ledge", ledge >= 0.8, f"{ledge:.2f} mm"),
-            Check("side finger: the case goes on below", below >= c.under, f"{below:.2f} mm"),
-            Check("side finger: gap around it", gap >= f.gap - 0.01, f"{gap:.2f} mm"),
-            Check("side finger: sticks out as in a pocket", abs(proud + f.contact[0]) < 0.01, f"{proud:.2f} mm"),
-            Check("side finger: stays inside the case's outline", out < 1e-3, f"{out:.3f} mm3 outside")]
+def on_the_sides(c: NextTest) -> list[Check]:
+    """The fingers on the sides of the case, and what their recesses leave of the rest."""
+    f, out = c.finger, []
+    voids = union([t.void for t in c.tools] + [c.blocks[0] - c.plain[0]])
+    slots = union([slot for made in c.fingers.values() for slot, _ in made])
+    for name, (room, finger, wall) in c.sides.items():
+        far, near = room.min_gap(voids, 6.0), room.min_gap(slots, 6.0)
+        below = room.bounding_box()[2] + c.latch.bottom_height
+        gap = finger.trim_by_plane((0, 0, 1), c.level + f.root + f.fillet + 0.2).min_gap(c.slotted, 1.0)
+        x0, _, _, x1, _, _ = finger.trim_by_plane((0, 0, 1), c.level + 3).bounding_box()
+        proud = wall - x0 if wall < 0 else x1 - wall
+        outside = (finger - c.blocks[0]).volume()
+        out += [Check(f"{name} side: walls to pockets, hinges and latch", far >= c.side_wall, f"{far:.2f} mm"),
+                Check(f"{name} side: walls to the slots of other fingers", near >= c.slot_wall, f"{near:.2f} mm"),
+                Check(f"{name} side: the case goes on below", below >= c.under, f"{below:.2f} mm"),
+                Check(f"{name} side: gap around the finger", gap >= f.gap - 0.01, f"{gap:.2f} mm"),
+                Check(f"{name} side: it sticks out as in a pocket", abs(proud + f.contact[0]) < 0.01, f"{proud:.2f} mm"),
+                Check(f"{name} side: it stays inside the case's outline", outside < 1e-3, f"{outside:.3f} mm3 outside")]
+    return out
 
 
 def side_picture(c: NextTest, path: Path) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(24, 8), width_ratios=(1.1, 1.1, 0.6))
+    fig, axes = plt.subplots(2, 3, figsize=(22, 16), width_ratios=(1.1, 1, 0.55))
     parts = [(c.slotted, BOX), (c.springs, flexure.FINGER)]
-    render(axes[0], "The finger on the left side", [*parts, (c.lid, LID), (c.latch_part, LATCH)], 20, -55, 900)
-    render(axes[1], "From the left", parts, 0, -90, 900)
-    for m, color in parts:
-        for p in m.translate((0, -c.side_y, 0)).rotate((-90, 0, 0)).slice(0).to_polygons():
-            axes[2].fill(*np.array(p).T, fc=color, ec=INK, lw=1)
-    x = -c.length / 2
-    axes[2].set(xlim=(x - 1, x + 11), ylim=(-31, 1), aspect="equal", title="Cut through the middle of it")
-    axes[2].axis("off")
+    for row, (name, what, way) in zip(axes, (("left", "all of the finger", -1), ("right", "in a pocket that is cut open", 1))):
+        render(row[0], f"On the {name}: {what}", parts, 35, 50 * way, 900)
+        render(row[1], f"From the {name}", parts, 0, 90 * way, 900)
+        for m, color in parts:
+            for p in m.translate((0, -c.side_y, 0)).rotate((-90, 0, 0)).slice(0).to_polygons():
+                row[2].fill(*np.array(p).T, fc=color, ec=INK, lw=1)
+        x = way * c.length / 2
+        row[2].set(xlim=sorted((x + way, x - 12 * way)), ylim=(-31, 1), aspect="equal", title="Cut through the middle of it")
+        row[2].axis("off")
     fig.tight_layout()
     fig.savefig(path, dpi=70)
     plt.close(fig)
@@ -140,7 +152,7 @@ def main() -> None:
     settings = {k: float(v) for k, v in (a.split("=") for a in sys.argv[1:])}
     case = replace(NextTest(), **settings)      # type: ignore[arg-type]
     make(case, OUT)
-    if not show([*check_halves(case), *check_rims(case, 0.8), *catching(case.latch), *flexure.check(case), *putting_on(case), *on_the_side(case)]):
+    if not show([*check_halves(case), *check_rims(case, 0.8), *catching(case.latch), *flexure.check(case), *putting_on(case), *on_the_sides(case)]):
         raise SystemExit("some checks failed")
 
 
