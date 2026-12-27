@@ -1,8 +1,8 @@
 # Hinge: where the design stands
 
-26 December 2026
+27 December 2026
 
-The case gets a snap-in lid hinge of two printed parts, with no pins or screws. An earlier version of the flush hinge was printed and [broken on purpose](#break-test-the-slot-moved-forward); version L is the answer to that and is not printed yet. There are two designs:
+The case gets a snap-in lid hinge of two printed parts, with no pins or screws. An earlier version of the flush hinge was printed and [broken on purpose](#break-test-the-slot-moved-forward); version L is the answer to that. It was printed and broken as well, and its slots held. There are two designs:
 
 - **Flush hinge, version L: the one to use.** Nothing sticks out, and the lid opens to 105°. Everything below is about this one, unless it says otherwise. Model: `hinge_flats.py`.
 - **[Hinge that sticks out behind](#second-option-a-hinge-that-sticks-out-behind): the second option**, for when the lid has to open to 180° or more. It sticks out 4 mm or more. Model: `hinge_behind.py`.
@@ -40,6 +40,8 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 
 Of all ways to force the hinge, opening the lid too far is the weakest. In the version that was printed (slot 10° backward, bevels 45° and 60°) that broke the rear corners of the slots.
 
+**Result: it worked.** Version L was printed and opened too far on purpose too. This time the barrels that hold the cones snapped, the lid's knuckles, and not the slots. So the part that was made stronger is no longer the weakest. To make the hinge stronger still, the knuckle is next.
+
 - **Why there:** the lid then turns on the outer edge of its rear bevel, which pulls the cones out square to the bevels: to the rear and 30° up in that version. The slot's rear corner was only 22° further round the ear, and the edge of the cone reached 5° past it.
 - **Slot forward:** in version L that corner is 40° from the pull, and the edge of the cone stays 20° short of it.
 - **Even bevels:** the closed lid hides a forward slot anyway, so the bevels need not differ. The lid now turns on an edge further from the axis, 6.6 mm instead of 5.7, so the same force on the lid pulls 14% less on the hinges.
@@ -68,7 +70,7 @@ What sets the limit is the overhang. The flats of the cones snap and hold, so th
 - **What L gives up is the hold when closed:** 1.0 mm instead of 2.7. The closed lid is only 30° from where it goes on, so a hard pull up at the hinges can unsnap it.
 - **The snap** takes 5 to 10% more force and strain than before: the rear half of the ear does more of the bending.
 - **Put the lid on while the case is empty.** It goes on at 30° and 15° forward of straight down, so one or two sockets at the back are in its way. Once on, it turns freely with all tools in.
-- **The tip of the hollow** has the highest stress in the calculation, about the same as before. It is a sharp point there, which exaggerates it, but look there first if L breaks.
+- **The tip of the hollow** has the highest stress in the calculation, about the same as before. It is a sharp point there, which exaggerates it, but look there first if an ear breaks.
 
 ### Hold when closed, by the tilt of the flats
 
@@ -88,7 +90,7 @@ With the slot at 15° forward, only the insertion angle is left to choose. It se
 
 **Still over 45°,** because of the even bevels: two strips less than 0.5 mm wide that lean up to 51°, on the outside of the ears and on the knuckle, each right beside the bevel. They touch nothing.
 
-The stresses are calculated with 3D finite elements, for solid material without friction, and not tested. They only compare versions. For the one that broke they put the highest stress at the foot of the ear and the tip of the hollow, not at the corner that broke: that one is loaded mostly in shear along the print's layers, which are weaker than solid material. The script is not kept here. The hold did not foresee the break either: it takes the ears as rigid.
+The stresses are calculated with 3D finite elements, for solid material without friction, and not tested. They only compare versions. For the one that broke they put the highest stress at the foot of the ear and the tip of the hollow, not at the corner that broke: that one is loaded mostly in shear along the print's layers, which are weaker than solid material. The script is not kept here. The hold did not foresee the break either: it takes the ears as rigid. And neither says anything about the knuckle, where L broke: the stresses are those in an ear, with a rigid cone.
 
 ## How the angles were chosen
 
@@ -146,7 +148,7 @@ Both pass every check and need no notches. The 0.21 mm of G is a glimpse through
 | `hinge_c_ears.py`: open C-shaped ears, nine variants from `hinge_variants.py` | yes | all snapped, but the ears printed badly and looked bad |
 | Closed 9 mm ears, slot straight up, lid in at 45° (`six_pairs.stl`) | no result yet | replaced by the 8 mm version |
 | `hinge_flats.py` with the slot 10° backward and uneven bevels | yes | forced past its stop, the slots' rear corners broke |
-| `hinge_flats.py`, version L: slot 15° forward, the current design | no | passes all checks in the model |
+| `hinge_flats.py`, version L: slot 15° forward, the current design | yes | forced past its stop, the barrels that hold the cones snapped; the slots held |
 
 ## Second option: a hinge that sticks out behind
 
@@ -364,8 +366,7 @@ About the test pieces:
 
 ## Next
 
-1. Print the flush hinge's new test pair, `test_bottom.stl` and `test_lid.stl` in `case/hinge_test_flats/`. Break it the same way as the last one, and also try whether the closed lid holds well enough.
-2. Print [hinge and latch together](#test-print-of-hinge-and-latch-together), from `case/hinge_latch_test/`. It has the new latch, which works well [on its own](#test-print-of-the-latch-alone).
-3. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
+1. Print [hinge and latch together](#test-print-of-hinge-and-latch-together), from `case/hinge_latch_test/`. It has the new latch, which works well [on its own](#test-print-of-the-latch-alone).
+2. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
 
 The commands are in the [README](README.md#hinge).
