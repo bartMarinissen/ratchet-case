@@ -40,7 +40,11 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 
 Of all ways to force the hinge, opening the lid too far is the weakest. In the version that was printed (slot 10° backward, bevels 45° and 60°) that broke the rear corners of the slots.
 
-**Result: it worked.** Version L was printed and opened too far on purpose too. This time the barrels that hold the cones snapped, the lid's knuckles, and not the slots. So the part that was made stronger is no longer the weakest. To make the hinge stronger still, the knuckle is next.
+**Result: it worked.** Version L was printed and tested:
+
+- **Opened too far on purpose,** the barrels that hold the cones snapped, the lid's knuckles, and not the slots. So the part that was made stronger is no longer the weakest. To make the hinge stronger still, the knuckle is next.
+- **Pulled straight up while closed,** it held fine. That was the open question, because this version gives up hold there.
+- **Everything else** worked fine too.
 
 - **Why there:** the lid then turns on the outer edge of its rear bevel, which pulls the cones out square to the bevels: to the rear and 30° up in that version. The slot's rear corner was only 22° further round the ear, and the edge of the cone reached 5° past it.
 - **Slot forward:** in version L that corner is 40° from the pull, and the edge of the cone stays 20° short of it.
@@ -67,7 +71,7 @@ What sets the limit is the overhang. The flats of the cones snap and hold, so th
 | 60° forward | 55° | over 80% less | half | none, but both cutouts | 65° | 2.7 mm | 5.4 mm |
 
 - **Why not further than 15°:** each degree further forward then costs a degree of insertion angle, and with it hold when closed. At 30° forward only 0.4 mm is left.
-- **What L gives up is the hold when closed:** 1.0 mm instead of 2.7. The closed lid is only 30° from where it goes on, so a hard pull up at the hinges can unsnap it.
+- **What L gives up is the hold when closed:** 1.0 mm instead of 2.7. The closed lid is only 30° from where it goes on, so in the model a hard pull up at the hinges can unsnap it. On the print, a pull straight up was no problem.
 - **The snap** takes 5 to 10% more force and strain than before: the rear half of the ear does more of the bending.
 - **Put the lid on while the case is empty.** It goes on at 30° and 15° forward of straight down, so one or two sockets at the back are in its way. Once on, it turns freely with all tools in.
 - **The tip of the hollow** has the highest stress in the calculation, about the same as before. It is a sharp point there, which exaggerates it, but look there first if an ear breaks.
@@ -148,7 +152,7 @@ Both pass every check and need no notches. The 0.21 mm of G is a glimpse through
 | `hinge_c_ears.py`: open C-shaped ears, nine variants from `hinge_variants.py` | yes | all snapped, but the ears printed badly and looked bad |
 | Closed 9 mm ears, slot straight up, lid in at 45° (`six_pairs.stl`) | no result yet | replaced by the 8 mm version |
 | `hinge_flats.py` with the slot 10° backward and uneven bevels | yes | forced past its stop, the slots' rear corners broke |
-| `hinge_flats.py`, version L: slot 15° forward, the current design | yes | forced past its stop, the barrels that hold the cones snapped; the slots held |
+| `hinge_flats.py`, version L: slot 15° forward, the current design | yes | forced past its stop, the barrels that hold the cones snapped; the slots held. Fine otherwise, also when pulled straight up while closed |
 
 ## Second option: a hinge that sticks out behind
 
