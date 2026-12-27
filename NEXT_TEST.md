@@ -17,7 +17,7 @@ Model in `next_test.py`, output in `case/next_test/`. Not printed yet.
 - A small case of 66 × 40 × 43 mm with two hinges, one latch, pockets for two sockets, and a finger on its left and right side. It is solid otherwise. It is the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
 - Only what is on trial differs from that case, and it is set in `next_test.py`.
 - **Print** all three parts as they are in the files, without support: the bottom upright, the lid upside down, the latch on its front. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
-- **Put together:** the latch on the loose lid first, swung inward by 45°. Then swing the latch out, or it hits the bottom. Hold the lid open at 30° and press it on at the hinges, 15° forward of straight down. Do that without the sockets.
+- **Put together:** the latch on the loose lid first, swung inward by 45°. Then swing the latch out, or it hits the bottom. Hold the lid open at 30° and press it on at the hinges, 15° forward of straight down. The sockets may be in already.
 
 ## 1. The new latch
 
@@ -39,12 +39,12 @@ In each pocket four fingers stick out of the wall and press on the outside of th
 
 **The sockets are from another set,** so the pockets in this print, and only here, are as wide as those need:
 
-| Socket | Outside | Pocket in the bottom | Closes over it, up to a height of |
-|---|---|---|---|
-| 10 mm | 13.8 mm, as in the real case | 13.0 mm deep | 20.5 mm |
-| 14 mm | 19.8 mm, instead of the 21.8 of the 15 mm one | 18.2 mm deep | 25.7 mm |
+| Socket | Outside | Height | Pocket in the bottom | Sticks out | Pocket in the lid |
+|---|---|---|---|---|---|
+| 10 mm | 13.8 mm, as in the real case | 20.66 mm | 13.0 mm deep | 7.7 mm | 5.7 mm deep |
+| 14 mm | 19.8 mm, instead of the 21.8 of the 15 mm one | 20.66 mm | 18.2 mm deep | 2.5 mm | 0.5 mm deep |
 
-With a taller socket in it the lid does not close. Then test latch and hinges without it.
+The lid leaves 0.5 mm of room above both. There is little of the 14 mm socket to hold when you take it out, because its pocket is as deep as for a taller one.
 
 The same finger is also on both sides of the case, where you can get at it. Both are as high as in the pockets, and stick out of the wall by 0.45 mm:
 
@@ -65,8 +65,8 @@ At both places the ledge of the shadow line is interrupted.
 | Are the eight in the pockets loose too? | Before the first socket goes in: push each one outward with a small screwdriver | As the one on the right | |
 | How stiff is it? | Take the lid off. Lay the case on its right side on a kitchen scale and set that to zero. Push the finger on the left down where it sticks out most, just below its tip, with the end of a thin ruler, at most 17 mm wide, until the ruler touches the wall left and right of it | About 100 g, with 2000 MPa for the print. It is in proportion: 50 g would be 1000 MPa, and half the hold on the sockets | |
 | Do the sockets go in and out easily? | Put them in and take them out with one hand | A light push over the last 5 mm (10 mm) or 11 mm (14 mm). About 0.4 N per finger, so about 0.5 N in all with friction of 0.3 | |
-| Do they still rattle sideways? | Shake the case left and right, with one socket at a time. The lid may be open or off | They touch the wall from 1.1 N on, the weight of 110 g. That is about 5 times the 10 mm socket and twice the 14 mm one | |
-| And up and down? | Turn the case upside down without its lid, a hand below it. Then shake it up and down | Only friction holds them, with about 0.5 N, the weight of 50 g. Enough for the 10 mm socket; the 14 mm one is about as heavy as that | |
+| Do they still rattle sideways? | Shake the case left and right, with one socket at a time. The lid may be closed, open or off | They touch the wall from 1.1 N on, the weight of 110 g. That is about 5 times the 10 mm socket and 2.7 times the 14 mm one | |
+| And up and down? | Turn the case upside down without its lid, a hand below it. Then close it and shake it up and down | Only friction holds them, with about 0.5 N, the weight of 50 g. That is 2.7 times the 10 mm socket, but only 1.3 times the 14 mm one. The lid stops them after 0.5 mm | |
 | Do the fingers last? | Each socket in and out 50 times. Then leave them in for two weeks, and see how far the fingers still stick out | 0.13% strain with a socket in, 0.29% flush with the wall | |
 | How much can a finger take? At the very end: it may break | Hook something thin behind the tip of the finger on the left and pull it out of its slot, a bit further each time. Let go, and see whether it goes back | At 0.8 mm it has the 0.5% that the checks allow, an estimate. It should take that easily | |
 | Are the slots clean? | Look into them from above, at the closed upper ends | Roofs that lean 60°, 4.4 mm wide, with 0.5 mm of room above the finger's tip | |
@@ -83,7 +83,7 @@ On the last hinge, opening the lid too far broke the rear corners of the slots. 
 |---|---|---|---|
 | Did the cones' flats print cleanly? | Look at the side of the cones that faced down, before putting the lid on | They lean 45°, as on the last one | |
 | Does the lid click on? | Hold it at 30° and press at the hinges | Same snap of 0.2 mm, 5 to 10% more force than the last one. The real case has a third hinge, so half as much again | |
-| Does it turn freely, and stop at 105°? | Open and close it, also with the sockets in if the lid closes over them | Nothing in the way | |
+| Does it turn freely, and stop at 105°? | Open and close it, with the sockets in | Nothing in the way | |
 | Does the closed lid hold? | With the latch swung out, pull the lid straight up at the hinges, a bit harder each time | Clearly less than the last one: an ear has to open 1.0 mm, not 2.7 | |
 | Where does it break when opened too far, and is it stronger? | Force the lid past its stop, like last time | Half the stress in the slot's rear corners and 30% less at the foot of the ears, for the same force. The tip of the hollow has the most, about as much as before | |
 

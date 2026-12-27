@@ -42,7 +42,7 @@ class Socket(NamedTuple):
     name: str
     nominal: float
     across: float       # outside
-    high: float         # as in the inventory, not measured; it only decides how deep the lid's pocket is
+    high: float         # with deep, this decides how far its pocket goes into the lid
     deep: float         # from the face of the bottom to the pocket's floor
     x: float            # of the pocket's middle
     y: float
@@ -53,8 +53,8 @@ class NextTest(flexure.FlexCase, HingeLatchTest):
     """Settings in mm."""
     latch: CatchLatch = field(default_factory=LatchTest)
     # The large pocket only fits between the hinges.
-    sockets: tuple[Socket, ...] = (Socket("14mm socket", 14.0, 19.8, 25.7, 18.2, 0.0, 22.4),
-                                   Socket("10mm socket", 10.0, 13.8, 20.5, 13.0, -19.7, 19.5))
+    sockets: tuple[Socket, ...] = (Socket("14mm socket", 14.0, 19.8, 20.66, 18.2, 0.0, 22.4),
+                                   Socket("10mm socket", 10.0, 13.8, 20.66, 13.0, -19.7, 19.5))
     side_y: float = 20.0            # of the fingers on both sides
     # The one on the left is in a recess that shows all of it, and is open at the top.
     side_deep: float = 2.9          # its foot needs 2.7
@@ -69,6 +69,12 @@ class NextTest(flexure.FlexCase, HingeLatchTest):
                           for c in (CLR, 0.0))
             out.append(Tool(s.name, void, real, [void.trim_by_plane((0, 0, 1), 0).hull()]))
         return out
+
+    @cached_property
+    def lead_ins(self) -> dict[str, Manifold]:
+        """No deeper than the pocket itself: a socket that hardly sticks out has a shallow one in the lid."""
+        tops = {t.name: t.void.bounding_box()[5] for t in self.tools}
+        return {k: v.trim_by_plane((0, 0, -1), -tops[k.split(",")[0]]) for k, v in super().lead_ins.items()}
 
     @cached_property
     def places(self) -> dict[str, list[float]]:
