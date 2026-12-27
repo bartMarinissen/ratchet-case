@@ -60,7 +60,7 @@ At both places the ledge of the shadow line is interrupted.
 | And up and down? | The same, up and down | There is 0.5 mm of room under the lid, and only friction holds them. Enough for the 10 mm socket, hardly for the 15 mm one | |
 | Do the fingers last? | Each socket in and out 50 times. Then leave them in for two weeks, and see how far the fingers still stick out | 0.13% strain with a socket in, 0.29% flush with the wall | |
 | How much can a finger take? At the very end: it may break | Hook something thin behind the tip of the finger on the left and pull it out of its slot, a bit further each time. Let go, and see whether it goes back | At 0.8 mm it has the 0.5% that the checks allow, an estimate. It should take that easily | |
-| Are the slots clean? | Look into them from above, at the closed upper ends | Bridges of 4.4 mm, less than 1 mm deep | |
+| Are the slots clean? | Look into them from above, at the closed upper ends | Roofs that lean 60°, 4.4 mm wide, with 0.5 mm of room above the finger's tip | |
 
 **If it is good,** the bottom of `flexure.py` becomes that of `grid_case.py`. **If the 15 mm socket still moves,** heavy sockets need stiffer fingers, or something soft in the lid against moving up and down.
 

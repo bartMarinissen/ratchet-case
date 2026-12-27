@@ -179,7 +179,7 @@ def solve(points: np.ndarray, t: np.ndarray, thick: float, fixed: Callable[[np.n
 # ---------------------------------------------------------------- the finger
 def drawn(c: FlexCase, s: Seat) -> tuple[CrossSection, CrossSection]:
     """The slot and its finger, with all points of their curves."""
-    return c.tilted(c.finger.slot, s.tilt), c.tilted(c.finger.shape, s.tilt)
+    return c.room(s.tilt), c.tilted(c.finger.shape, s.tilt)
 
 
 def around(c: FlexCase, s: Seat, top: float | None = None) -> CrossSection:

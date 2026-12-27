@@ -31,7 +31,7 @@ from shapely.geometry import box as rect
 from full_case import Tool, union
 from full_case_draw import BOX, INK, render
 from grid_case import GridCase
-from hinge_flats import Check, show
+from hinge_flats import Check, overhang, show
 from hinge_shapes import box, mesh, outline
 from latch_flex import MODULUS
 from layout import CLR
@@ -167,10 +167,18 @@ class FlexCase(GridCase):
         out = float(side[self.finger.sides[0][:, 1] > 3].min())
         return section.translate((-x, -y)).rotate(tilt).translate((x - out, y))
 
+    def room(self, tilt: float) -> CrossSection:
+        """The slot. Its roof goes up towards the pocket and leans bed_overhang, so it prints without support."""
+        slot, lean = self.tilted(self.finger.slot, tilt), np.radians(self.bed_overhang)
+        points = np.vstack(slot.to_polygons())
+        x, y = points[(points @ [np.cos(lean), np.sin(lean)]).argmax()]     # from here on it would lean more
+        end = -0.7      # in the pocket, also beside the finger, where the round wall is nearer
+        return slot + outline([(end, y - 0.5), (x, y - 0.5), (x, y), (end, y + (x - end) / float(np.tan(lean)))])
+
     def sections(self, s: Seat) -> tuple[CrossSection, CrossSection]:
         """The slot and its finger. The finger is flat and the pocket round, so above the floor the slot is open to the pocket."""
         opening = CrossSection.square((0.75, 5.6 - s.floor)).translate((-0.7, s.floor))
-        slot, finger = self.tilted(self.finger.slot, s.tilt) + opening, self.tilted(self.finger.shape, s.tilt)
+        slot, finger = self.room(s.tilt) + opening, self.tilted(self.finger.shape, s.tilt)
         return slot.simplify(0.004), finger.simplify(0.004)     # the offsets have far more points than it takes
 
     @cached_property
@@ -396,7 +404,9 @@ def main() -> None:
         write_places(place(c), PLACES)
     if sys.argv[1:] != ["draw"]:
         mesh(c.bottom.translate((0, 0, c.latch.bottom_height))).export(OUT / "bottom.stl")
-        if not show(check(c)):
+        most = c.bed_overhang + 1
+        steep = overhang(c.bottom, most)
+        if not show([*check(c), Check("the bottom prints without support", steep < 0.5, f"{steep:.1f} mm2 leans more than {most:g} deg")]):
             raise SystemExit("some checks failed")
     picture(c, OUT / "fingers.png")
 

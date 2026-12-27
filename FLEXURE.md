@@ -31,7 +31,8 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Sticks out of the pocket's wall | 0.45 mm: 0.25 of room around the socket and 0.2 of push |
 | Gap | 0.2 mm; 0.5 behind and above, so it can be pushed flush with the wall |
 | Fillets at the root | 0.8 mm. The slot is wider there, with a ceiling of 45° |
-| Slot past the pocket's wall | 1.72 mm at most, and closed 5.85 mm below the face |
+| Slot past the pocket's wall | 1.72 mm at most |
+| Slot's roof | 5.7 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
 | Case below the slot | 2.2 mm or more |
 
 ## Stress
@@ -72,7 +73,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 ## Open
 
 - Whether a gap of 0.2 mm stays open in PETG.
-- The ceilings of the slots, less than 1 mm deep and 4.4 mm wide, are bridges.
+- Whether the slots' roofs come out clean. They lean 60°: each layer of 0.2 mm reaches up to 0.35 mm past the one below, over a width of 4.4 mm.
 - The force: stiffness of a print can differ a lot from the 2000 MPa.
 
 The pockets of 10 and 15 mm are in [the next test print](NEXT_TEST.md#2-the-spring-fingers).
