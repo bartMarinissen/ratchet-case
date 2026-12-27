@@ -1,6 +1,6 @@
 """The next test print: a small case that collects what is on trial. What is tested, and how: NEXT_TEST.md.
 
-  uv run --all-groups next_test.py              build, check and export to case/next_test/
+  uv run --all-groups next_test.py              build, check and export to case/next_test/; plate.3mf has all parts
   uv run --all-groups next_test.py length=80    the same with other settings
   uv run --all-groups next_test.py draw         pictures of it: test.png, fingers.png and side.png
 
@@ -18,13 +18,14 @@ from functools import cached_property
 from pathlib import Path
 from typing import NamedTuple
 
+import lib3mf
 import matplotlib.pyplot as plt
 import numpy as np
 from manifold3d import Manifold
 
 import flexure
 import parts
-from full_case import Tool, centred, make, solid, union
+from full_case import Tool, as_printed, centred, make, solid, union
 from full_case_draw import BOX, INK, render
 from grid_case import check_halves, check_rims
 from hinge_flats import Check, show
@@ -163,6 +164,28 @@ def side_picture(c: NextTest, path: Path) -> None:
     plt.close(fig)
 
 
+def plate(c: NextTest, path: Path, gap: float = 10, middle: float = 90) -> None:
+    """All parts in one file, behind each other on the bed. They stay separate objects, with their names.
+
+    middle is that of the smallest bed it is for, from its corner. Most slicers centre it on their own bed.
+    """
+    model = lib3mf.get_wrapper().CreateModel()
+    model.SetUnit(lib3mf.ModelUnit.MilliMeter)
+    printed = as_printed(c)
+    boxes = {name: m.bounding_box() for name, m in printed.items()}
+    y = middle - (sum(b[4] - b[1] for b in boxes.values()) + gap * (len(boxes) - 1)) / 2
+    for name, m in printed.items():
+        b = boxes[name]
+        whole = m.translate((middle - (b[0] + b[3]) / 2, y - b[1], 0)).to_mesh()
+        y += b[4] - b[1] + gap
+        part = model.AddMeshObject()
+        part.SetName(name)
+        part.SetGeometry([lib3mf.Position(tuple(p)) for p in whole.vert_properties[:, :3].tolist()],
+                         [lib3mf.Triangle(tuple(t)) for t in whole.tri_verts.tolist()])
+        model.AddBuildItem(part, lib3mf.get_wrapper().GetIdentityTransform())
+    model.QueryWriter("3mf").WriteToFile(str(path))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     if sys.argv[1:] == ["draw"]:
@@ -173,6 +196,7 @@ def main() -> None:
     settings = {k: float(v) for k, v in (a.split("=") for a in sys.argv[1:])}
     case = replace(NextTest(), **settings)      # type: ignore[arg-type]
     make(case, OUT)
+    plate(case, OUT / "plate.3mf")
     if not show([*check_halves(case), *check_rims(case), *catching(case.latch), *flexure.check(case), *putting_on(case), *on_the_sides(case)]):
         raise SystemExit("some checks failed")
 

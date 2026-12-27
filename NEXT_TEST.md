@@ -16,7 +16,7 @@ Model in `next_test.py`, output in `case/next_test/`. Not printed yet.
 
 - A small case of 66 × 40 × 43 mm with two hinges, one latch, pockets for two sockets, and a finger on its left and right side. It is solid otherwise. It is the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
 - Only what is on trial differs from that case, and it is set in `next_test.py`.
-- **Print** all three parts as they are in the files, without support: the bottom upright, the lid upside down, the latch on its front. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
+- **Print** [`plate.3mf`](case/next_test/plate.3mf). It has all three parts, the way they print: the bottom upright, the lid upside down, the latch on its front. Together they take 66 × 134 mm on the bed. No support, and 3 walls or more: then the fingers are solid. The parts are also there as separate STL files. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
 - **Put together:** the latch on the loose lid first, swung inward by 45°. Then swing the latch out, or it hits the bottom. Hold the lid open at 30° and press it on at the hinges, 15° forward of straight down. The sockets may be in already.
 
 ## 1. The new latch

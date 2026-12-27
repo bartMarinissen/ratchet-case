@@ -497,19 +497,23 @@ def check(c: Case) -> list[Check]:
 
 
 # ---------------------------------------------------------------- output
+def as_printed(c: Case) -> dict[str, Manifold]:
+    """The parts, each the way it lies on the bed. Bottom and labels line up."""
+    up = (0, 0, c.latch.bottom_height)
+    latch = c.latch.latch.rotate((90, 0, 0))
+    out = {"bottom": c.bottom.translate(up)}
+    if not c.engraved:
+        out["labels"] = c.labels.translate(up)
+    out["lid"] = c.lid.rotate((180, 0, 0)).translate((0, c.depth, c.latch.lid_height))
+    out["latch"] = latch.translate((0, 0, -latch.bounding_box()[2]))
+    return out
+
+
 def make(c: Case, out: Path) -> None:
     """Export the parts and check the case."""
-    def save(m: Manifold, name: str) -> None:
-        """Unlike export(), leaves it where it is: bottom and labels have to line up."""
-        mesh(m).export(out / name)
     out.mkdir(parents=True, exist_ok=True)
-    up = (0, 0, c.latch.bottom_height)
-    save(c.bottom.translate(up), "bottom.stl")
-    if not c.engraved:
-        save(c.labels.translate(up), "labels.stl")
-    save(c.lid.rotate((180, 0, 0)).translate((0, c.depth, c.latch.lid_height)), "lid.stl")
-    latch = c.latch.latch.rotate((90, 0, 0))
-    save(latch.translate((0, 0, -latch.bounding_box()[2])), "latch.stl")
+    for name, m in as_printed(c).items():
+        mesh(m).export(out / f"{name}.stl")      # unlike export(), this leaves it where it is
     print(f"outside {c.length:.1f} x {c.depth:.1f} x {c.latch.bottom_height + c.latch.lid_height:g} mm")
     if not show(check(c)):
         raise SystemExit("some checks failed")
