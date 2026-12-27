@@ -206,8 +206,13 @@ class FlexCase(GridCase):
         return self.pockets_only - union([slot for f in self.fingers.values() for slot, _ in f])
 
     @cached_property
+    def springs(self) -> Manifold:
+        """All fingers."""
+        return union([finger for f in self.fingers.values() for _, finger in f])
+
+    @cached_property
     def bottom(self) -> Manifold:
-        return self.slotted + union([finger for f in self.fingers.values() for _, finger in f])
+        return self.slotted + self.springs
 
     @cached_property
     def stiff(self) -> Manifold:
@@ -361,9 +366,8 @@ def picture(c: FlexCase, path: Path) -> None:
     cut = -8.5
     fig = plt.figure(figsize=(17, 13.5))
     grid = fig.add_gridspec(3, 4, height_ratios=(1, 1, 1.25))
-    all_ = union([finger for made in c.fingers.values() for _, finger in made])
     for row, title, at in ((0, "The bottom", 0.0), (1, f"Cut open {-cut:g} mm below its face", cut)):
-        case, fingers = (m if at == 0 else m.trim_by_plane((0, 0, -1), -at) for m in (c.slotted, all_))
+        case, fingers = (m if at == 0 else m.trim_by_plane((0, 0, -1), -at) for m in (c.slotted, c.springs))
         render(fig.add_subplot(grid[row, :]), title, [(case, BOX), (fingers, FINGER)], 62, 0, 2200)
     normal = next(s for s in c.seats.values() if not s.tilt)
     deep = next((s for s in c.seats.values() if s.tilt), None)

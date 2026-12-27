@@ -14,7 +14,7 @@ Model in `next_test.py`, output in `case/next_test/`. Not printed yet.
 
 ## The piece
 
-- A small case of 66 × 40 × 43 mm with two hinges, one latch, and pockets for the sockets of 10 and 15 mm. It is solid otherwise. It is the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
+- A small case of 66 × 40 × 43 mm with two hinges, one latch, pockets for the sockets of 10 and 15 mm, and a finger in a recess on its left side. It is solid otherwise. It is the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
 - Only what is on trial differs from that case, and it is set in `next_test.py`.
 - **Print** all three parts as they are in the files, without support: the bottom upright, the lid upside down, the latch on its front. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
 - **Put together:** the latch on the loose lid first, swung inward by 45°. Then swing the latch out, or it hits the bottom. Hold the lid open at 30° and press it on at the hinges, 15° forward of straight down. The sockets may be in already.
@@ -37,15 +37,22 @@ What changed and why is in [HINGE.md](HINGE.md#test-print-of-the-latch-alone). I
 
 In each pocket four fingers stick out of the wall and press on the outside of the socket. What they look like and why is in [FLEXURE.md](FLEXURE.md). The pockets are those of the real case, 15 mm because it is deeper and has its fingers tilted.
 
+The same finger is also on the left side of the case, in a recess that shows all of it, from its foot to its tip. There you can push it, look at its gaps, and measure. The back of the recess is what the wall is in a pocket: the finger sticks out of it by 0.45 mm. There is no floor in front of its lower part, so it is about 6% softer than one in a pocket.
+
 ![The fingers in the next test print](case/next_test/fingers.png)
+
+![The finger on the side](case/next_test/side.png)
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
-| Are all eight fingers loose? | Before the first socket goes in: push each one outward with a small screwdriver | 0.2 mm of gap at the sides and in front, 0.5 mm behind. They stick out 0.45 mm and go back flush with the wall | |
+| Is the finger on the side loose, all the way down? | Push it with your finger, and look into the gaps | 0.2 mm of gap at its sides, 0.5 mm behind it. It goes back until it is flush with the wall | |
+| Are the eight in the pockets loose too? | Before the first socket goes in: push each one outward with a small screwdriver | The same, and 0.2 mm in front of their lower part | |
+| How stiff is it? | Take the lid off. Lay the case on its right side on a kitchen scale and set that to zero. Push the finger down where it sticks out most, just below its tip, with the end of a thin ruler, at most 17 mm wide, until the ruler touches the wall left and right of it | About 100 g, with 2000 MPa for the print. It is in proportion: 50 g would be 1000 MPa, and half the hold on the sockets | |
 | Do the sockets go in and out easily? | Put them in and take them out with one hand | A light push over the last 5 mm (10 mm) or 11 mm (15 mm). About 0.4 N per finger, so about 0.5 N in all with friction of 0.3 | |
 | Do they still rattle sideways? | Shake the closed case left and right, with one socket at a time | They touch the wall from 1.1 N on: 5 times the weight of the 10 mm socket, but less than twice that of the 15 mm one | |
 | And up and down? | The same, up and down | There is 0.5 mm of room under the lid, and only friction holds them. Enough for the 10 mm socket, hardly for the 15 mm one | |
 | Do the fingers last? | Each socket in and out 50 times. Then leave them in for two weeks, and see how far the fingers still stick out | 0.13% strain with a socket in, 0.29% flush with the wall | |
+| How much can a finger take? At the very end: it may break | Hook something thin behind the tip of the finger on the side and pull it out of its slot, a bit further each time. Let go, and see whether it goes back | At 0.8 mm it has the 0.5% that the checks allow, an estimate. It should take that easily | |
 | Are the slots clean? | Look into them from above, at the closed upper ends | Bridges of 4.4 mm, less than 1 mm deep | |
 
 **If it is good,** the bottom of `flexure.py` becomes that of `grid_case.py`. **If the 15 mm socket still moves,** heavy sockets need stiffer fingers, or something soft in the lid against moving up and down.
