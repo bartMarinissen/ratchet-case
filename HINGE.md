@@ -5,7 +5,7 @@
 The case gets a snap-in lid hinge of two printed parts, with no pins or screws. An earlier version of the flush hinge was printed and [broken on purpose](#break-test-the-slot-moved-forward); version L is the answer to that. It was printed and broken as well, and its slots held. There are two designs, and a study:
 
 - **Flush hinge, version L: the one to use.** Nothing sticks out, and the lid opens to 105°. Everything below is about this one, unless it says otherwise. Model: `hinge_flats.py`.
-- **[A flat and a slanted flat on each cone](#study-a-flat-and-a-slanted-flat-on-each-cone): a study**, not printed, with more of the ear on top of the cone. Model: `hinge_one_flat.py`.
+- **[One flat on each cone](#study-one-flat-on-each-cone): a study**, not printed, with more of the ear on top of the cone. Model: `hinge_one_flat.py`.
 - **[Hinge that sticks out behind](#second-option-a-hinge-that-sticks-out-behind): the second option**, for when the lid has to open to 180° or more. It sticks out 4 mm or more. Model: `hinge_behind.py`.
 
 ## How it works
@@ -157,24 +157,25 @@ Both pass every check and need no notches. The 0.21 mm of G is a glimpse through
 | `hinge_flats.py` with the slot 10° backward and uneven bevels | yes | forced past its stop, the slots' rear corners broke |
 | `hinge_flats.py`, version L: slot 15° forward, the current design | yes | forced past its stop, the barrels that hold the cones snapped; the slots held. Fine otherwise, also when pulled straight up while closed |
 
-## Study: a flat and a slanted flat on each cone
+## Study: one flat on each cone
 
 Model in `hinge_one_flat.py`, output in `case/hinge_test_one_flat/`. **Not printed.** Version L above is still what the cases have.
 
-The aim is as much of the ear on top of the cone as possible, against pulling the lid up or opening it too far.
+The aim is as much of the ear on top of the cone as possible, against pulling the lid up or opening it too far. The slot runs from the cone's one flat, low and in front, to where it touches the hollow, high and at the rear.
 
-- **First flat:** along the axis, low and in front as the lid goes in, 1.2 mm from the axis.
-- **Second flat:** opposite, high and at the rear. It stands at 60° to the end of the knuckle, so 30° to the axis: it takes most off the base of the cone and nothing off its point. At the base it is 2.4 mm from the axis, where the cone's radius is 3.05 mm. That makes the slot narrower, and the ear reaches further over the cone.
-- **Overhang** of the second flat, with the lid upside down: 43°. It stays within 45° up to slot + insertion angle = 54°; along the axis that would be 45°.
+**The lid is not cut any further than in L.** That holds as long as slot + insertion angle is at most half the opening angle, 52°. Here the slot is 37° forward and the lid goes on at 15°.
 
-**The lid is not cut any further than in L.** That holds as long as slot + insertion angle is at most half the opening angle, 52°. So a slot further forward asks for a smaller insertion angle:
+The versions differ in how far the flat lies from the axis (`flat_offset`). Further inwards the slot is narrower and its front lip reaches further over the cone; the rear one stays where it is:
 
-| Slot, forward | Insertion angle | Hold closed | Hold fully open | Fully open without the second flat |
-|---|---|---|---|---|
-| 32° | 20° | 0.9 mm | 4.0 mm | 3.2 mm |
-| 37° | 15° | 0.6 mm | 5.8 mm | 3.6 mm |
-| 42° | 10° | 0.4 mm | 5.8 mm | 4.0 mm |
-| 15° (L, two flats) | 30° | 1.0 mm | 3.7 mm | |
+| Flat, from the axis | Slot, at the hollow | Part of the hollow that is open | Cone, thickness at its base | Hold closed | Hold fully open |
+|---|---|---|---|---|---|
+| 1.2 mm (before) | 4.3 mm | 113° | 4.2 mm | 0.7 mm | 3.6 mm |
+| 0.8 mm | 3.9 mm | 105° | 3.8 mm | 0.7 mm | 3.6 mm |
+| **0.5 mm** | 3.6 mm | 99° | 3.5 mm | 0.7 mm | 3.6 mm |
+| 0.2 mm | 3.3 mm | 94° | 3.2 mm | 0.8 mm | 3.6 mm |
+
+- **Not further than 0.2 mm:** at 0 the flat runs through the point of the cone.
+- **Tried and dropped: a second flat,** opposite the first and at 30° to the axis. It let the rear of the ear reach 35° further, but took the round part of the cone away that lies against it when closed.
 
 ![Going in, closed and fully open](case/hinge_test_one_flat/cutaways.png)
 ![Where ear and cone touch](case/hinge_test_one_flat/closed_open.png)

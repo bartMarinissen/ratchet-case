@@ -115,7 +115,7 @@ uv run hinge_escape.py                              # how well it holds, closed 
 uv run hinge_sweep.py                               # slot, insertion and opening angle together
 uv run hinge_ideas.py                               # narrower slot, off-centre flats, uneven bevels
 uv run hinge_picks.py                               # versions that open to 105 degrees, checked and drawn
-uv run hinge_one_flat.py                            # study: a flat and a slanted flat on each cone, three test pairs
+uv run hinge_one_flat.py                            # study: one flat on each cone, three test pairs
 uv run hinge_one_flat_draw.py                       # cutaways and 3D pictures of them
 ```
 
