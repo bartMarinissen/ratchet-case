@@ -141,9 +141,10 @@ class GridCase(flexure.FlexCase):
     @cached_property
     def lead_ins(self) -> dict[str, Manifold]:
         """Also where the pockets start in the lid's face, but not in the walls below it."""
+        wall = box(-self.length, self.length, self.axis_y - self.shadow.behind, self.depth, -9, self.air)   # along the rear bevel
         c, low = self.lead_in, self.air
         open_below = self.blocks[1].slice(low) - self.fitted[1].slice(low - 0.01)
-        out = dict(super().lead_ins)
+        out = {name: v - wall for name, v in super().lead_ins.items()}
         for name in list(out):
             mouth = self.lid_voids[name].slice(low + 0.001)
             if name == "ratchet":
@@ -161,9 +162,13 @@ def check_halves(c: GridCase) -> list[Check]:
     s, w = c.shadow, c.latch.width / 2
     pads = both(box(w, w + s.pad, s.rim + 0.01, 12, -0.5, s.air))
     hinges = union([box(x - c.hinge.x_end - 1, x + c.hinge.x_end + 1, c.depth - 9, c.depth + 1, -9, 9) for x in c.hinge_xs])
-    contact = (c.lid.translate((0, 0, -0.01)) ^ c.bottom ^ pads).volume() / 0.01
-    rest = c.lid - pads - hinges - box(-w, w, -1, 9, -9, 9)
-    out = [Check("the halves touch at the pads", contact > 60, f"{contact:.0f} mm2")]
+    back = box(-c.length, c.length, c.axis_y - s.behind - s.ledge + s.rim, c.depth + 1, -0.5, s.air)
+    pressed = c.lid.translate((0, 0, -0.01)) ^ c.bottom
+    contact, behind_it = (pressed ^ pads).volume() / 0.01, ((pressed ^ back) - hinges).volume() / 0.01
+    rest = c.lid - pads - back - hinges - box(-w, w, -1, 9, -9, 9)
+    whole = (c.length - 2 * len(c.hinge_xs) * (c.hinge.x_end + 1)) * s.behind
+    out = [Check("the halves touch at the pads", contact > 60, f"{contact:.0f} mm2"),
+           Check("and all along the rear bevel", behind_it > 0.97 * whole, f"{behind_it:.0f} of {whole:.0f} mm2")]
     gap = rest.min_gap(c.bottom, 2.0)
     out.append(Check("and nowhere else but at the hinges", gap >= s.ledge - s.rim - 0.01, f"{gap:.2f} mm between them"))
     free = all((rest.translate((0, 0, -d)) ^ c.bottom).volume() < 1e-3 for d in (0.2, 0.45))

@@ -37,7 +37,7 @@ Case:
 
 - The lid keeps a good margin of material above everything. The disk may have less.
 - Nothing may interfere with the hinges or their cutouts at any point while the lid closes: no tools, pockets, walls or rims.
-- The halves only touch at pads beside the latch and at the hinges, with air between them everywhere else. With few contact points, exactly where the latch applies its force, margins cause fewer problems. It also keeps anything from getting leverage on the hinges.
+- The halves only touch at pads beside the latch, along the rear bevel and at the hinges, with air between them everywhere else. With few contact points, exactly where the latch applies its force, margins cause fewer problems. It also keeps anything from getting leverage on the hinges. The contact at the back is there for looks: a gap would show. What it could cost the hinges is left to the flex of the parts.
 - A shadow line hides that air: a lip on the lid almost lands on a ledge around the bottom. The lip widens at 45° for strength.
 - The ledge of 1.2 mm and the lip of 0.8 mm are the smallest comfortable sizes.
 
@@ -113,7 +113,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **The labels are laser engraved,** so the bottom is printed with a smooth face and the lid has no relief over them. `labels.svg` has them as filled outlines in mm, seen from above, on a page of 251.5 × 83.5 mm. The red outline of the case is only there to line them up; do not engrave it. The ears of the hinges stand 4 mm above the face that is engraved. Not tried yet.
 
-**Air and a shadow line** (`shadow_line.py`). Between the faces of the halves there is 2.5 mm of air. Along the front and the sides, the lid has a rim that reaches down in front of a ledge around the bottom. The halves only touch at two pads of 9 mm wide beside the latch, and at the hinges, so a print that is slightly warped still closes.
+**Air and a shadow line** (`shadow_line.py`). Between the faces of the halves there is 2.5 mm of air. Along the front and the sides, the lid has a rim that reaches down in front of a ledge around the bottom. The halves only touch at two pads of 9 mm wide beside the latch, along the rear bevel and at the hinges, so a print that is slightly warped still closes.
 
 | | |
 |---|---|
@@ -121,7 +121,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 | Rim | 0.8 mm thick at its end, 0.4 mm from the step in the bottom; from 0.2 mm above the bottom's face it widens at 45° up to the lid's face |
 | Shadow line | 0.5 mm high; the rim lands on the ledge when the lid is pressed down that far |
 
-Rim and ledge end at the hinges' axis. Around the rear corners the line would have to be 5 mm high, or dip, because the lid goes down there when it opens. In the lid, walls remain around the hinges and along the rear bevel, 0.5 mm above the bottom.
+Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behind. Around the rear corners the line would have to be 5 mm high, or dip, because the lid goes down there when it opens. In the lid, walls remain around the hinges, 0.5 mm above the bottom, and along the rear bevel. That one lies on the bottom, so no gap shows at the back. If it strains the hinges, `back` in `shadow_line.py` opens it.
 
 ![The bottom from above](case/grid/top.png)
 
