@@ -39,7 +39,7 @@ OUT = Path(__file__).parent / "case" / "hinge_test_one_flat"
 class OneFlat(Hinge):
     slot_lean: float = 15
     insertion_angle: float = 37
-    flat_offset: float = 0.5        # from the axis to the slot's flat side: less holds better, more is a thicker cone
+    flat_offset: float = 1.2        # from the axis to the slot's flat side: less holds better, more is a thicker cone
     rear_flat: bool = False         # the flat high and at the rear as the lid goes in, instead of low and in front
     flats_overlap: float = 0.1      # as much force as the 0.2 mm of two flats: the ear is stiffer this way
     lid_height: float = 12          # outside, above the parting plane
@@ -107,16 +107,11 @@ class OneFlat(Hinge):
         return self.cut_lid(self.test_block(self.lid_height))
 
 
-# The lowest insertion angle there is; and the most forward slot that leaves the barrel, the lid's knuckle, whole.
-LOWEST = {
-    "in0_front": OneFlat(slot_lean=52, insertion_angle=0),
-    "in0_front_opens115": OneFlat(slot_lean=57, insertion_angle=0, open_angle=115),
-    "in0_rear": OneFlat(slot_lean=45, insertion_angle=0, rear_flat=True)}
-WHOLE_BARREL = {
-    "barrel_front": OneFlat(slot_lean=15, insertion_angle=37),
-    "barrel_front_opens115": OneFlat(slot_lean=15, insertion_angle=42, open_angle=115),
-    "barrel_rear": OneFlat(slot_lean=15, insertion_angle=30, rear_flat=True)}
-VERSIONS = LOWEST | WHOLE_BARREL
+# Going in at 15 degrees, with the slot as far forward as the lid, or the barrel, allows.
+VERSIONS = {
+    "in15_slot37": OneFlat(slot_lean=37, insertion_angle=15),
+    "in15_slot42_opens115": OneFlat(slot_lean=42, insertion_angle=15, open_angle=115),
+    "in15_slot15_barrel": OneFlat(slot_lean=15, insertion_angle=15)}
 
 
 # ---------------------------------------------------------------- checks

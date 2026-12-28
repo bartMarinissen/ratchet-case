@@ -169,35 +169,21 @@ Limits on the angles:
 - **Flat on the other side** (`rear_flat`), high and at the rear: it faces down when printed, so slot + insertion angle is at most 45°. Opening further does not help there.
 - **Barrel (the lid's knuckle) whole:** slot at most 15° forward. Further forward it needs a flat to pass the edge in front of the hinge.
 
-The flat is 0.5 mm from the axis in all of these. "Barrel" is how much is cut off it.
+The versions go in at 15°, with the slot as far forward as that allows. The flat is 1.2 mm from the axis. "Barrel" is how much is cut off it.
 
-| | Opens | Slot, forward | Insertion angle | Hold closed | Hold fully open | Barrel |
-|---|---|---|---|---|---|---|
-| Lowest insertion angle | 105° | 52° | 0° | 0.1 mm | 5.8 mm | 1.4 mm |
-| | 115° | 57° | 0° | 0.1 mm | 5.6 mm | 1.7 mm |
-| Flat at the rear | 105° | 45° | 0° | 0.1 mm | 5.7 mm | 1.1 mm |
-| Barrel whole | 105° | 15° | 37° | 1.5 mm | 2.1 mm | whole |
-| | 115° | 15° | 42° | 1.7 mm | 2.4 mm | whole |
-| Flat at the rear | 105° | 15° | 30° | 0.1 mm | no way out found | whole |
-| In between, before | 105° | 37° | 15° | 0.7 mm | 3.6 mm | 0.7 mm |
-| L, two flats | 105° | 15° | 30° | 1.0 mm | 3.7 mm | whole |
+| Slot, forward | Opens | Hold closed | Hold fully open | Barrel |
+|---|---|---|---|---|
+| 37° | 105° | 0.7 mm | 3.6 mm | 0.7 mm |
+| 42° | 115° | 0.7 mm | 5.8 mm | 0.9 mm |
+| 15° | 105° | 0.6 mm | 2.1 mm | whole |
+| 15° (L, two flats, in at 30°) | 105° | 1.0 mm | 3.7 mm | whole |
 
-- **Insertion at 0°:** the closed lid is where it goes on, so only the snap holds it.
-- **Flat at the rear:** closed, the flat faces the top of the ear, so little holds the lid down.
-- **Barrel whole, flat in front:** fails one check. From behind, a sliver of the slot shows above the ear when closed: 0.04 mm at 105° and 0.15 mm at 115°.
-- **Tried and dropped: a second flat,** opposite the first and at 30° to the axis. It took the round part of the cone away that lies against the ear when closed.
+- **Slot at 15°** fails one check: from behind, 0.04 mm of the slot shows above the ear when closed.
+- **Tried and dropped:** insertion at 0° (closed, only the snap holds the lid), the flat at the rear (little holds the closed lid down), and a second, slanted flat (takes away the round part of the cone that lies against the ear when closed).
 
-Lowest insertion angle:
-
-![Going in, closed and fully open](case/hinge_test_one_flat/lowest_cutaways.png)
-![Where ear and cone touch](case/hinge_test_one_flat/lowest_closed_open.png)
-![In 3D](case/hinge_test_one_flat/lowest_3d.png)
-
-Barrel whole:
-
-![Going in, closed and fully open](case/hinge_test_one_flat/barrel_cutaways.png)
-![Where ear and cone touch](case/hinge_test_one_flat/barrel_closed_open.png)
-![In 3D](case/hinge_test_one_flat/barrel_3d.png)
+![Going in, closed and fully open](case/hinge_test_one_flat/cutaways.png)
+![The same in 3D, cut open through an ear](case/hinge_test_one_flat/sections_3d.png)
+![Only the ears and the barrel, the ears translucent](case/hinge_test_one_flat/ears_and_barrel.png)
 
 ## Second option: a hinge that sticks out behind
 
