@@ -2,15 +2,15 @@
 
 One small case that collects what is on trial, so that it all gets tested in one print. This page says what is tested and how, and keeps the results. Every new test gets a number, a row in the table and a section here.
 
-Model in `next_test.py`, output in `case/next_test/`. Not printed yet.
+Model in `next_test.py`, output in `case/next_test/`. **Printed, and it works well,** apart from [the plug in the pockets](#found-the-socket-has-to-line-up-with-the-plug). An empty result was not tested.
 
 ![The next test print](case/next_test/test.png)
 
 | | On trial | Status |
 |---|---|---|
-| 1 | [The new latch, on a real case with hinges](#1-the-new-latch) | ready to print |
-| 2 | [Spring fingers that keep sockets from rattling](#2-the-spring-fingers) | ready to print |
-| 3 | [The new hinge, made to survive being opened too far](#3-the-new-hinge) | ready to print |
+| 1 | [The new latch, on a real case with hinges](#1-the-new-latch) | works well |
+| 2 | [Spring fingers that keep sockets from rattling](#2-the-spring-fingers) | work well; the plug has to help the socket line up |
+| 3 | [The new hinge, made to survive being opened too far](#3-the-new-hinge) | works well, results in [HINGE.md](HINGE.md#break-test-the-slot-moved-forward) |
 
 ## The piece
 
@@ -25,10 +25,10 @@ What changed and why is in [HINGE.md](HINGE.md#test-print-of-the-latch-alone). I
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
-| Does it lock when fully closed? | Close it, then shake the case and pull lightly at the latch | About 6 N at the lower edge to open it | |
-| Does it spring open? | Pull at the scallop, slowly | By itself from 2.5 mm before the end of the click | |
-| Do the teeth find their notches with the lid on hinges? | Close the lid without lining it up by hand | 0.45 mm of room below the teeth where they go in, 0.2 mm when closed | |
-| Does the lid rattle, now that the teeth do not pull it down? | Shake it closed; try to lift the lid's front | About 0.1 mm of play until the balls hold it back, 0.2 mm until the teeth stop it | |
+| Does it lock when fully closed? | Close it, then shake the case and pull lightly at the latch | About 6 N at the lower edge to open it | Yes |
+| Does it spring open? | Pull at the scallop, slowly | By itself from 2.5 mm before the end of the click | Yes |
+| Do the teeth find their notches with the lid on hinges? | Close the lid without lining it up by hand | 0.45 mm of room below the teeth where they go in, 0.2 mm when closed | Yes, every time |
+| Does the lid rattle, now that the teeth do not pull it down? | Shake it closed; try to lift the lid's front | About 0.1 mm of play until the balls hold it back, 0.2 mm until the teeth stop it | There is play, but the balls on the post resist it |
 | Do prongs and arms last? | Click it 50 times. Look for white marks on the outer side of the prongs, behind the balls, and on the arms at the V notches | 1.3% stretch in the prongs, about 1.5% strain in the arms | |
 
 **If it is good,** its settings move from `latch_test.py` to the defaults in `latch_catch.py`, and the cases are rebuilt with it. The case that is 24 mm high under the lid is too low for it: the latch would stick out 2.5 mm below.
@@ -59,17 +59,20 @@ At both places the ledge of the shadow line is interrupted.
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
-| Is the finger on the left loose, all the way down? | Push it with your finger, and look into the gaps | 0.2 mm of gap at its sides, 0.5 mm behind it. It goes back until it is flush with the wall | |
-| Is the one on the right just as loose? | Look down into the gap between finger and floor, then push it | The same, and 0.2 mm in front of its lower part. If only this one sticks, it is that gap | |
+| Is the finger on the left loose, all the way down? | Push it with your finger, and look into the gaps | 0.2 mm of gap at its sides, 0.5 mm behind it. It goes back until it is flush with the wall | Yes, straight off the printer |
+| Is the one on the right just as loose? | Look down into the gap between finger and floor, then push it | The same, and 0.2 mm in front of its lower part. If only this one sticks, it is that gap | Yes |
 | What does it do to a socket? | Push the 10 mm socket into the open pocket from the side, until it touches the wall. Then let go, and also slide it up and down | It is pushed back out by 0.45 mm. About 1 N to hold it against the wall, and 0.3 N to slide it there | |
-| Are the eight in the pockets loose too? | Before the first socket goes in: push each one outward with a small screwdriver | As the one on the right | |
-| How stiff is it? | Take the lid off. Lay the case on its right side on a kitchen scale and set that to zero. Push the finger on the left down where it sticks out most, just below its tip, with the end of a thin ruler, at most 17 mm wide, until the ruler touches the wall left and right of it | About 100 g, with 2000 MPa for the print. It is in proportion: 50 g would be 1000 MPa, and half the hold on the sockets | |
-| Do the sockets go in and out easily? | Put them in and take them out with one hand | A light push over the last 5 mm (10 mm) or 11 mm (14 mm). About 0.4 N per finger, so about 0.5 N in all with friction of 0.3 | |
-| Do they still rattle sideways? | Shake the case left and right, with one socket at a time. The lid may be closed, open or off | They touch the wall from 1.1 N on, the weight of 110 g. That is about 5 times the 10 mm socket and 2.7 times the 14 mm one | |
-| And up and down? | Turn the case upside down without its lid, a hand below it. Then close it and shake it up and down | Only friction holds them, with about 0.5 N, the weight of 50 g. That is 2.7 times the 10 mm socket, but only 1.3 times the 14 mm one. The lid stops them after 0.5 mm | |
-| Do the fingers last? | Each socket in and out 50 times. Then leave them in for two weeks, and see how far the fingers still stick out | 0.13% strain with a socket in, 0.29% flush with the wall | |
+| Are the eight in the pockets loose too? | Before the first socket goes in: push each one outward with a small screwdriver | As the one on the right | Yes, all of them |
+| How stiff is it? | Take the lid off. Lay the case on its right side on a kitchen scale and set that to zero. Push the finger on the left down where it sticks out most, just below its tip, with the end of a thin ruler, at most 17 mm wide, until the ruler touches the wall left and right of it | About 100 g, with 2000 MPa for the print. It is in proportion: 50 g would be 1000 MPa, and half the hold on the sockets | Not measured, felt about right |
+| Do they still rattle sideways? | Shake the case left and right, with one socket at a time. The lid may be closed, open or off | They touch the wall from 1.1 N on, the weight of 110 g. That is about 5 times the 10 mm socket and 2.7 times the 14 mm one | No, neither of them |
+| And up and down? | Turn the case upside down without its lid, a hand below it. Then close it and shake it up and down | Only friction holds them, with about 0.5 N, the weight of 50 g. That is 2.7 times the 10 mm socket, but only 1.3 times the 14 mm one. The lid stops them after 0.5 mm | Upside down with the lid open both stay in, the 14 mm one only just |
+| Do the fingers last? | Each socket in and out 50 times. Then leave them in for two weeks, and see how far the fingers still stick out | 0.13% strain with a socket in, 0.29% flush with the wall | Fine after 50 times. Not left in for two weeks yet |
 | How much can a finger take? At the very end: it may break | Hook something thin behind the tip of the finger on the left and pull it out of its slot, a bit further each time. Let go, and see whether it goes back | At 0.8 mm it has the 0.5% that the checks allow, an estimate. It should take that easily | |
-| Are the slots clean? | Look into them from above, at the closed upper ends | Roofs that lean 60°, 4.4 mm wide, with 0.5 mm of room above the finger's tip | |
+| Are the slots clean? | Look into them from above, at the closed upper ends | Roofs that lean 60°, 4.4 mm wide, with 0.5 mm of room above the finger's tip | Yes |
+
+### Found: the socket has to line up with the plug
+
+The fingers grip a socket before it reaches the hexagonal plug on the pocket's floor. If its hole is not in line with the plug, it stops there, and that feels as if it is all the way in. Still open: a plug that turns the socket into line.
 
 **If it is good,** the bottom of `flexure.py` becomes that of `grid_case.py`. **If the 14 mm socket still moves,** heavy sockets need stiffer fingers, or something soft in the lid against moving up and down.
 

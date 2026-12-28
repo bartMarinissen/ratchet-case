@@ -10,7 +10,7 @@ uv run --all-groups flexure.py place    # after a change of the layout: first fi
 uv run --all-groups flexure_stress.py   # stress in the fingers by finite elements, writes stress.png
 ```
 
-Print `case/flexures/bottom.stl` in place of `case/grid/bottom.stl`. PETG, 0.4 mm nozzle, no supports. Not printed yet.
+Print `case/flexures/bottom.stl` in place of `case/grid/bottom.stl`. PETG, 0.4 mm nozzle, no supports. Not printed yet, but the same fingers [work well in a test print](NEXT_TEST.md#2-the-spring-fingers).
 
 ## Intent
 
@@ -72,11 +72,11 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- Whether a gap of 0.2 mm stays open in PETG.
-- Whether the slots' roofs come out clean. They lean 60°: each layer of 0.2 mm reaches up to 0.35 mm past the one below, over a width of 4.4 mm.
-- The force: stiffness of a print can differ a lot from the 2000 MPa.
+- **The plug in the pockets:** the fingers grip a socket before it reaches the plug, so [one that is not in line with it](NEXT_TEST.md#found-the-socket-has-to-line-up-with-the-plug) feels as if it is all the way in.
+- **Heavy sockets:** the 14 mm one in the test, about 40 g, only just stays in upside down.
+- **The force** was not measured: stiffness of a print can differ a lot from the 2000 MPa. It felt about right.
 
-Pockets as deep as those of 10 and 15 mm are in [the next test print](NEXT_TEST.md#2-the-spring-fingers).
+Answered by [the test print](NEXT_TEST.md#2-the-spring-fingers), with pockets as deep as those of 10 and 15 mm: gaps of 0.2 mm stay open, the slots' roofs come out clean, sockets do not rattle sideways, and the fingers are fine after 50 times in and out.
 
 ## What was compared
 

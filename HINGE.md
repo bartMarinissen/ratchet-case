@@ -372,7 +372,7 @@ About the test pieces:
 
 ## Next
 
-1. Print [the next test](NEXT_TEST.md), from `case/next_test/`: these hinges, the latch and the spring fingers in one small case. Without the fingers there is [hinge and latch together](#test-print-of-hinge-and-latch-together), from `case/hinge_latch_test/`. It has the new latch, which works well [on its own](#test-print-of-the-latch-alone).
-2. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
+1. Done: [the test print](NEXT_TEST.md) with these hinges, the latch and the spring fingers in one small case. It works well.
+2. Now print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
 
 The commands are in the [README](README.md#hinge).
