@@ -98,7 +98,8 @@ Sockets stick out 2 mm less than in the larger case (`grab`). How much wider the
 
 ```
 uv run --all-groups grid_case.py            # build and check
-uv run --all-groups grid_case.py draw       # case.png, sections.png and top.png
+uv run --all-groups grid_case.py draw       # case.png, sections.png, top.png and fingers.png
+uv run --all-groups grid_case.py place      # turn the spring fingers to where they fit, after a change of the layout
 uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, and what limits them
 ```
 
@@ -106,7 +107,9 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **The latch** is the long one, `LongLatch` in `latch_catch.py`. [Its test print](HINGE.md#test-print-of-the-latch-alone) works well; `latch.stl` is the same file. The larger case is too low for it and has a shorter one.
 
-**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit: 8.1 mm on the upright edges (the outer hinges), 6.4 around the top (the extender) and at least 13 around the underside.
+**Spring fingers** in every socket pocket keep the sockets from rattling, four in each: [FLEXURE.md](FLEXURE.md). They work well in [a test print](NEXT_TEST.md#2-the-spring-fingers). They grip a socket before it reaches the hexagonal plug on the pocket's floor, so turn it until it drops all the way in. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.2 mm.
+
+**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit on the upright edges, 8.1 mm (the outer hinges), and around the top, 6.4 (the extender). Around the underside 4.1 is the most: the slot of a finger in the 1/4 12-point pocket.
 
 **The labels are laser engraved,** so the bottom is printed with a smooth face and the lid has no relief over them. `labels.svg` has them as filled outlines in mm, seen from above, on a page of 251.5 × 83.5 mm. The red outline of the case is only there to line them up; do not engrave it. The ears of the hinges stand 4 mm above the face that is engraved. Not tried yet.
 
@@ -132,12 +135,14 @@ Rim and ledge end at the hinges' axis. Around the rear corners the line would ha
 | Tools to the lid while it turns | 0.125 mm at the extender's shoulder, where there is 0.25 mm in all; about 0.25 mm around the others |
 | Walls in the bottom, between pockets and to the outside, hinges and latch | 1.5 mm |
 | The same, beside the ledge | 1.6 mm |
+| Walls in the bottom, from the fingers' slots to each other, to pockets, hinges and latch | 0.8 mm |
+| The same, to the outside, and below them | 1.2 mm and 2.2 |
 | Walls in the lid, to the outside, hinges and latch | 2.6 mm |
 | Walls in the lid, between pockets | 1.1 mm or more, the least between 13/32 and 7/16 |
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
-Not printed yet.
+Not printed yet. The bottom will change once more: the plugs on the pockets' floors are to turn the sockets into line [by themselves](NEXT_TEST.md#found-the-socket-has-to-line-up-with-the-plug). Lid and latch stay as they are.
 
 ![Sections](case/grid/sections.png)
 

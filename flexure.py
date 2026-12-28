@@ -1,8 +1,4 @@
-"""Flexures that keep the sockets from rattling: spring fingers in the walls of the pockets of grid_case.py.
-
-  uv run --all-groups flexure.py          build, check and export to case/flexures/
-  uv run --all-groups flexure.py place    first turn the fingers to where they fit, and write flexure.csv
-  uv run --all-groups flexure.py draw     only the picture, fingers.png
+"""Flexures that keep the sockets from rattling: spring fingers in the walls of the pockets, for grid_case.py.
 
 Each finger stands in a slot of its own, is part of the bottom at its lower end, and is printed upright
 with it. It sticks out of the pocket's wall and presses on the outside of the socket. FLEXURE.md has the why.
@@ -10,7 +6,6 @@ with it. It sticks out of the pocket's wall and presses on the outside of the so
 Outlines are drawn from the side: x outward from the pocket's wall, y up from the pocket's floor.
 """
 import csv
-import sys
 from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -28,15 +23,13 @@ from shapely import affinity
 from shapely.geometry import MultiPolygon, Polygon
 from shapely.geometry import box as rect
 
-from full_case import Tool, union
+from full_case import Case, union
 from full_case_draw import BOX, INK, render
-from grid_case import GridCase
-from hinge_flats import Check, overhang, show
-from hinge_shapes import box, mesh, outline
+from hinge_flats import Check
+from hinge_shapes import box, outline
 from latch_flex import MODULUS
 from layout import CLR
 
-OUT = Path(__file__).parent / "case" / "flexures"
 PLACES = Path(__file__).parent / "flexure.csv"
 FINGER = "#f08c3e"
 STEP = 5                # degrees between the places that are tried
@@ -136,8 +129,8 @@ class Seat:
 
 
 @dataclass(frozen=True)
-class FlexCase(GridCase):
-    """The bottom gets the fingers; lid and latch are those of GridCase."""
+class FlexCase(Case):
+    """A case with these fingers in the bottom. They change nothing about lid and latch. Settings in mm and degrees."""
     finger: Finger = Finger()
     under: float = 2.0          # below the fingers, at least
     # Where a pocket is too deep for that, the fingers are as high as in the metric ones, and tilted:
@@ -225,6 +218,10 @@ class FlexCase(GridCase):
     @cached_property
     def stiff(self) -> Manifold:
         return self.slotted
+
+    @cached_property
+    def thin(self) -> list[tuple[str, Manifold, float]]:
+        return [(f"slot in {name}", slot, self.slot_side) for name, made in self.fingers.items() for slot, _ in made]
 
     # ------------------------------------------------ what a slot has to stay away from
     @cached_property
@@ -396,21 +393,3 @@ def picture(c: FlexCase, path: Path) -> None:
     fig.tight_layout()
     fig.savefig(path, dpi=90)
     plt.close(fig)
-
-
-def main() -> None:
-    c = FlexCase()
-    OUT.mkdir(parents=True, exist_ok=True)
-    if sys.argv[1:] == ["place"]:
-        write_places(place(c), PLACES)
-    if sys.argv[1:] != ["draw"]:
-        mesh(c.bottom.translate((0, 0, c.latch.bottom_height))).export(OUT / "bottom.stl")
-        most = c.bed_overhang + 1
-        steep = overhang(c.bottom, most)
-        if not show([*check(c), Check("the bottom prints without support", steep < 0.5, f"{steep:.1f} mm2 leans more than {most:g} deg")]):
-            raise SystemExit("some checks failed")
-    picture(c, OUT / "fingers.png")
-
-
-if __name__ == "__main__":
-    main()

@@ -74,7 +74,7 @@ At both places the ledge of the shadow line is interrupted.
 
 The fingers grip a socket before it reaches the hexagonal plug on the pocket's floor. If its hole is not in line with the plug, it stops there, and that feels as if it is all the way in. Still open: a plug that turns the socket into line.
 
-**If it is good,** the bottom of `flexure.py` becomes that of `grid_case.py`. **If the 14 mm socket still moves,** heavy sockets need stiffer fingers, or something soft in the lid against moving up and down.
+It is good, so [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has these fingers now. **If heavy sockets still move,** they need stiffer fingers, or something soft in the lid against moving up and down.
 
 ## 3. The new hinge
 

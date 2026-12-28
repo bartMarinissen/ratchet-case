@@ -1,10 +1,12 @@
 """The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built as in full_case.py.
 
   uv run --all-groups grid_case.py              build, check and export to case/grid/, with the labels to engrave as labels.svg
-  uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png and top.png
+  uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png, top.png and fingers.png
+  uv run --all-groups grid_case.py place        turn the spring fingers to where they fit, after a change of the layout
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
-Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels.
+Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels, and the
+spring fingers of flexure.py in the pockets.
 """
 import sys
 from dataclasses import dataclass, field
@@ -20,11 +22,12 @@ from manifold3d import CrossSection, Manifold
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path as MplPath
 
+import flexure
 import full_case_draw
 import full_case_rounding
 import inventory as inv
 import parts
-from full_case import Case, Tool, centred, make, solid, union
+from full_case import Tool, centred, make, solid, union
 from grid_layout import GridPlan, Layout, build, problems, ratchet
 from hinge_layout import Thing
 from hinge_flats import Check, show
@@ -37,7 +40,7 @@ OUT = Path(__file__).parent / "case" / "grid"
 
 
 @dataclass(frozen=True)
-class GridCase(Case):
+class GridCase(flexure.FlexCase):
     """Settings in mm."""
     # The same radius for all outside edges; "grid_case.py rounding" shows what would fit.
     corner: float = 4.0
@@ -224,6 +227,9 @@ def draw_top(c: GridCase, path: Path) -> None:
     add(c.finger_cut.slice(-c.finger_round - 0.01), "#b9c5cc", lw=0.6)
     for t in c.tools:
         add(t.void.slice(-0.01), "#4a7fc1", "#1f4a80")
+    pockets = union([t.void for t in c.tools]).slice(-0.01)
+    seen = [finger.trim_by_plane((0, 0, 1), c.seats[name].up + c.seats[name].floor) for name, made in c.fingers.items() for _, finger in made]
+    add(union(seen).project() ^ pockets, flexure.FINGER, "#a85a10", lw=0.4)
     add(c.labels.slice(-0.1), "#111111", lw=0)
     for x in c.hinge_xs:
         add(box(x - c.hinge.x_end, x + c.hinge.x_end, c.axis_y - c.hinge.radius, c.depth, -1, 1).slice(0), "#f08c3e", "#a85a10")
@@ -241,16 +247,19 @@ def draw_top(c: GridCase, path: Path) -> None:
 def main() -> None:
     if sys.argv[1:] == ["rounding"]:
         full_case_rounding.study(GridCase())
+    elif sys.argv[1:] == ["place"]:
+        flexure.write_places(flexure.place(GridCase()), flexure.PLACES)
     elif sys.argv[1:] == ["draw"]:
         full_case_draw.pictures(GridCase(), [
             ("Middle hinge, latch", 4.5), ("Driver disk, 1/2\"", -14.0),
             ("Ratchet head, chamfered pockets", 56.0), ("Beside the hinges, round edges", 96.0)], OUT)
         draw_top(GridCase(), OUT / "top.png")
+        flexure.picture(GridCase(), OUT / "fingers.png")
     else:
         case = GridCase()
         make(case, OUT)
         write_labels(case, OUT / "labels.svg")
-        if not show(check_air(case)):
+        if not show([*check_air(case), *flexure.check(case)]):
             raise SystemExit("some checks failed")
 
 

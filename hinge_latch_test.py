@@ -45,6 +45,10 @@ class HingeLatchTest(GridCase):
         return []
 
     @cached_property
+    def places(self) -> dict[str, list[float]]:
+        return {}
+
+    @cached_property
     def labels(self) -> Manifold:
         return Manifold()
 

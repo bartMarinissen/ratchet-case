@@ -1,16 +1,17 @@
 # Flexures against rattling
 
-Every socket pocket of [the grid case](GRID_LAYOUT.md) gets four spring fingers that press on the outside of the socket. `flexure.py` adds them to the bottom; lid, latch and layout stay as they are, and so do the files in `case/grid/`.
+Every socket pocket of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has four spring fingers that press on the outside of the socket. They are part of its bottom, `case/grid/bottom.stl`; lid and latch have nothing to do with them. The model is `flexure.py`, and `grid_case.py` builds the case with it.
 
-![The fingers](case/flexures/fingers.png)
+![The fingers](case/grid/fingers.png)
 
 ```
-uv run --all-groups flexure.py          # build and check, writes bottom.stl and fingers.png to case/flexures/
-uv run --all-groups flexure.py place    # after a change of the layout: first find new places, in flexure.csv
-uv run --all-groups flexure_stress.py   # stress in the fingers by finite elements, writes stress.png
+uv run --all-groups grid_case.py          # build and check the case, fingers included
+uv run --all-groups grid_case.py place    # after a change of the layout, before that: find new places for them, in flexure.csv
+uv run --all-groups grid_case.py draw     # pictures of the case, and fingers.png
+uv run --all-groups flexure_stress.py     # stress in the fingers by finite elements, writes stress.png
 ```
 
-Print `case/flexures/bottom.stl` in place of `case/grid/bottom.stl`. PETG, 0.4 mm nozzle, no supports. Not printed yet, but the same fingers [work well in a test print](NEXT_TEST.md#2-the-spring-fingers).
+Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. This case is not printed yet, but the same fingers [work well in a test print](NEXT_TEST.md#2-the-spring-fingers).
 
 ## Intent
 
@@ -37,7 +38,7 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 
 ## Stress
 
-![Stress](case/flexures/stress.png)
+![Stress](case/grid/stress.png)
 
 | | Socket stored, 0.2 mm | Flush with the wall, 0.45 mm |
 |---|---|---|
@@ -68,7 +69,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Places
 
-`flexure.py place` turns the fingers in steps of 5° to where all slots keep 0.8 mm (two lines) to each other and to other voids, the hinges and the latch, and 1.2 mm to the outside. It prefers four fingers, evenly, on the diagonals, and falls back to three. In this layout all pockets have four, and most are exactly on the diagonals.
+`grid_case.py place` turns the fingers in steps of 5° to where all slots keep 0.8 mm (two lines) to each other and to other voids, the hinges and the latch, and 1.2 mm to the outside. It prefers four fingers, evenly, on the diagonals, and falls back to three. In this layout all pockets have four, and most are exactly on the diagonals.
 
 ## Open
 

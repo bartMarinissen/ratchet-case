@@ -3,7 +3,7 @@
   uv run --all-groups full_case_rounding.py
 
 Compared with a case with sharp edges, rounding may not make a half's thinnest wall any
-thinner, come closer to a label than Case.label_gap, or take anything off the latch's teeth or
+thinner, come closer to a label than Case.label_gap or to what is in Case.thin, or take anything off the latch's teeth or
 the room for the hinges.
 """
 from collections.abc import Callable
@@ -51,6 +51,10 @@ def limits(c: Case, up: int) -> list[Limit]:
         out.append(("teeth of the latch", inside(c.from_latch(teeth))))
         labels = c.labels.trim_by_plane((0, 0, -1), 0)
         out.append(("labels", lambda m: bool(labels.min_gap(around(m), 3.0) >= c.label_gap)))
+
+        def clear(v: Manifold, gap: float) -> Callable[[Manifold], bool]:
+            return lambda m: bool(v.min_gap(around(m), 6.0) >= gap - 0.003)
+        out += [(name, clear(v, gap)) for name, v, gap in c.thin]
     return out
 
 

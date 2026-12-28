@@ -57,7 +57,7 @@ An earlier stage: only the voids of the tools, for a plain rectangular case.
 - `HINGE_LAYOUT.md` describes the layout of the case with hinges and a clasp.
 - `full_case.py` builds the whole case, `full_case_draw.py` draws it.
 - `grid_layout.py` plans a smaller layout, 2 × 6 gridfinity cells; `grid_case.py` builds the case from it; [GRID_LAYOUT.md](GRID_LAYOUT.md) describes both.
-- `flexure.py` adds spring fingers to the pockets of that case, so the sockets do not rattle; [FLEXURE.md](FLEXURE.md) describes them. `flexure.csv` has their places, and `flexure_stress.py` calculates the stress in them.
+- `flexure.py` has the spring fingers in the pockets of that case, which keep the sockets from rattling; [FLEXURE.md](FLEXURE.md) describes them. `flexure.csv` has their places, and `flexure_stress.py` calculates the stress in them.
 - `hinge_layout.py` plans that layout in 2D for any hinge and clasp size, and writes `hinge_layout.png` and `hinge_layout.csv` (positions).
 
 ## Run

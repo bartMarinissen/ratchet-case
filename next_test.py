@@ -50,7 +50,7 @@ class Socket(NamedTuple):
 
 
 @dataclass(frozen=True)
-class NextTest(flexure.FlexCase, HingeLatchTest):
+class NextTest(HingeLatchTest):
     """Settings in mm."""
     latch: CatchLatch = field(default_factory=LatchTest)
     # The large pocket only fits between the hinges.

@@ -327,6 +327,11 @@ class Case:
         return self.fitted[0] - union([t.void for t in self.tools] + [self.finger_cut] + ([] if self.engraved else [self.labels]))
 
     @cached_property
+    def thin(self) -> list[tuple[str, Manifold, float]]:
+        """What else is cut out of the bottom, near the outside: its name, and how far it has to stay from that."""
+        return []
+
+    @cached_property
     def stiff(self) -> Manifold:
         """The bottom without what a tool pushes aside."""
         return self.bottom

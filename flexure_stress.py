@@ -1,6 +1,6 @@
 """Stress in the fingers of flexure.py while a socket pushes them out, by finite elements.
 
-  uv run --all-groups flexure_stress.py               calculate, check, and draw case/flexures/stress.png
+  uv run --all-groups flexure_stress.py               calculate, check, and draw case/grid/stress.png
   uv run --all-groups flexure_stress.py fillet=0.4    the same numbers for another finger, without the picture
 
 The side view as a plane, 4 mm thick: the finger with its fillets, and the case around its root. Linear, with
@@ -29,8 +29,9 @@ from scipy.sparse.linalg import splu
 from scipy.spatial import Delaunay
 from shapely.geometry import MultiPoint, Polygon
 
-from flexure import OUT, Finger, FlexCase, Seat
+from flexure import Finger, FlexCase, Seat
 from full_case_draw import BOX, INK
+from grid_case import OUT, GridCase
 from hinge_flats import Check, show
 from hinge_shapes import outline
 from latch_flex import MODULUS
@@ -318,7 +319,7 @@ def main() -> None:
         if name not in ("width", "root", "gap", "back", "fillet"):
             raise SystemExit(f"unknown setting {name!r}; there are: width, root, gap, back, fillet")
         settings[name] = float(value)
-    c = FlexCase(finger=replace(Finger(), **settings))
+    c = GridCase(finger=replace(Finger(), **settings))
     seats = {"most pockets": next(s for s in c.seats.values() if not s.tilt)}
     seats |= {name.replace("mm socket", " mm pocket"): s for name, s in c.seats.items() if s.tilt}
     pushes = (c.push, -c.finger.contact[0])
