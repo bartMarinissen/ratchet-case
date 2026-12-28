@@ -1,9 +1,11 @@
 # Test prints
 
-| | On trial | Status |
-|---|---|---|
-| [test-2](#test-2-pockets-without-plugs) | Pockets without plugs, a firmer hinge, a thicker rim, higher fingers | to print now |
-| [test-1](#test-1) | The latch, the spring fingers, the new hinge | printed, works well |
+| | On trial | Status | Printed version |
+|---|---|---|---|
+| [test-2](#test-2-pockets-without-plugs) | Pockets without plugs, a firmer hinge, a thicker rim, higher fingers | to print now | recorded once the results are in |
+| [test-1](#test-1) | The latch, the spring fingers, the new hinge | printed, works well | [`241576c`](https://github.com/bartMarinissen/ratchet-case/commit/241576c71534f35a9a27f9e0fc42a99dfbffc9c6) |
+
+*Printed version* is the commit with exactly what was printed: [how it is recorded](#recording-what-was-printed).
 
 ## test-2: pockets without plugs
 
@@ -48,7 +50,7 @@ To build it with other values: `uv run --all-groups test_2.py snap=... rim=...`
 
 One small case that collects what is on trial, so that it all gets tested in one print. This page says what is tested and how, and keeps the results. Every new test gets a number, a row in the table and a section here.
 
-Model in `test_1.py`, output in `case/test-1/`. **Printed, and it works well,** apart from [the plug in the pockets](#found-the-socket-has-to-line-up-with-the-plug). An empty result was not tested.
+Model in `test_1.py`, output in `case/test-1/`. **Printed, and it works well,** apart from [the plug in the pockets](#found-the-socket-has-to-line-up-with-the-plug). An empty result was not tested. Printed from commit `241576c71534f35a9a27f9e0fc42a99dfbffc9c6`, where this script is still `next_test.py` and its output is in `case/next_test/`. Running `test_1.py` now gives a slightly different hinge, because its defaults have changed since.
 
 ![test-1](case/test-1/test.png)
 
@@ -151,3 +153,18 @@ Not on trial here, but it comes along with the case, so worth a look:
 1. Until test-2 is printed, set what is on trial in `Test2`, in `test_2.py`. After that, start a `test_3.py` like it, with its output in `case/test-3/`: test-1 and test-2 stay as they were printed. Give the piece more `length` or `depth` if it needs room.
 2. Add checks for it in `main`, and a line to the list at the top of the script.
 3. Add a row to the table above, and a section with questions, how to test them and what the model expects.
+4. Leave its *Printed version* open until the results are in.
+
+## Recording what was printed
+
+The model goes on changing after a print, so the results only mean something together with the version they are about. That is why every test gets the hash of the commit it was printed from: one commit with the full version, so the scripts, all their settings, and the files in `case/test-N/` that those scripts made.
+
+**Only when the results are in,** not when the files are ready or the print has started. Until then the test can still change, and a hash would point to something that was never printed.
+
+1. **Before printing,** commit and push the scripts together with the files they made, with all checks passing. Print from those files.
+2. **When the results are in,** find the commit that was printed. Normally it is the last one that changed the print files, scripts or settings before printing: `git log -- case/test-N/`. If files were rebuilt in between, or it is not clear which ones were printed, ask; do not guess.
+3. **Check that it is the full version.** Check that commit out in a separate folder (`git worktree add --detach <folder> <hash>`), run the test's script there, and compare the STL files with those that were printed. The shapes have to be the same, not the bytes: flat faces can be divided into other triangles on another computer. So where a file differs, subtract the two solids from each other, both ways: nothing may be left. For test-1 this was done: lid and latch are identical, and the bottom is the same solid.
+4. **Record the full hash** in the test's section, and the short one with a link in the table at the top, in the same commit as the results. That is always a later commit than the one it names.
+5. **From then on the test is closed.** Its script, settings and files in `case/test-N/` stay as they are, except for renaming. What comes next is a new test.
+
+The commit has to stay in the history of `main`, or the hash leads nowhere. So merge a branch with a printed test as it is, without squashing or rebasing.
