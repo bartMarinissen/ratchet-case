@@ -1,4 +1,4 @@
-"""Pictures of the versions in hinge_one_flat.py: cutaways.png, sections_3d.png and ears_and_barrel.png.
+"""Pictures of the versions in hinge_one_flat.py: cutaways.png, whole_3d.png and ears_and_barrel.png.
 
   uv run hinge_one_flat_draw.py
 """
@@ -13,12 +13,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from manifold3d import Manifold
+from matplotlib.collections import LineCollection
 
 from hinge_behind_draw import render
 from hinge_draw import BOTTOM, INK, LID, pair, side
 from hinge_flats import Hinge
 from hinge_one_flat import OUT, VERSIONS, OneFlat
-from hinge_shapes import rod, turn
+from hinge_shapes import mesh, rod, turn
 
 SHOWN: list[tuple[str, OneFlat]] = [(
     f"slot {h.slot_lean:g}° forward, " + (f"barrel cut {h.barrel_cut:.1f} mm" if h.barrel_cut else "barrel whole")
@@ -53,16 +54,6 @@ def cutaways() -> None:
     plt.close(fig)
 
 
-def at_cut(x: float, colour: str) -> Any:
-    """Colours the faces of a cut at this x lighter than the rest, whatever way the light comes."""
-    def colours(t: Any) -> Any:
-        out = np.tile(matplotlib.colors.to_rgb(colour), (len(t.faces), 1))
-        cut = (t.face_normals[:, 0] > 0.999) & (np.abs(t.triangles_center[:, 0] - x) < 1e-3)
-        out[cut] = (0.6 * out[cut] + 0.4) / 0.47        # render() darkens faces that look along the axis to 0.47
-        return out
-    return colours
-
-
 def picture(items: list[tuple[Manifold, Any]], around: float, above: float, span: float, centre: tuple[float, float, float]) -> np.ndarray:
     fig, ax = plt.subplots()
     render(ax, items, around, above, span, centre, "", 900)
@@ -71,42 +62,49 @@ def picture(items: list[tuple[Manifold, Any]], around: float, above: float, span
     return image
 
 
-def cut_open(h: Hinge, angle: float, out: float = 0) -> np.ndarray:
-    """Without the half that is nearer than the base of the cone."""
-    x = h.x_ear + 0.25
-    parts = [(h.bottom, BOTTOM), (h.along_slot(turn(whole_lid(h), angle), out), LID)]
-    if out:
-        return picture([(m.trim_by_plane((-1, 0, 0), -x), at_cut(x, c)) for m, c in parts], 62, 18, 28, (x, -1, 3.5))
-    return picture([(m.trim_by_plane((-1, 0, 0), -x), at_cut(x, c)) for m, c in parts], 62, 18, 15, (x, 0, 0.6))
+def edges(m: Manifold, around: float, above: float, span: float, centre: tuple[float, float, float], size: int = 900) -> np.ndarray:
+    """The sharp edges of m, hidden ones too, where picture() puts them: from and to, in pixels."""
+    a, e = np.radians(around), np.radians(above)
+    right = np.array([-np.cos(a), np.sin(a), 0])
+    up = np.cross([np.sin(a) * np.cos(e), np.cos(a) * np.cos(e), np.sin(e)], right)
+    t = mesh(m)
+    ends = t.vertices[t.face_adjacency_edges[t.face_adjacency_angles > 0.3]] - np.array(centre)
+    out: np.ndarray = np.stack([ends @ right, -(ends @ up)], axis=-1) * size / span + size / 2
+    return out
 
 
-def state(h: Hinge, which: str) -> tuple[float, float]:
-    """The angle of the lid, and how far it is out along the slot."""
-    return {"in": (h.insertion_angle, 1.15 * h.radius), "closed": (0.0, 0.0), "open": (h.open_angle - 0.5, 0.0)}[which]
+def lid_at(h: Hinge, opened: bool) -> float:
+    return h.open_angle - 0.5 if opened else 0.0
 
 
-def cut_at(which: str, k: int) -> np.ndarray:
+def whole(opened: bool, k: int) -> tuple[np.ndarray, np.ndarray | None]:
+    """Closed the hinge shows only from behind; open most of it shows from the front."""
     h = SHOWN[k][1]
-    return cut_open(h, *state(h, which))
+    parts = [(h.bottom, BOTTOM), (turn(whole_lid(h), lid_at(h, opened)), LID)]
+    if opened:
+        return picture(parts, 152, 48, 21, (0, 1, 0.5)), None
+    return picture(parts, 28, 12, 27, (0, 0, 1.5)), None
 
 
-def ears_and_barrel(which: str, k: int) -> np.ndarray:
-    """Nothing else of the two parts, and the ears translucent."""
+def ears_and_barrel(opened: bool, around: float, k: int) -> tuple[np.ndarray, np.ndarray | None]:
+    """Nothing else of the two parts; the ears translucent, with all their edges."""
     h = SHOWN[k][1]
-    angle, out = state(h, which)
-    barrel = h.along_slot(turn(h.lid ^ rod(h.knuckle_r, -h.x_end, h.x_end), angle), out)
+    barrel = turn(h.lid ^ rod(h.knuckle_r, -h.x_end, h.x_end), lid_at(h, opened))
     ears = h.ears ^ rod(h.radius, -h.x_end, h.x_end)       # without their feet
-    view = (125, 24, 20 if out else 16, (0, -1.5, 2) if out else (0, 0, 0))
-    alone, both_parts = (picture(p, *view) for p in ([(barrel, LID)], [(barrel, LID), (ears, BOTTOM)]))
-    return 0.6 * alone + 0.4 * both_parts
+    middle = (0.0, 0.0, 0.0)
+    alone = picture([(barrel, LID)], around, 25, 17.5, middle)
+    both_parts = picture([(barrel, LID), (ears, BOTTOM)], around, 25, 17.5, middle)
+    return 0.72 * alone + 0.28 * both_parts, edges(ears, around, 25, 17.5, middle)
 
 
-def sheet(rows: list[tuple[str, Callable[[int], np.ndarray]]], path: str) -> None:
-    fig, axes = plt.subplots(len(rows), 3, figsize=(18, 6.35 * len(rows)))
+def sheet(rows: list[tuple[str, Callable[[int], tuple[np.ndarray, np.ndarray | None]]]], path: str) -> None:
+    fig, axes = plt.subplots(len(rows), 3, figsize=(18, 6.35 * len(rows) + 1))
     with ProcessPoolExecutor(3) as pool:
         for i, (row, (title, make)) in enumerate(zip(axes, rows)):
-            for ax, (name, _), image in zip(row, SHOWN, pool.map(make, range(3))):
+            for ax, (name, _), (image, lines) in zip(row, SHOWN, pool.map(make, range(3))):
                 ax.imshow(image)
+                if lines is not None:
+                    ax.add_collection(LineCollection(list(lines), colors=INK, lw=1.3))
                 ax.axis("off")
                 ax.set_title((f"{name}\n" if i == 0 else "") + title, fontsize=17)
     fig.tight_layout()
@@ -116,10 +114,11 @@ def sheet(rows: list[tuple[str, Callable[[int], np.ndarray]]], path: str) -> Non
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    states = {"in": "going in at 15°", "closed": "closed", "open": "fully open"}
     cutaways()
-    sheet([(title, partial(cut_at, which)) for which, title in states.items()], "sections_3d.png")
-    sheet([(title, partial(ears_and_barrel, which)) for which, title in states.items()], "ears_and_barrel.png")
+    sheet([("closed, from behind", partial(whole, False)), ("fully open, from the front", partial(whole, True))], "whole_3d.png")
+    sheet([("closed, from the front", partial(ears_and_barrel, False, 150)), ("closed, from behind", partial(ears_and_barrel, False, 30)),
+           ("fully open, from the front", partial(ears_and_barrel, True, 150)),
+           ("fully open, from behind", partial(ears_and_barrel, True, 30))], "ears_and_barrel.png")
 
 
 if __name__ == "__main__":

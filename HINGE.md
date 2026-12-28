@@ -182,7 +182,7 @@ The versions go in at 15°, with the slot as far forward as that allows. The fla
 - **Tried and dropped:** insertion at 0° (closed, only the snap holds the lid), the flat at the rear (little holds the closed lid down), and a second, slanted flat (takes away the round part of the cone that lies against the ear when closed).
 
 ![Going in, closed and fully open](case/hinge_test_one_flat/cutaways.png)
-![The same in 3D, cut open through an ear](case/hinge_test_one_flat/sections_3d.png)
+![Closed and fully open in 3D](case/hinge_test_one_flat/whole_3d.png)
 ![Only the ears and the barrel, the ears translucent](case/hinge_test_one_flat/ears_and_barrel.png)
 
 ## Second option: a hinge that sticks out behind
