@@ -12,11 +12,11 @@ The tools stick up to 10 mm out of the bottom, so while the lid turns they would
 front of their pockets in it. Those pockets are therefore swept along the lid's way: they
 get up to 2.5 mm wider at the parting plane, most for what lies close to the hinges.
 
-How the halves meet: the lid rests on two pads beside the latch, and nowhere else. Its face is
+How the halves meet: the lid rests on two pads beside the latch and along the back. Its face is
 a shallow basin with a thin rim around it. At the front and the sides the edge of the bottom is
 a ledge a bit lower than its face; the rim hangs down over the step, just short of the ledge. So
 the seam is open by `seam`, but nothing shows through it. At the back there is no ledge: the
-seam is as narrow there, at the bottom of the groove between the bevels.
+rim lies on the bottom's face there, so the groove between the bevels is closed.
 """
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -113,8 +113,9 @@ class Case:
     rim: float = 0.8            # width of the rim around it: two lines of a 0.4 mm nozzle
     ledge: float = 0.8          # how far the bottom's edge lies below its face
     seam: float = 0.2           # height of the gap between rim and ledge
+    back_seam: float = 0.0      # the same between the rim at the back and the bottom's face: closed
     step_gap: float = 0.3       # between the rim and the step beside the ledge, sideways
-    pad: float = 4.0            # width of the pads beside the latch; only there the lid touches the ledge
+    pad: float = 4.0            # width of the pads beside the latch, where the lid rests on the ledge
     pad_depth: float = 6.4      # from the front
     plan: Plan = Plan()
     hinge: Hinge = Hinge()
@@ -292,9 +293,19 @@ class Case:
         return self.blocks[1].slice(0.0005)
 
     @cached_property
-    def skirt(self) -> CrossSection:
-        """The part of the rim at the front and the sides, that hangs down over the step."""
+    def around(self) -> CrossSection:
+        """The part of the rim along the outside, but for the back."""
         return self.face - self.outline.offset(-self.rim, quality=96)
+
+    @cached_property
+    def skirt(self) -> CrossSection:
+        """What of that hangs down over the step. It ends just before the back."""
+        return self.around ^ rect(-999, 999, -9, self.axis_y - self.rim - self.step_gap)
+
+    @cached_property
+    def back(self) -> CrossSection:
+        """The part of the rim along the back, up to where the bevels start."""
+        return (self.face ^ rect(-999, 999, self.axis_y - self.rim, 999)) + (self.around - self.skirt)
 
     def pads(self, grow: float = 0.0) -> CrossSection:
         w = self.latch.width / 2
@@ -306,17 +317,16 @@ class Case:
         """All that the basin leaves: the skirt, the pads, and a rim along the back and around hinges and latch."""
         h, l, t = self.hinge, self.latch, self.rim
         x, y = h.x_end + h.end_gap + t, self.axis_y - h.radius - h.radial_gap - t
-        around = [rect(at - x, at + x, y, self.axis_y) for at in self.hinge_xs]
+        hinges = [rect(at - x, at + x, y, self.axis_y) for at in self.hinge_xs]
         recess = l.snap.radius + float(np.hypot(*l.corner)) + l.snap.radial_gap
-        back = self.face - rect(-999, 999, -9, self.axis_y - t)
-        return flat_union([self.skirt, self.pads(), back, *around, rect(-l.width / 2 - t, l.width / 2 + t, 0, recess + t)])
+        return flat_union([self.skirt, self.pads(), self.back, *hinges, rect(-l.width / 2 - t, l.width / 2 + t, 0, recess + t)])
 
     @cached_property
     def step(self) -> Manifold:
         """What the ledge takes off the bottom."""
         assert self.ledge - self.seam > self.seam, "the seam shows"
         ring = self.outline - self.outline.offset(-self.rim - self.step_gap, quality=96)
-        ring ^= rect(-999, 999, -9, self.axis_y + self.ledge)       # past the axis, or the bevel leaves a sliver
+        ring ^= rect(-999, 999, -9, self.axis_y - self.rim)     # further, and its end would show from behind
         return plate(flat_union([ring, self.pads(self.step_gap)]), -self.ledge, 1)
 
     @cached_property
@@ -324,8 +334,9 @@ class Case:
         """The blocks with ledge, basin and rim. Hinges and latch come after this, so that it
         leaves their cones alone."""
         bottom, lid = self.blocks
-        short = self.rims - self.skirt - self.pads() + rect(-999, 999, self.axis_y - 0.01, self.axis_y + 1)  # where the bevel starts, too
-        lid = lid - plate(self.face - self.rims, -1, self.basin) - plate(short, -1, self.seam)
+        short = self.rims - self.skirt - self.pads() - self.back
+        behind = self.back + rect(-999, 999, self.axis_y - 0.01, self.axis_y + 1)   # where the bevel starts, too
+        lid -= union([plate(self.face - self.rims, -1, self.basin), plate(short, -1, self.seam), plate(behind, -1, self.back_seam)])
         return bottom - self.step, union([lid, plate(self.skirt, self.seam - self.ledge, 0.1), plate(self.pads(), -self.ledge, 0.1)])
 
     def fit(self, bottom: Manifold, lid: Manifold) -> tuple[Manifold, Manifold]:
@@ -477,12 +488,16 @@ def check(c: Case) -> list[Check]:
         return [Check("lid: pockets and chamfers stay off the rim", cut < 0.01, f"{cut:.3f} mm3 taken off it; nearest {side:.2f} mm, {there}")]
 
     def meeting() -> list[Check]:
-        """Closed, the lid may only touch on its pads."""
+        """Closed, the lid may only touch on its pads and along the back."""
         body = lid - hinge_cones
         on = c.pads(0.01)
         touch = (body.translate((0, 0, -0.01)) ^ bottom).slice(-c.ledge - 0.005)
-        rest = (body.translate((0, 0, -c.seam + 0.01)) ^ kept) - plate(on, -9, 9)
+        behind = (body.translate((0, 0, -c.back_seam - 0.01)) ^ bottom).slice(-0.005) ^ c.back
+        ears = 3 * 2 * (h.x_end + h.end_gap)
+        long = (behind.area() / c.rim + ears) / (c.back.area() / c.rim)
+        rest = (body.translate((0, 0, -c.seam + 0.01)) ^ kept) - plate(on, -9, 9) - plate(c.back.offset(0.3), -9, 9)
         out = [Check("lid rests on the pads", touch.area() > 40 and (touch - on).area() < 0.01, f"{touch.area():.0f} mm2"),
+               Check("and along the back" if c.back_seam == 0 else f"back closed but for {c.back_seam:g} mm", long > 0.99, f"{long:.1%} of its length, hinges included"),
                Check("and nowhere else", rest.volume() < 0.01, f"{rest.volume():.3f} mm3 in the way of the lid, {c.seam - 0.01:g} mm lower")]
         # Sideways, what hangs down; the hinges have less play than this, so not beside them.
         hangs = lid.trim_by_plane((0, 0, -1), 0.05).trim_by_plane((0, -1, 0), -c.axis_y + h.radius + 1).translate((0, 0, 0.05))
