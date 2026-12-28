@@ -88,7 +88,7 @@ With the slot at 15° forward, only the insertion angle is left to choose. It se
 | 20° | 35° | 0.29 mm | 0.6 mm | 3.7 mm | none |
 | **30° (L)** | 45° | 0.34 mm | 1.0 mm | 3.7 mm | none |
 | 40° | 55° | 0.38 mm | 1.7 mm | 3.7 mm | none |
-| 105° | 60°, the other way | 0.52 mm | not worked out | none | 1.9 mm |
+| 105° | 60°, the other way | 0.52 mm | 0.7 mm | none | 1.9 mm |
 
 - **Where the hold comes from:** the cone is as wide as the slot, 58°. So only with an insertion angle of about 60° is a closed cone completely past the slot; at 30° half of it still lies in front of it.
 - **30° is the most with flats that lean 45°.** Only the lid changes with the insertion angle, so 40° can be tried with a new lid alone.
@@ -163,24 +163,41 @@ Model in `hinge_one_flat.py`, output in `case/hinge_test_one_flat/`. **Not print
 
 The aim is as much of the ear on top of the cone as possible, against pulling the lid up or opening it too far. The slot runs from the cone's one flat, low and in front, to where it touches the hollow, high and at the rear.
 
-**The lid is not cut any further than in L.** That holds as long as slot + insertion angle is at most half the opening angle, 52°. Here the slot is 37° forward and the lid goes on at 15°.
+Limits on the angles:
 
-The versions differ in how far the flat lies from the axis (`flat_offset`). Further inwards the slot is narrower and its front lip reaches further over the cone; the rear one stays where it is:
+- **Lid not cut any further than in L:** slot + insertion angle at most half the opening angle, so 52° when it opens 105° and 57° at 115°.
+- **Flat on the other side** (`rear_flat`), high and at the rear: it faces down when printed, so slot + insertion angle is at most 45°. Opening further does not help there.
+- **Barrel (the lid's knuckle) whole:** slot at most 15° forward. Further forward it needs a flat to pass the edge in front of the hinge.
 
-| Flat, from the axis | Slot, at the hollow | Part of the hollow that is open | Cone, thickness at its base | Hold closed | Hold fully open |
-|---|---|---|---|---|---|
-| 1.2 mm (before) | 4.3 mm | 113° | 4.2 mm | 0.7 mm | 3.6 mm |
-| 0.8 mm | 3.9 mm | 105° | 3.8 mm | 0.7 mm | 3.6 mm |
-| **0.5 mm** | 3.6 mm | 99° | 3.5 mm | 0.7 mm | 3.6 mm |
-| 0.2 mm | 3.3 mm | 94° | 3.2 mm | 0.8 mm | 3.6 mm |
+The flat is 0.5 mm from the axis in all of these. "Barrel" is how much is cut off it.
 
-- **Not further than 0.2 mm:** at 0 the flat runs through the point of the cone.
-- **Tried and dropped: a second flat,** opposite the first and at 30° to the axis. It let the rear of the ear reach 35° further, but took the round part of the cone away that lies against it when closed.
+| | Opens | Slot, forward | Insertion angle | Hold closed | Hold fully open | Barrel |
+|---|---|---|---|---|---|---|
+| Lowest insertion angle | 105° | 52° | 0° | 0.1 mm | 5.8 mm | 1.4 mm |
+| | 115° | 57° | 0° | 0.1 mm | 5.6 mm | 1.7 mm |
+| Flat at the rear | 105° | 45° | 0° | 0.1 mm | 5.7 mm | 1.1 mm |
+| Barrel whole | 105° | 15° | 37° | 1.5 mm | 2.1 mm | whole |
+| | 115° | 15° | 42° | 1.7 mm | 2.4 mm | whole |
+| Flat at the rear | 105° | 15° | 30° | 0.1 mm | no way out found | whole |
+| In between, before | 105° | 37° | 15° | 0.7 mm | 3.6 mm | 0.7 mm |
+| L, two flats | 105° | 15° | 30° | 1.0 mm | 3.7 mm | whole |
 
-![Going in, closed and fully open](case/hinge_test_one_flat/cutaways.png)
-![Where ear and cone touch](case/hinge_test_one_flat/closed_open.png)
-![The same in 3D](case/hinge_test_one_flat/closed_open_3d.png)
-![Parts](case/hinge_test_one_flat/parts_3d.png)
+- **Insertion at 0°:** the closed lid is where it goes on, so only the snap holds it.
+- **Flat at the rear:** closed, the flat faces the top of the ear, so little holds the lid down.
+- **Barrel whole, flat in front:** fails one check. From behind, a sliver of the slot shows above the ear when closed: 0.04 mm at 105° and 0.15 mm at 115°.
+- **Tried and dropped: a second flat,** opposite the first and at 30° to the axis. It took the round part of the cone away that lies against the ear when closed.
+
+Lowest insertion angle:
+
+![Going in, closed and fully open](case/hinge_test_one_flat/lowest_cutaways.png)
+![Where ear and cone touch](case/hinge_test_one_flat/lowest_closed_open.png)
+![In 3D](case/hinge_test_one_flat/lowest_3d.png)
+
+Barrel whole:
+
+![Going in, closed and fully open](case/hinge_test_one_flat/barrel_cutaways.png)
+![Where ear and cone touch](case/hinge_test_one_flat/barrel_closed_open.png)
+![In 3D](case/hinge_test_one_flat/barrel_3d.png)
 
 ## Second option: a hinge that sticks out behind
 

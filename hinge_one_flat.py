@@ -13,6 +13,9 @@ it touches the hollow, high and at the rear. Two things follow from that.
   The slot can lean any way forward.  Its high side is no wall but the way of the cone itself: a groove with sides
       at 45 degrees along the axis. That prints without support even when the slot lies level.
 
+With rear_flat the flat is on the other side, high and at the rear. It then faces down when printed, so
+slot_lean + insertion_angle is at most 45 degrees.
+
 What does limit them is the lid: up to slot_lean + insertion_angle = open_angle / 2 the pocket for the ears needs no
 more room than the closed lid gives it. So a slot further forward, with more ear on top, asks for a smaller insertion angle.
 """
@@ -21,6 +24,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from manifold3d import Manifold
@@ -33,16 +37,18 @@ OUT = Path(__file__).parent / "case" / "hinge_test_one_flat"
 
 @dataclass(frozen=True)
 class OneFlat(Hinge):
-    slot_lean: float = 37
-    insertion_angle: float = 15
+    slot_lean: float = 15
+    insertion_angle: float = 37
     flat_offset: float = 0.5        # from the axis to the slot's flat side: less holds better, more is a thicker cone
+    rear_flat: bool = False         # the flat high and at the rear as the lid goes in, instead of low and in front
     flats_overlap: float = 0.1      # as much force as the 0.2 mm of two flats: the ear is stiffer this way
     lid_height: float = 12          # outside, above the parting plane
 
     @property
     def flat_lean(self) -> float:
         """How far the flat overhangs when the lid is printed upside down; 0 if it faces up."""
-        return max(0.0, -float(np.degrees(np.arcsin(np.sin(np.radians(self.slot_lean + self.insertion_angle))))))
+        down = float(np.sin(np.radians(self.slot_lean + self.insertion_angle)))
+        return float(np.degrees(np.arcsin(max(0.0, down if self.rear_flat else -down))))
 
     @property
     def slot_mouth(self) -> float:
@@ -61,8 +67,10 @@ class OneFlat(Hinge):
     def below(self, far: float, more: float = 0.0, start: float | None = None) -> Manifold:
         """All that lies on the round side of the slot's flat side, from u = start to far."""
         near, wide = -far if start is None else start, 4 * self.radius
-        return across_slot([(near, -wide), (far, -wide), (far, self.flat_side(far) + more), (near, self.flat_side(near) + more)],
-                           -30, 30, self.way_out)
+        points = [(near, -wide), (far, -wide), (far, self.flat_side(far) + more), (near, self.flat_side(near) + more)]
+        if self.rear_flat:
+            points = [(u, -v) for u, v in reversed(points)]
+        return across_slot(points, -30, 30, self.way_out)
 
     def slot(self) -> Manifold:
         end, out = -self.points_overlap / 2, 15
@@ -82,12 +90,33 @@ class OneFlat(Hinge):
         room = both(rod(self.radius + self.radial_gap, self.x_knuckle, self.x_end + self.end_gap))
         return float((block - self.bevel(1) - room - self.cut_lid(block)).volume())
 
+    @property
+    def barrel_cut(self) -> float:
+        """What the knuckle loses to pass the edge in front of the hinge, in mm."""
+        passes = (self.knuckle_r + self.radial_gap) * float(np.cos(np.radians(self.slot_lean))) - self.way_in_gap
+        return max(0.0, self.knuckle_r - passes)
+
+    @property
+    def lifts(self) -> float:
+        """How far the closed lid goes straight up before the ears stop it, in mm; 3 at most."""
+        cones, ears = self.cones, self.ears
+        return next((d for d in np.arange(0.05, 3, 0.05).tolist() if (cones.translate((0, 0, d)) ^ ears).volume() > 0.02), 3.0)
+
     @cached_property
     def lid(self) -> Manifold:
         return self.cut_lid(self.test_block(self.lid_height))
 
 
-VERSIONS = {f"flat{f:g}": OneFlat(flat_offset=f) for f in (0.8, 0.5, 0.2)}
+# The lowest insertion angle there is; and the most forward slot that leaves the barrel, the lid's knuckle, whole.
+LOWEST = {
+    "in0_front": OneFlat(slot_lean=52, insertion_angle=0),
+    "in0_front_opens115": OneFlat(slot_lean=57, insertion_angle=0, open_angle=115),
+    "in0_rear": OneFlat(slot_lean=45, insertion_angle=0, rear_flat=True)}
+WHOLE_BARREL = {
+    "barrel_front": OneFlat(slot_lean=15, insertion_angle=37),
+    "barrel_front_opens115": OneFlat(slot_lean=15, insertion_angle=42, open_angle=115),
+    "barrel_rear": OneFlat(slot_lean=15, insertion_angle=30, rear_flat=True)}
+VERSIONS = LOWEST | WHOLE_BARREL
 
 
 # ---------------------------------------------------------------- checks
@@ -119,6 +148,8 @@ def check_one_flat(h: OneFlat) -> list[Check]:
     case = h.bottom - both(rod(h.radius + 0.01, h.x_ear, h.x_end)) - box(-h.x_ear, h.x_ear, -20, 20, -20, 20)
     hit = max((h.along_slot(turn(h.cones, h.insertion_angle), float(d)) ^ case).volume() for d in np.arange(0, 16, 0.5))
     out.append(Check("cones clear the case beside the ears", hit < 0.01, f"{hit:.3f} mm3 in the way"))
+    out.append(Check("barrel whole", True if h.barrel_cut < 0.005 else None, f"{h.barrel_cut:.2f} mm cut off"))
+    out.append(Check("closed lid does not lift", True if h.lifts < 0.2 else None, f"goes up {h.lifts:.2f} mm before the ears stop it"))
     out.append(Check("no extra cutouts in the lid", h.extra_cut < 0.05, f"{h.extra_cut:.2f} mm3"))
     return out
 
@@ -134,7 +165,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     todo = VERSIONS
     if len(sys.argv) > 1:
-        settings = {}
+        settings: dict[str, Any] = {}
         for arg in sys.argv[1:]:
             name, _, value = arg.partition("=")
             if name not in OneFlat.__dataclass_fields__:
@@ -142,7 +173,7 @@ def main() -> None:
             settings[name] = float(value)
         todo = {"custom": replace(OneFlat(), **settings)}
     good = True
-    with ProcessPoolExecutor(2) as pool:
+    with ProcessPoolExecutor(3) as pool:
         for (name, h), checks in zip(todo.items(), pool.map(build, todo.items())):
             print(f"{name}: slot {h.slot_lean:g} deg forward, lid in at {h.insertion_angle:g} deg, cone {h.cone_thick:.1f} mm thick")
             good &= show(checks)

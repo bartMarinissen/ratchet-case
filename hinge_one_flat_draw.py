@@ -1,5 +1,4 @@
-"""Pictures of the versions in hinge_one_flat.py: cutaways.png, closed_open.png,
-closed_open_3d.png and parts_3d.png.
+"""Pictures of the versions in hinge_one_flat.py: for each of its SETS cutaways, closed_open and 3d.
 
   uv run hinge_one_flat_draw.py
 """
@@ -23,8 +22,10 @@ from hinge_one_flat import OUT, VERSIONS
 from hinge_shapes import turn
 
 HOLDS, PULL = "#12805c", "#7a2fb5"
-SHOWN: list[tuple[str, Hinge]] = [(f"flat {h.flat_offset:g} mm from the axis, cone {h.cone_thick:.1f} mm thick", h) for h in VERSIONS.values()]
+SHOWN: list[tuple[str, Hinge]] = [(
+    f"flat {'at the rear' if h.rear_flat else 'in front'}, opens {h.open_angle:g}°\nslot {h.slot_lean:g}° forward, lid in at {h.insertion_angle:g}°", h) for h in VERSIONS.values()]
 LID_HEIGHT = 12
+SETS = {"lowest": range(0, 3), "barrel": range(3, 6)}       # which of them go in one picture
 
 
 def whole_lid(h: Hinge) -> Manifold:
@@ -51,9 +52,9 @@ def held(h: Hinge, lid_angle: float) -> list[tuple[float, float]]:
     return out
 
 
-def cutaways() -> None:
+def cutaways(ks: range, name_of: str) -> None:
     fig, axes = plt.subplots(3, 3, figsize=(17, 17.5))
-    for row, (name, h) in zip(axes, SHOWN):
+    for row, (name, h) in zip(axes, [SHOWN[k] for k in ks]):
         lid, x = whole_lid(h), h.x_ear + 0.03
         for ax, angle, out, title in ((row[0], h.insertion_angle, 1.15 * h.radius, f"going in at {h.insertion_angle:g}°"),
                                       (row[1], 0.0, 0.0, "closed"), (row[2], h.open_angle - 0.5, 0.0, f"fully open, {h.open_angle:g}°")):
@@ -67,16 +68,16 @@ def cutaways() -> None:
             ax.set(xlim=(-16.5, 13.5), ylim=(-9, 19), aspect="equal")
             ax.axis("off")
             ax.set_title(title, fontsize=15)
-        row[0].text(-16.3, 18.6, name.replace(", ", "\n"), fontsize=17, weight="bold", va="top", color=INK)
+        row[0].text(-16.3, 18.6, name, fontsize=17, weight="bold", va="top", color=INK)
     fig.tight_layout()
-    fig.savefig(OUT / "cutaways.png", dpi=75)
+    fig.savefig(OUT / f"{name_of}_cutaways.png", dpi=75)
     plt.close(fig)
 
 
-def closed_open() -> None:
+def closed_open(ks: range, name_of: str) -> None:
     """Close up, with where the cone is held and which way it is pulled."""
-    fig, axes = plt.subplots(2, 3, figsize=(19, 13.8))
-    for k, (name, h) in enumerate(SHOWN):
+    fig, axes = plt.subplots(2, 3, figsize=(19, 14.8))
+    for k, (name, h) in enumerate(SHOWN[k] for k in ks):
         lid, x = whole_lid(h), h.x_ear + 0.03
         under = h.open_angle - h.lid_bevel
         for ax, angle, pull, title in ((axes[0, k], 0.0, 90.0, "closed, lid pulled straight up"),
@@ -92,8 +93,8 @@ def closed_open() -> None:
             ax.set_title((f"{name}\n" if angle == 0 else "") + title, fontsize=17)
     fig.legend([Line2D([], [], color=HOLDS, lw=7), Line2D([], [], color=PULL, lw=4.5)],
                ["ear and cone touch here", "pull on the cone"], loc="lower center", ncols=2, fontsize=16, frameon=False)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(OUT / "closed_open.png", dpi=75)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.98), h_pad=3)
+    fig.savefig(OUT / f"{name_of}_closed_open.png", dpi=75)
     plt.close(fig)
 
 
@@ -153,11 +154,11 @@ def slots(k: int) -> np.ndarray:
     return picture([(h.bottom, BOTTOM)], 145, 38, 25, (0, 0, -2))
 
 
-def sheet(rows: list[tuple[str, Callable[[int], np.ndarray]]], path: str) -> None:
+def sheet(ks: range, rows: list[tuple[str, Callable[[int], np.ndarray]]], path: str) -> None:
     fig, axes = plt.subplots(len(rows), 3, figsize=(18, 6.35 * len(rows)))
     with ProcessPoolExecutor(3) as pool:
         for i, (row, (title, make)) in enumerate(zip(axes, rows)):
-            for ax, (name, _), image in zip(row, SHOWN, pool.map(make, range(len(SHOWN)))):
+            for ax, (name, _), image in zip(row, [SHOWN[k] for k in ks], pool.map(make, ks)):
                 ax.imshow(image)
                 ax.axis("off")
                 ax.set_title((f"{name}\n" if i == 0 else "") + title, fontsize=17)
@@ -168,11 +169,12 @@ def sheet(rows: list[tuple[str, Callable[[int], np.ndarray]]], path: str) -> Non
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    cutaways()
-    closed_open()
-    sheet([("closed, cut open through an ear", cut_closed), ("fully open, cut open through an ear", cut_wide),
-           ("closed, from behind", behind), ("fully open, from the front", wide_open)], "closed_open_3d.png")
-    sheet([("lid, upside down as printed", lid_printed), ("bottom, from the front", slots)], "parts_3d.png")
+    for name, ks in SETS.items():
+        cutaways(ks, name)
+        closed_open(ks, name)
+        sheet(ks, [("closed, cut open through an ear", cut_closed), ("fully open, cut open through an ear", cut_wide),
+                   ("closed, from behind", behind), ("fully open, from the front", wide_open),
+                   ("lid, upside down as printed", lid_printed), ("bottom, from the front", slots)], f"{name}_3d.png")
 
 
 if __name__ == "__main__":
