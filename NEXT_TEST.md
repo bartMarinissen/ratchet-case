@@ -1,4 +1,42 @@
-# The next test print
+# Test prints
+
+**Next:** [the second one](#second-print-pockets-without-plugs), for pockets without plugs. Two of its values are still to be chosen. The first one is printed, and [described below it](#first-print).
+
+## Second print: pockets without plugs
+
+Model in `pocket_test.py`, output in `case/pocket_test/`. Not printed yet.
+
+![The second test print](case/pocket_test/test.png)
+
+A small case of 66 × 42 × 43 mm, like the first one, with pockets for the 6, 15 and 4.5 mm sockets, from left to right. They are those of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d), with the same depth, width and spring fingers. One thing differs from that case: the pockets have a flat floor, without a hexagonal plug (`plugs`).
+
+**Still to be chosen, before printing:** a firmer snap of the hinges' flats, and a thicker rim of the lid for a narrower gap at the shadow line. The files have the current values:
+
+| | Now | Set by |
+|---|---|---|
+| Snap of the hinges' flats, both sides together | 0.2 mm | `flats_overlap` in `Hinge` |
+| Rim of the lid | 0.8 mm | `rim` in `ShadowLine` |
+| Ledge around the bottom, the space for that rim | 1.2 mm | `ledge` in `ShadowLine` |
+| Gap between rim and bottom | 0.4 mm | the ledge less the rim |
+
+To build it with other values: `uv run --all-groups pocket_test.py snap=... rim=...`
+
+![Pockets and rim](case/pocket_test/pockets.png)
+
+**Print** [`plate.3mf`](case/pocket_test/plate.3mf), in the same way as [the first one](#the-piece). The latch is the same as in that print, so an old one fits: leave it out of the plate then. Bottom and lid are both new, and do not fit the old ones, which are 2 mm less deep.
+
+| Question | How to test | Expected from the model | Result |
+|---|---|---|---|
+| Do sockets drop in all the way, however they are turned? | Put each one in a few times, turned differently | Nothing left to line up with. The fingers grip it 5 mm above the floor, or 10.5 in the pocket for 15 mm | |
+| Do they still stand straight and firm? | Shake the case sideways, then turn it upside down without its lid | Only the fingers hold them, as before: the plugs were loose in the sockets | |
+| Does the 15 mm socket stay in upside down? | The same | Not sure: the 14 mm one in the first print only just did, and this one is larger. The lid stops it after 0.5 mm | |
+
+- **A firmer snap does not make the closed lid hold better.** That depends on the angles of slot and flats, and stays 1.0 mm in the model. It only takes more force to put the lid on and to take it off.
+- **Without plugs the pockets for 4 to 6 mm are all the same,** because those sockets are equally wide and high. Only the labels tell them apart.
+
+**If it is good,** what is on trial moves to the 2 × 6 case.
+
+## First print
 
 One small case that collects what is on trial, so that it all gets tested in one print. This page says what is tested and how, and keeps the results. Every new test gets a number, a row in the table and a section here.
 
@@ -72,7 +110,7 @@ At both places the ledge of the shadow line is interrupted.
 
 ### Found: the socket has to line up with the plug
 
-The fingers grip a socket before it reaches the hexagonal plug on the pocket's floor. If its hole is not in line with the plug, it stops there, and that feels as if it is all the way in. Still open: a plug that turns the socket into line.
+The fingers grip a socket before it reaches the hexagonal plug on the pocket's floor. If its hole is not in line with the plug, it stops there, and that feels as if it is all the way in. So the plugs go: that is on trial in [the second print](#second-print-pockets-without-plugs).
 
 It is good, so [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has these fingers now. **If heavy sockets still move,** they need stiffer fingers, or something soft in the lid against moving up and down.
 
@@ -102,6 +140,6 @@ Not on trial here, but it comes along with the case, so worth a look:
 
 ## Adding a test
 
-1. Set what is on trial in `NextTest`, in `next_test.py`. Give the piece more `length` or `depth` if it needs room.
+1. Set what is on trial in `PocketTest`, in `pocket_test.py`. Give the piece more `length` or `depth` if it needs room.
 2. Add checks for it in `main`, and a line to the list at the top of the script.
 3. Add a row to the table above, and a section with questions, how to test them and what the model expects.

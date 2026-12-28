@@ -73,7 +73,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **The plug in the pockets:** the fingers grip a socket before it reaches the plug, so [one that is not in line with it](NEXT_TEST.md#found-the-socket-has-to-line-up-with-the-plug) feels as if it is all the way in.
+- **The plug in the pockets:** the fingers grip a socket before it reaches the plug, so [one that is not in line with it](NEXT_TEST.md#found-the-socket-has-to-line-up-with-the-plug) feels as if it is all the way in. Pockets without plugs are on trial in [a test print](NEXT_TEST.md#second-print-pockets-without-plugs).
 - **Heavy sockets:** the 14 mm one in the test, about 40 g, only just stays in upside down.
 - **The force** was not measured: stiffness of a print can differ a lot from the 2000 MPa. It felt about right.
 

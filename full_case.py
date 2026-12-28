@@ -95,6 +95,7 @@ class Case:
     finger_in_lid: bool = True  # the finger cutout goes on into the lid
     lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
     grab: float = GRAB          # how far the sockets' voids reach above the parting plane
+    plugs: bool = True          # hexagonal, on the floors of the sockets' pockets
     text: float = TEXT          # font size of the labels
     # What check() asks for at least.
     wall: float = WALL - 0.05   # between voids in the bottom
@@ -173,7 +174,8 @@ class Case:
             rows = inv.IMPERIAL_12PT if points == 12 else [*inv.METRIC_6PT, *inv.IMPERIAL_6PT]
             _, nominal, high, od = next(s for s in rows if s[0] == t.name.split()[0])
             low = max(-PART_Z, self.grab - high - CLR)
-            void, real = (solid(parts.socket(od, nominal, points, high, clr=c)).translate((0, 0, low)) for c in (CLR, 0.0))
+            void, real = (solid(parts.socket(od, nominal, points, high, clr=c, plug=plug)).translate((0, 0, low))
+                          for c, plug in ((CLR, self.plugs), (0.0, True)))     # the socket itself always has its hole
         elif t.name == "ratchet":
             r = inv.RATCHET
             x0, _, x1, _ = self.planned[2]

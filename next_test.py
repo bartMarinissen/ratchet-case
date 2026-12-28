@@ -1,4 +1,4 @@
-"""The next test print: a small case that collects what is on trial. What is tested, and how: NEXT_TEST.md.
+"""The first test print: a small case that collects what was on trial. Printed; what was tested, and the results: NEXT_TEST.md.
 
   uv run --all-groups next_test.py              build, check and export to case/next_test/; plate.3mf has all parts
   uv run --all-groups next_test.py length=80    the same with other settings
@@ -116,7 +116,7 @@ class NextTest(HingeLatchTest):
         return super().springs + union([finger for _, finger, _ in self.sides.values()])
 
 
-def putting_on(c: NextTest) -> list[Check]:
+def putting_on(c: HingeLatchTest) -> list[Check]:
     """The latch is on the lid already when the lid goes on the hinges, and may hang down or be swung out."""
     h, rest = c.hinge, c.bottom + union([t.real for t in c.tools])
     hit, a = 0.0, 0.0
@@ -164,7 +164,7 @@ def side_picture(c: NextTest, path: Path) -> None:
     plt.close(fig)
 
 
-def plate(c: NextTest, path: Path, gap: float = 10, middle: float = 90) -> None:
+def plate(c: HingeLatchTest, path: Path, gap: float = 10, middle: float = 90) -> None:
     """All parts in one file, behind each other on the bed. They stay separate objects, with their names.
 
     middle is that of the smallest bed it is for, from its corner. Most slicers centre it on their own bed.
