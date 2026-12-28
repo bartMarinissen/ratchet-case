@@ -1,6 +1,6 @@
 # Test prints
 
-**Next:** [the second one](#second-print-pockets-without-plugs), for pockets without plugs. Two of its values are still to be chosen. The first one is printed, and [described below it](#first-print).
+**Next:** [the second one](#second-print-pockets-without-plugs), for pockets without plugs. The first one is printed, and [described below it](#first-print).
 
 ## Second print: pockets without plugs
 
@@ -8,16 +8,17 @@ Model in `pocket_test.py`, output in `case/pocket_test/`. Not printed yet.
 
 ![The second test print](case/pocket_test/test.png)
 
-A small case of 66 × 42 × 43 mm, like the first one, with pockets for the 6, 15 and 4.5 mm sockets, from left to right. They are those of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d), with the same depth, width and spring fingers. One thing differs from that case: the pockets have a flat floor, without a hexagonal plug (`plugs`).
+A small case of 66 × 42 × 43 mm, like the first one, with pockets for the 6, 15 and 4.5 mm sockets, from left to right. They are those of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d), with the same depth, width and spring fingers. This differs from that case:
 
-**Still to be chosen, before printing:** a firmer snap of the hinges' flats, and a thicker rim of the lid for a narrower gap at the shadow line. The files have the current values:
-
-| | Now | Set by |
-|---|---|---|
-| Snap of the hinges' flats, both sides together | 0.2 mm | `flats_overlap` in `Hinge` |
-| Rim of the lid | 0.8 mm | `rim` in `ShadowLine` |
-| Ledge around the bottom, the space for that rim | 1.2 mm | `ledge` in `ShadowLine` |
-| Gap between rim and bottom | 0.4 mm | the ledge less the rim |
+| | Was | Now | Set by |
+|---|---|---|---|
+| Hexagonal plugs in the pockets | nominal size, half as high | none, a flat floor | `plugs` |
+| Snap of the hinges' flats, both sides together | 0.2 mm | 0.3 mm | `flats_overlap` in `Hinge` |
+| Where the squeeze of the flats starts, before home | 3.3 mm | 3.2 mm, 80% of the radius | `flats_travel_share`, already the default |
+| The same for the points | 2.0 mm | 3.2 mm, 80% of the radius | `points_travel_share`, already the default |
+| Rim of the lid at the shadow line | 0.8 mm | 0.9 mm | `rim` in `ShadowLine` |
+| Gap between rim and bottom, with the ledge still 1.2 mm | 0.4 mm | 0.3 mm | |
+| Fingers in the pocket for 4.5 mm | 7.7 mm below the face | 3 mm higher, and tilted outward by 2° | `raise_by` and `raise_tilt` |
 
 To build it with other values: `uv run --all-groups pocket_test.py snap=... rim=...`
 
@@ -27,11 +28,15 @@ To build it with other values: `uv run --all-groups pocket_test.py snap=... rim=
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
-| Do sockets drop in all the way, however they are turned? | Put each one in a few times, turned differently | Nothing left to line up with. The fingers grip it 5 mm above the floor, or 10.5 in the pocket for 15 mm | |
+| Do sockets drop in all the way, however they are turned? | Put each one in a few times, turned differently | Nothing left to line up with. The fingers grip it 5.3 mm above the floor, 8.3 in the pocket for 4.5 mm and 10.5 in that for 15 mm | |
 | Do they still stand straight and firm? | Shake the case sideways, then turn it upside down without its lid | Only the fingers hold them, as before: the plugs were loose in the sockets | |
 | Does the 15 mm socket stay in upside down? | The same | Not sure: the 14 mm one in the first print only just did, and this one is larger. The lid stops it after 0.5 mm | |
+| Are the higher fingers better? | Compare the 4.5 and the 6 mm socket, which are equally wide and high: wiggle their tops, take them out, turn the case upside down | Held higher up, so the top should move less | |
+| Does the lid click on more firmly? | Hold it at 30° and press at the hinges | About half more force from the flats. The points press as hard as before, but from earlier on | |
+| Do the ears take it? | Take the lid off and on a few times. Look for white marks at the foot of the ears and in the slots | About half more strain from the flats than before | |
+| Does the rim clear the bottom everywhere? | Close the lid and look along the front and the sides | 0.3 mm all along. The hinges let the lid shift by 0.125 mm sideways at most | |
 
-- **A firmer snap does not make the closed lid hold better.** That depends on the angles of slot and flats, and stays 1.0 mm in the model. It only takes more force to put the lid on and to take it off.
+- **The firmer snap adds little hold to the closed lid:** 1.15 mm instead of 1.12 in the model. The cone gets wider at its wide end, but only one corner of it catches, and the slot opens up a bit towards the outside.
 - **Without plugs the pockets for 4 to 6 mm are all the same,** because those sockets are equally wide and high. Only the labels tell them apart.
 
 **If it is good,** what is on trial moves to the 2 × 6 case.

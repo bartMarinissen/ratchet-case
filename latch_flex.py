@@ -72,7 +72,7 @@ class FlexLatch(Latch):
         crest = 1.1 * self.flex     # the tilt of the flexing ear takes about a tenth off
         overlap = crest / (1 - crest / self.ramp)
         share = self.snap.slot_share + self.flats_gap / 2 / self.snap.hollow_r
-        return replace(self.snap, points_overlap=2 * overlap, points_travel=self.ramp, slot_share=share)
+        return replace(self.snap, points_overlap=2 * overlap, points_travel_share=self.ramp / self.snap.radius, slot_share=share)
 
     @cached_property
     def bending(self) -> tuple[float, float, float]:

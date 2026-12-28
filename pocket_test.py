@@ -1,7 +1,7 @@
 """Test print of pockets without hexagonal plugs. See NEXT_TEST.md.
 
   uv run --all-groups pocket_test.py                    build, check and export to case/pocket_test/; plate.3mf has all parts
-  uv run --all-groups pocket_test.py travel=4.95        the same with other settings: snap and travel of the hinges' flats, rim
+  uv run --all-groups pocket_test.py snap=0.4 rim=1.0   the same with another snap of the hinges' flats, or rim of the lid
   uv run --all-groups pocket_test.py draw               pictures of it: test.png and pockets.png
 
 It is the small case of hinge_latch_test.py, with three pockets of the case of grid_case.py: as deep and as wide as there, with
@@ -121,12 +121,12 @@ def main() -> None:
         return
     case = PocketTest()
     for name, value in (a.split("=") for a in sys.argv[1:]):
-        if name in ("snap", "travel"):
-            case = replace(case, hinge=replace(case.hinge, **{f"flats_{'overlap' if name == 'snap' else name}": float(value)}))
+        if name == "snap":
+            case = replace(case, hinge=replace(case.hinge, flats_overlap=float(value)))
         elif name == "rim":
             case = replace(case, shadow=replace(case.shadow, rim=float(value)))
         else:
-            raise SystemExit(f"unknown setting {name!r}; there are: snap, travel, rim")
+            raise SystemExit(f"unknown setting {name!r}; there are: snap, rim")
     make(case, OUT)
     plate(case, OUT / "plate.3mf")
     if not show([*as_real(case), *check_halves(case), *check_rims(case), *flexure.check(case), *putting_on(case)]):

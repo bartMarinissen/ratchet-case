@@ -26,6 +26,7 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 | Ears | closed, fully round at the back |
 | Snap of the flats | 0.2 mm, both sides together |
 | Snap of the points | 0.1 mm, both together |
+| Both snaps start | 3.2 mm before home, 80% of the radius. In the printed ones the flats started at 3.3 mm and the points at 2.0 |
 | Radial clearance | 0.25 mm |
 | Side clearance | 0.125 mm |
 | Cones | 89° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
@@ -102,7 +103,7 @@ The stresses are calculated with 3D finite elements, for solid material without 
 
 ### First comparison, even bevels
 
-*Hold* is how far an ear has to open before the cone gets out by the easiest route. It compares versions and is not a force. *Overhang* is that of the flats when the lid is printed upside down.
+*Hold* is how far an ear has to open before the cone gets out by the easiest route. It compares versions and is not a force. The holds on this page were calculated in coarse steps, and are up to about 0.15 mm too low: with finer ones, version L has 1.1 mm closed, not 1.0. *Overhang* is that of the flats when the lid is printed upside down.
 
 | slot angle | insertion angle | opening angle | overhang | hold closed | hold fully open |
 |---|---|---|---|---|---|
@@ -373,7 +374,7 @@ About the test pieces:
 ## Next
 
 1. Done: [the test print](NEXT_TEST.md) with these hinges, the latch and the spring fingers in one small case. It works well.
-2. Now [a second test print](NEXT_TEST.md#second-print-pockets-without-plugs), perhaps with a firmer snap of the flats. How much is not chosen yet.
+2. Now [a second test print](NEXT_TEST.md#second-print-pockets-without-plugs), with 0.3 mm of snap at the flats instead of 0.2.
 3. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch and the spring fingers, but its bottom and lid will still change after that test. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
 
 The commands are in the [README](README.md#hinge).
