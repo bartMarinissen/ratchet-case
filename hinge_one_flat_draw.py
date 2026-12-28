@@ -1,4 +1,4 @@
-"""Pictures of hinge_one_flat.py beside the current hinge: cutaways.png, closed_open.png,
+"""Pictures of the versions in hinge_one_flat.py: cutaways.png, closed_open.png,
 closed_open_3d.png and parts_3d.png.
 
   uv run hinge_one_flat_draw.py
@@ -19,17 +19,17 @@ from matplotlib.patches import Arc
 from hinge_behind_draw import render
 from hinge_draw import BOTTOM, INK, LID, pair, side
 from hinge_flats import Hinge
-from hinge_one_flat import FLUSH, FORWARD, OUT
+from hinge_one_flat import OUT, VERSIONS
 from hinge_shapes import turn
 
 HOLDS, PULL = "#12805c", "#7a2fb5"
-TWO = Hinge()
-SHOWN: list[tuple[str, Hinge]] = [("Now: two flats", TWO), ("One flat, flush", FLUSH), ("One flat, far forward", FORWARD)]
+SHOWN: list[tuple[str, Hinge]] = [(f"slot {h.slot_lean:g}° forward, lid in at {h.insertion_angle:g}°", h) for h in VERSIONS.values()]
+LID_HEIGHT = 12
 
 
 def whole_lid(h: Hinge) -> Manifold:
     """All with a lid of the same height."""
-    return h.cut_lid(h.test_block(FLUSH.lid_height))
+    return h.cut_lid(h.test_block(LID_HEIGHT))
 
 
 def held(h: Hinge, lid_angle: float) -> list[tuple[float, float]]:
@@ -67,7 +67,7 @@ def cutaways() -> None:
             ax.set(xlim=(-16.5, 13.5), ylim=(-9, 17), aspect="equal")
             ax.axis("off")
             ax.set_title(title, fontsize=15)
-        row[0].text(-16.3, 16.6, f"{name}\nslot {h.slot_lean:g}° forward", fontsize=17, weight="bold", va="top", color=INK)
+        row[0].text(-16.3, 16.6, name.replace(", ", "\n"), fontsize=17, weight="bold", va="top", color=INK)
     fig.tight_layout()
     fig.savefig(OUT / "cutaways.png", dpi=75)
     plt.close(fig)

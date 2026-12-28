@@ -5,7 +5,7 @@
 The case gets a snap-in lid hinge of two printed parts, with no pins or screws. An earlier version of the flush hinge was printed and [broken on purpose](#break-test-the-slot-moved-forward); version L is the answer to that. It was printed and broken as well, and its slots held. There are two designs, and a study:
 
 - **Flush hinge, version L: the one to use.** Nothing sticks out, and the lid opens to 105°. Everything below is about this one, unless it says otherwise. Model: `hinge_flats.py`.
-- **[One flat on each cone](#study-one-flat-on-each-cone): a study**, not printed, for a lid that goes on at 55° and holds better when closed. Model: `hinge_one_flat.py`.
+- **[One flat on each cone](#study-one-flat-on-each-cone): a study**, not printed, with more of the ear on top of the cone. Model: `hinge_one_flat.py`.
 - **[Hinge that sticks out behind](#second-option-a-hinge-that-sticks-out-behind): the second option**, for when the lid has to open to 180° or more. It sticks out 4 mm or more. Model: `hinge_behind.py`.
 
 ## How it works
@@ -161,45 +161,23 @@ Both pass every check and need no notches. The 0.21 mm of G is a glimpse through
 
 Model in `hinge_one_flat.py`, output in `case/hinge_test_one_flat/`. **Not printed.** Version L above is still what the cases have.
 
-The cones are round but for one flat. The slot runs from its flat side, low and in front, to where it touches the hollow, high and at the rear. That sets both angles free:
+The aim is as much of the ear on top of the cone as possible, against pulling the lid up or opening it too far. The slot runs from the cone's one flat, low and in front, to where it touches the hollow, high and at the rear.
 
-- **Insertion angle:** the flat faces up when the lid is printed upside down, so it never overhangs. Of two flats one always faces down.
-- **Slot angle:** the slot's high side is the way of the cone itself, a groove with sides at 45°, so it prints without support even when the slot lies level.
-- **The flat has to be on the low side.** On the high side it would face down in the print, nearly level.
+**The lid is not cut any further than in L.** That holds as long as slot + insertion angle is at most half the opening angle, 52°. So a slot further forward asks for a smaller insertion angle:
 
-What limits the angles now is the lid: beyond slot + insertion = 103° the ears need openings in its rear wall.
+| Slot, forward | Insertion angle | Hold closed | Hold fully open |
+|---|---|---|---|
+| 32° | 20° | 0.8 mm | 3.2 mm |
+| 37° | 15° | 0.7 mm | 3.6 mm |
+| 42° | 10° | 0.5 mm | 4.0 mm |
+| 15° (L, two flats) | 30° | 1.0 mm | 3.7 mm |
+
+With a slot less than about 30° forward, some of it shows from behind.
 
 ![Going in, closed and fully open](case/hinge_test_one_flat/cutaways.png)
 ![Where ear and cone touch](case/hinge_test_one_flat/closed_open.png)
 ![The same in 3D](case/hinge_test_one_flat/closed_open_3d.png)
 ![Parts](case/hinge_test_one_flat/parts_3d.png)
-
-| | L (two flats) | **flush** | far forward |
-|---|---|---|---|
-| Slot | 15° forward | 48° forward | 75° forward |
-| Insertion angle | 30° | 55° | 55° |
-| Openings in the lid's rear wall | none | none | 3.6 mm high, 3.2 mm of wall left above |
-| Axis to the flat (`flat_offset`) | 1.46 mm, both sides | 1.2 mm | 0.8 mm: more, and the cones hit the front edge |
-| Cone, thickness at its base | 2.9 mm | 4.2 mm | 3.8 mm |
-| Hold closed / fully open | 1.0 / 3.7 mm | 1.5 / 3.7 mm | 1.8 / 4.0 mm |
-| Forced open: foot of the ear | 20 MPa | 13 | 14 |
-| Forced open: base of the cone | 8 MPa | 12 | 19 |
-| Forced open: the knuckle's barrel | 6 MPa | 7 | 9 |
-| Pulled up closed: front lip of the slot | 33 MPa | 20 | 9 |
-| Pulled up closed: base of the cone | 8 MPa | 12 | 16 |
-
-![Stress](case/hinge_test_one_flat/stress.png)
-
-- **Flush is the better of the two.** Further forward than 48° gains nothing at the foot of the ear, loads the lid's side more, and costs the openings and half of the knuckle.
-- **Closed, it holds better than L:** the round side of the cone lies against the rear of the ear as well as the front lip. In L only the front lip takes a pull straight up.
-- **Fully open, the ear is better off and the lid worse.** The ear is so much stiffer that the cone bears nearer its point, and bends more. L broke on the lid's side, so this one may break there sooner. That is the thing to test.
-- **`flat_offset` is the trade between those two:** 0.4 mm holds 2.1 mm closed with 22 MPa at the base of the cone, 1.46 mm holds 1.3 mm with 10 MPa.
-- **Halfway it holds less than L.** Between about 47° and 75° less than 0.5 mm; in L that is 26° to 34°. One flat gets out of line only half as fast as two.
-- **The snap** is 0.15 mm across the slot instead of 0.2, because the ear is stiffer: about 60 N per ear against 50.
-- **In the 2 × 6 case** it passes all checks as it is (`hinge=FLUSH`). With the tools in, six sockets and the extender are in the way when the lid goes on, so put it on while the case is empty.
-- **Tried, no gain:** a rim of 0.7 mm with larger cones; a slot 63° forward with more off the lid's bevel and less off the bottom's.
-
-The stresses are calculated with 3D finite elements: 2000 MPa, no friction, a rigid 89° cone in a 90° hollow, 100 N per hinge, or as much moment on the open lid as 100 N gives in L. Peaks are averaged over 0.3 mm. For the step from the version that broke to L this gives a third less at the foot of the ear, close to the 30% found before. But it also puts the highest stress of L in the ear, while L broke at the knuckle. So use it to compare, not to predict. The script is not kept here.
 
 ## Second option: a hinge that sticks out behind
 

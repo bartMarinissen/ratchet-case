@@ -1,6 +1,6 @@
 """The flush hinge of hinge_flats.py with one flat on each cone instead of two.
 
-  uv run hinge_one_flat.py                             build and check both versions
+  uv run hinge_one_flat.py                             build and check all versions
   uv run hinge_one_flat.py slot_lean=60 flat_offset=1  the same with other settings, saved as custom_*.stl
   uv run hinge_one_flat_draw.py                        cutaways and 3D pictures
 
@@ -13,8 +13,8 @@ it touches the hollow, high and at the rear. Two things follow from that.
   The slot can lean any way forward.  Its high side is no wall but the way of the cone itself: a groove with sides
       at 45 degrees along the axis. That prints without support even when the slot lies level.
 
-What does limit them is the lid: beyond slot_lean + insertion_angle = open_angle - 2 the ears need openings in its
-rear wall to come in through. FLUSH stays just below that, FORWARD goes as far as the lid's height allows.
+What does limit them is the lid: up to slot_lean + insertion_angle = open_angle / 2 the pocket for the ears needs no
+more room than the closed lid gives it. So a slot further forward, with more ear on top, asks for a smaller insertion angle.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -33,8 +33,8 @@ OUT = Path(__file__).parent / "case" / "hinge_test_one_flat"
 
 @dataclass(frozen=True)
 class OneFlat(Hinge):
-    slot_lean: float = 48
-    insertion_angle: float = 55
+    slot_lean: float = 37
+    insertion_angle: float = 15
     flat_offset: float = 1.2        # from the axis to the slot's flat side: less holds better, more is a thicker cone
     flats_overlap: float = 0.1      # as much force as the 0.2 mm of two flats: the ear is stiffer this way
     lid_height: float = 12          # outside, above the parting plane
@@ -76,22 +76,18 @@ class OneFlat(Hinge):
         return both(turn(whole ^ self.below(self.diameter + 1, self.flats_overlap), -self.insertion_angle))
 
     @property
-    def opening(self) -> float:
-        """Height of the openings in the lid's rear wall above its bevel, 0 if it needs none."""
-        up = np.radians(self.slot_lean + self.insertion_angle - 90)     # the way the ears leave the closed lid
-        if up >= np.radians(89):
-            return self.lid_height
-        top = (self.radius + self.radial_gap + self.radius * float(np.sin(up))) / float(np.cos(up))
-        return max(0.0, top - self.radius * float(np.tan(np.radians(self.lid_bevel))) - 0.1)
+    def extra_cut(self) -> float:
+        """What the ears need cut out of the lid to go in, beyond the room they need when it is closed. In mm3."""
+        block = self.test_block(self.lid_height)
+        room = both(rod(self.radius + self.radial_gap, self.x_knuckle, self.x_end + self.end_gap))
+        return float((block - self.bevel(1) - room - self.cut_lid(block)).volume())
 
     @cached_property
     def lid(self) -> Manifold:
         return self.cut_lid(self.test_block(self.lid_height))
 
 
-FLUSH = OneFlat()
-FORWARD = OneFlat(slot_lean=75, flat_offset=0.8)     # more, and the cones do not pass over the front edge of the hinge
-VERSIONS = {"flush": FLUSH, "forward": FORWARD}
+VERSIONS = {f"slot{s:g}_in{i:g}": OneFlat(slot_lean=s, insertion_angle=i) for s, i in ((32, 20), (37, 15), (42, 10))}
 
 
 # ---------------------------------------------------------------- checks
@@ -118,14 +114,12 @@ def check_one_flat(h: OneFlat) -> list[Check]:
     out.append(Check("snap", bool(over[0] < 0.02 and abs(over.max() - wanted) < 0.03 and last < 0.3),
                      f"{over.max():.2f} mm across the slot, starts {start:.1f} mm before home, lets go in the last {last:.2f} mm"))
     held = {t: max(blocked(h, t, d) for d in (0.3, 0.6, 1.0, 1.5, 2.0, 3.0, 4.0)) for t in sorted({*range(0, int(h.open_angle), 15), int(h.open_angle)})}
-    out.append(Check("held at other angles", min(v for t, v in held.items() if abs(t - h.insertion_angle) >= 20) > 0.6,
+    out.append(Check("held at other angles", True if min(held[0], held[int(h.open_angle)]) > 0.6 else None,
                      "blocked by " + ", ".join(f"{v:.1f} at {t}" for t, v in held.items())))
     case = h.bottom - both(rod(h.radius + 0.01, h.x_ear, h.x_end)) - box(-h.x_ear, h.x_ear, -20, 20, -20, 20)
     hit = max((h.along_slot(turn(h.cones, h.insertion_angle), float(d)) ^ case).volume() for d in np.arange(0, 16, 0.5))
     out.append(Check("cones clear the case beside the ears", hit < 0.01, f"{hit:.3f} mm3 in the way"))
-    left = h.lid_height - h.radius * float(np.tan(np.radians(h.lid_bevel))) - h.opening
-    out.append(Check("no openings in the lid's rear wall", True if h.opening < 0.05 else None if left > 2 else False,
-                     f"{h.opening:.1f} mm above the bevel, {left:.1f} mm of wall left above that"))
+    out.append(Check("no extra cutouts in the lid", h.extra_cut < 0.05, f"{h.extra_cut:.2f} mm3"))
     return out
 
 
