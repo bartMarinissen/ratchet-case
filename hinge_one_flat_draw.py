@@ -1,4 +1,4 @@
-"""Pictures of the versions in hinge_one_flat.py: cutaways.png, whole_3d.png and cone_covered.png.
+"""Pictures of the versions in hinge_one_flat.py: cutaways.png, whole_3d.png, cone_covered.png and cone_covered_two_flats.png.
 
   uv run hinge_one_flat_draw.py
 """
@@ -26,7 +26,12 @@ ONE_FLAT: list[tuple[str, Hinge]] = [(
     f"slot {h.slot_lean:g}° forward, " + (f"barrel cut {h.barrel_cut:.1f} mm" if h.barrel_cut else "barrel whole")
     + f"\nopens {h.open_angle:g}°", h) for h in VERSIONS.values()]
 MAIN = Hinge()          # what the cases have
-WITH_MAIN = [(f"current hinge (L), two flats\nslot {MAIN.slot_lean:g}° forward, opens {MAIN.open_angle:g}°", MAIN), *ONE_FLAT]
+WITH_MAIN = [(f"current hinge (L), opens {MAIN.open_angle:g}°\nslot {MAIN.slot_lean:g}°, lid in at {MAIN.insertion_angle:g}°, overhang {MAIN.flat_lean:.0f}°", MAIN), *ONE_FLAT]
+# The two flats of the current hinge at other angles. The lid stays as it is; the flats of most overhang more than 45 degrees.
+TWO_FLATS = [WITH_MAIN[0], *((
+    f"two flats, opens {h.open_angle:g}°\nslot {h.slot_lean:g}°, lid in at {h.insertion_angle:g}°, overhang {h.flat_lean:.0f}°", h) for h in (
+        replace(MAIN, slot_lean=s, insertion_angle=i, open_angle=o)
+        for s, i, o in ((0, 52, 105), (15, 37, 105), (30, 22, 105), (15, 42, 115), (30, 27, 115))))]
 LID_HEIGHT = 12
 COVERED = "#3cffb4"
 
@@ -100,12 +105,30 @@ def covered(h: Hinge, t: Any) -> np.ndarray:
 
 def cone(opened: bool, h: Hinge) -> tuple[np.ndarray, str]:
     """The barrel and a cone, seen along the axis with the rear to the right, and how much of the cone the ear covers."""
-    at = lid_at(h, opened)
-    barrel = turn(h.lid ^ rod(h.knuckle_r, -h.x_knuckle, h.x_knuckle), at)
-    cones = turn(h.cones.trim_by_plane((1, 0, 0), h.x_knuckle), at).refine_to_length(0.12)
-    t = mesh(cones)
+    barrel, cones = barrel_and_cones(h, opened)
+    t = mesh(cones.trim_by_plane((1, 0, 0), 0))
     image = picture([(barrel, LID), (cones, by_cover(h))], 90, 0, 8.6, (h.x_knuckle, 0, 0))
     return image, f"ear covers {t.area_faces[covered(h, t)].sum():.0f} mm²"
+
+
+def against_pull(opened: bool, h: Hinge) -> tuple[np.ndarray, str]:
+    """The same from where the cones are pulled to, so all green in sight is in the way; and its size as seen from there.
+
+    Closed that is straight up. Forced past fully open the lid turns on the bevels, which pushes the cones square away
+    from the bottom's bevel: half the opening angle back from straight up."""
+    up = 90 - (h.open_angle - h.lid_bevel) if opened else 90.0
+    barrel, cones = barrel_and_cones(h, opened)
+    t = mesh(cones.trim_by_plane((1, 0, 0), 0))
+    way = np.array([0, np.cos(np.radians(up)), np.sin(np.radians(up))])
+    facing = np.clip(t.face_normals @ way, 0, None) * t.area_faces
+    image = picture([(barrel, LID), (cones, by_cover(h))], 0, up, 13, (0, 0, 0))
+    return image, f"{facing[covered(h, t)].sum():.1f} mm² per cone in the way"
+
+
+def barrel_and_cones(h: Hinge, opened: bool) -> tuple[Manifold, Manifold]:
+    at = lid_at(h, opened)
+    cones = h.cones - rod(h.radius, -h.x_knuckle, h.x_knuckle)
+    return turn(h.lid ^ rod(h.knuckle_r, -h.x_knuckle, h.x_knuckle), at), turn(cones, at).refine_to_length(0.12)
 
 
 def sheet(shown: list[tuple[str, Hinge]], rows: Sequence[tuple[str, Callable[[Hinge], tuple[np.ndarray, str]]]], path: str) -> None:
@@ -115,7 +138,7 @@ def sheet(shown: list[tuple[str, Hinge]], rows: Sequence[tuple[str, Callable[[Hi
             for ax, (name, _), (image, note) in zip(row, shown, pool.map(make, [replace(h) for _, h in shown])):
                 ax.imshow(image)
                 ax.axis("off")
-                ax.set_title((f"{name}\n" if i == 0 else "") + title + (f": {note}" if note else ""), fontsize=17)
+                ax.set_title((f"{name}\n" if i == 0 else "") + title + (f"\n{note}" if note else ""), fontsize=17)
     fig.tight_layout()
     fig.savefig(OUT / path, dpi=75)
     plt.close(fig)
@@ -125,7 +148,10 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cutaways()
     sheet(ONE_FLAT, [("closed, from behind", partial(whole, False)), ("fully open, from the front", partial(whole, True))], "whole_3d.png")
-    sheet(WITH_MAIN, [("closed", partial(cone, False)), ("fully open", partial(cone, True))], "cone_covered.png")
+    rows = [("closed", partial(cone, False)), ("closed, from above", partial(against_pull, False)),
+            ("fully open", partial(cone, True)), ("fully open, from where it is forced to", partial(against_pull, True))]
+    sheet(WITH_MAIN, rows, "cone_covered.png")
+    sheet(TWO_FLATS, rows, "cone_covered_two_flats.png")
 
 
 if __name__ == "__main__":
