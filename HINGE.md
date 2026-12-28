@@ -183,23 +183,25 @@ The versions go in at 15°, with the slot as far forward as that allows. The fla
 
 ![Going in, closed and fully open](case/hinge_test_one_flat/cutaways.png)
 ![Closed and fully open in 3D](case/hinge_test_one_flat/whole_3d.png)
-![Along the axis, rear to the right, with L first; green is where the ear lies against the cone](case/hinge_test_one_flat/cone_covered.png)
+![Along the axis, rear to the right, with L first; green is where the ear lies against the cone](case/hinge_test_one_flat/cone_side_one_flat.png)
+![One cone from where it is pulled to](case/hinge_test_one_flat/cone_pull_one_flat.png)
 
 **The two flats of L at other angles,** none of which cut the lid further. "In the way" is the green in sight from where a cone is pulled to, per cone: straight up when closed; when forced past fully open, half the opening angle back from that.
 
 | | Opens | Slot, forward | Insertion angle | Overhang | Hold closed | Hold fully open | In the way, closed | In the way, fully open |
 |---|---|---|---|---|---|---|---|---|
-| **L** | 105° | 15° | 30° | 45° | 1.0 mm | 3.7 mm | 1.2 mm² | 5.9 mm² |
-| | 105° | 0° | 52° | 52° | 2.7 mm | 2.7 mm | 1.8 mm² | 4.4 mm² |
-| | 105° | 15° | 37° | 52° | 1.4 mm | 3.7 mm | 1.3 mm² | 5.6 mm² |
-| | 105° | 30° | 22° | 52° | 0.6 mm | 5.8 mm | 1.0 mm² | 6.2 mm² |
-| | 115° | 15° | 42° | 57° | 1.8 mm | 4.0 mm | 1.3 mm² | 5.9 mm² |
-| | 115° | 30° | 27° | 57° | 0.8 mm | 5.8 mm | 1.0 mm² | 6.3 mm² |
-| One flat | 105° | 37° | 15° | none | 0.7 mm | 3.6 mm | 2.8 mm² | 6.9 mm² |
-| One flat | 115° | 42° | 15° | none | 0.7 mm | 5.8 mm | 3.1 mm² | 7.4 mm² |
-| One flat | 105° | 15° | 15° | none | 0.6 mm | 2.1 mm | 2.0 mm² | 5.0 mm² |
+| **L** | 105° | 15° | 30° | 45° | 1.0 mm | 3.7 mm | 1.4 mm² | 5.6 mm² |
+| | 105° | 0° | 52° | 52° | 2.7 mm | 2.7 mm | 2.0 mm² | 4.4 mm² |
+| | 105° | 15° | 37° | 52° | 1.4 mm | 3.7 mm | 1.4 mm² | 5.5 mm² |
+| | 105° | 30° | 22° | 52° | 0.6 mm | 5.8 mm | 1.1 mm² | 6.2 mm² |
+| | 115° | 15° | 42° | 57° | 1.8 mm | 4.0 mm | 1.5 mm² | 5.8 mm² |
+| | 115° | 30° | 27° | 57° | 0.8 mm | 5.8 mm | 1.2 mm² | 6.3 mm² |
+| One flat | 105° | 37° | 15° | none | 0.7 mm | 3.6 mm | 3.0 mm² | 6.7 mm² |
+| One flat | 115° | 42° | 15° | none | 0.7 mm | 5.8 mm | 3.2 mm² | 7.3 mm² |
+| One flat | 105° | 15° | 15° | none | 0.6 mm | 2.1 mm | 2.1 mm² | 5.0 mm² |
 
-![The same for the two flats of L at other angles](case/hinge_test_one_flat/cone_covered_two_flats.png)
+![The same for the two flats of L at other angles](case/hinge_test_one_flat/cone_side_two_flats.png)
+![One cone from where it is pulled to](case/hinge_test_one_flat/cone_pull_two_flats.png)
 
 ## Second option: a hinge that sticks out behind
 

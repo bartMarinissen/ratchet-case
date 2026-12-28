@@ -1,4 +1,4 @@
-"""Pictures of the versions in hinge_one_flat.py: cutaways.png, whole_3d.png, cone_covered.png and cone_covered_two_flats.png.
+"""Pictures of the versions in hinge_one_flat.py: cutaways.png, whole_3d.png, cone_side_*.png and cone_pull_*.png.
 
   uv run hinge_one_flat_draw.py
 """
@@ -103,32 +103,33 @@ def covered(h: Hinge, t: Any) -> np.ndarray:
     return out
 
 
-def cone(opened: bool, h: Hinge) -> tuple[np.ndarray, str]:
+def side_on(opened: bool, h: Hinge) -> tuple[np.ndarray, str]:
     """The barrel and a cone, seen along the axis with the rear to the right, and how much of the cone the ear covers."""
-    barrel, cones = barrel_and_cones(h, opened)
-    t = mesh(cones.trim_by_plane((1, 0, 0), 0))
-    image = picture([(barrel, LID), (cones, by_cover(h))], 90, 0, 8.6, (h.x_knuckle, 0, 0))
+    barrel, cone = barrel_and_cone(h, opened)
+    t = mesh(cone)
+    image = picture([(barrel, LID), (cone, by_cover(h))], 90, 0, 8.6, (h.x_knuckle, 0, 0))
     return image, f"ear covers {t.area_faces[covered(h, t)].sum():.0f} mm²"
 
 
 def against_pull(opened: bool, h: Hinge) -> tuple[np.ndarray, str]:
-    """The same from where the cones are pulled to, so all green in sight is in the way; and its size as seen from there.
+    """One cone from where it is pulled to, its point to the left, so all green in sight is in the way; and its size as seen from there.
 
     Closed that is straight up. Forced past fully open the lid turns on the bevels, which pushes the cones square away
     from the bottom's bevel: half the opening angle back from straight up."""
     up = 90 - (h.open_angle - h.lid_bevel) if opened else 90.0
-    barrel, cones = barrel_and_cones(h, opened)
-    t = mesh(cones.trim_by_plane((1, 0, 0), 0))
+    _, cone = barrel_and_cone(h, opened)
+    t = mesh(cone)
     way = np.array([0, np.cos(np.radians(up)), np.sin(np.radians(up))])
     facing = np.clip(t.face_normals @ way, 0, None) * t.area_faces
-    image = picture([(barrel, LID), (cones, by_cover(h))], 0, up, 13, (0, 0, 0))
-    return image, f"{facing[covered(h, t)].sum():.1f} mm² per cone in the way"
+    middle = h.x_knuckle + h.depth / 2
+    image = picture([(cone, by_cover(h))], 0, up, 6.6, (middle, 0, 0))[:, 200:700]
+    return image, f"{facing[covered(h, t)].sum():.1f} mm² in the way"
 
 
-def barrel_and_cones(h: Hinge, opened: bool) -> tuple[Manifold, Manifold]:
+def barrel_and_cone(h: Hinge, opened: bool) -> tuple[Manifold, Manifold]:
     at = lid_at(h, opened)
-    cones = h.cones - rod(h.radius, -h.x_knuckle, h.x_knuckle)
-    return turn(h.lid ^ rod(h.knuckle_r, -h.x_knuckle, h.x_knuckle), at), turn(cones, at).refine_to_length(0.12)
+    cone = h.cones.trim_by_plane((1, 0, 0), h.x_knuckle)       # any cut undoes refining, so that comes last
+    return turn(h.lid ^ rod(h.knuckle_r, -h.x_knuckle, h.x_knuckle), at), turn(cone, at).refine_to_length(0.08)
 
 
 def sheet(shown: list[tuple[str, Hinge]], rows: Sequence[tuple[str, Callable[[Hinge], tuple[np.ndarray, str]]]], path: str) -> None:
@@ -148,10 +149,11 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cutaways()
     sheet(ONE_FLAT, [("closed, from behind", partial(whole, False)), ("fully open, from the front", partial(whole, True))], "whole_3d.png")
-    rows = [("closed", partial(cone, False)), ("closed, from above", partial(against_pull, False)),
-            ("fully open", partial(cone, True)), ("fully open, from where it is forced to", partial(against_pull, True))]
-    sheet(WITH_MAIN, rows, "cone_covered.png")
-    sheet(TWO_FLATS, rows, "cone_covered_two_flats.png")
+    along = [("closed", partial(side_on, False)), ("fully open", partial(side_on, True))]
+    pulled = [("closed, from above", partial(against_pull, False)), ("fully open, from where it is forced to", partial(against_pull, True))]
+    for shown, name in ((WITH_MAIN, "one_flat"), (TWO_FLATS, "two_flats")):
+        sheet(shown, along, f"cone_side_{name}.png")
+        sheet(shown, pulled, f"cone_pull_{name}.png")
 
 
 if __name__ == "__main__":
