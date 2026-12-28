@@ -1,8 +1,8 @@
-"""Pictures of the versions in hinge_one_flat.py: cutaways.png, whole_3d.png and ears_and_barrel.png.
+"""Pictures of the versions in hinge_one_flat.py: cutaways.png, whole_3d.png and cone_covered.png.
 
   uv run hinge_one_flat_draw.py
 """
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from typing import Any
@@ -13,18 +13,19 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from manifold3d import Manifold
-from matplotlib.collections import LineCollection
 
 from hinge_behind_draw import render
 from hinge_draw import BOTTOM, INK, LID, pair, side
 from hinge_flats import Hinge
 from hinge_one_flat import OUT, VERSIONS, OneFlat
+from hinge_study import inside
 from hinge_shapes import mesh, rod, turn
 
 SHOWN: list[tuple[str, OneFlat]] = [(
     f"slot {h.slot_lean:g}° forward, " + (f"barrel cut {h.barrel_cut:.1f} mm" if h.barrel_cut else "barrel whole")
     + f"\nopens {h.open_angle:g}°", h) for h in VERSIONS.values()]
 LID_HEIGHT = 12
+COVERED = "#3cffb4"
 
 
 def whole_lid(h: Hinge) -> Manifold:
@@ -62,51 +63,58 @@ def picture(items: list[tuple[Manifold, Any]], around: float, above: float, span
     return image
 
 
-def edges(m: Manifold, around: float, above: float, span: float, centre: tuple[float, float, float], size: int = 900) -> np.ndarray:
-    """The sharp edges of m, hidden ones too, where picture() puts them: from and to, in pixels."""
-    a, e = np.radians(around), np.radians(above)
-    right = np.array([-np.cos(a), np.sin(a), 0])
-    up = np.cross([np.sin(a) * np.cos(e), np.cos(a) * np.cos(e), np.sin(e)], right)
-    t = mesh(m)
-    ends = t.vertices[t.face_adjacency_edges[t.face_adjacency_angles > 0.3]] - np.array(centre)
-    out: np.ndarray = np.stack([ends @ right, -(ends @ up)], axis=-1) * size / span + size / 2
-    return out
-
-
 def lid_at(h: Hinge, opened: bool) -> float:
     return h.open_angle - 0.5 if opened else 0.0
 
 
-def whole(opened: bool, k: int) -> tuple[np.ndarray, np.ndarray | None]:
+def whole(opened: bool, k: int) -> tuple[np.ndarray, str]:
     """Closed the hinge shows only from behind; open most of it shows from the front."""
     h = SHOWN[k][1]
     parts = [(h.bottom, BOTTOM), (turn(whole_lid(h), lid_at(h, opened)), LID)]
     if opened:
-        return picture(parts, 152, 48, 21, (0, 1, 0.5)), None
-    return picture(parts, 28, 12, 27, (0, 0, 1.5)), None
+        return picture(parts, 152, 48, 21, (0, 1, 0.5)), ""
+    return picture(parts, 28, 12, 27, (0, 0, 1.5)), ""
 
 
-def ears_and_barrel(opened: bool, around: float, k: int) -> tuple[np.ndarray, np.ndarray | None]:
-    """Nothing else of the two parts; the ears translucent, with all their edges."""
+def by_cover(h: Hinge) -> Callable[[Any], Any]:
+    """Colours the faces of a cone that have ear right outside them, across the small gap."""
+    def colours(t: Any) -> Any:
+        out = np.tile(matplotlib.colors.to_rgb(LID), (len(t.faces), 1))
+        out[covered(h, t)] = matplotlib.colors.to_rgb(COVERED)
+        return out
+    return colours
+
+
+def covered(h: Hinge, t: Any) -> np.ndarray:
+    beyond = t.triangles_center + 0.15 * t.face_normals
+    round_side = np.abs(np.abs(t.face_normals[:, 0]) - h.cone_r / np.hypot(h.cone_r, h.depth)) < 0.02
+    out = np.zeros(len(beyond), bool)
+    step = np.round(beyond[:, 0] / 0.05).astype(int)
+    for s in np.unique(step[round_side]):
+        here = round_side & (step == s)
+        out[here] = inside(side(h.ears, s * 0.05), beyond[here][:, 1:])
+    return out
+
+
+def cone(opened: bool, around: float, above: float, k: int) -> tuple[np.ndarray, str]:
+    """The barrel with its cones, and how much of one cone the ear covers."""
     h = SHOWN[k][1]
-    barrel = turn(h.lid ^ rod(h.knuckle_r, -h.x_end, h.x_end), lid_at(h, opened))
-    ears = h.ears ^ rod(h.radius, -h.x_end, h.x_end)       # without their feet
-    middle = (0.0, 0.0, 0.0)
-    alone = picture([(barrel, LID)], around, 25, 17.5, middle)
-    both_parts = picture([(barrel, LID), (ears, BOTTOM)], around, 25, 17.5, middle)
-    return 0.72 * alone + 0.28 * both_parts, edges(ears, around, 25, 17.5, middle)
+    at = lid_at(h, opened)
+    barrel = turn(h.lid ^ rod(h.knuckle_r, -h.x_knuckle, h.x_knuckle), at)
+    cones = turn(h.cones.trim_by_plane((1, 0, 0), h.x_knuckle), at).refine_to_length(0.12)
+    t = mesh(cones)
+    image = picture([(barrel, LID), (cones, by_cover(h))], around, above, 8.6, (h.x_knuckle, 0, 0))
+    return image, f"ear covers {t.area_faces[covered(h, t)].sum():.0f} mm²" if above == 0 else ""
 
 
-def sheet(rows: list[tuple[str, Callable[[int], tuple[np.ndarray, np.ndarray | None]]]], path: str) -> None:
+def sheet(rows: Sequence[tuple[str, Callable[[int], tuple[np.ndarray, str]]]], path: str) -> None:
     fig, axes = plt.subplots(len(rows), 3, figsize=(18, 6.35 * len(rows) + 1))
     with ProcessPoolExecutor(3) as pool:
         for i, (row, (title, make)) in enumerate(zip(axes, rows)):
-            for ax, (name, _), (image, lines) in zip(row, SHOWN, pool.map(make, range(3))):
+            for ax, (name, _), (image, note) in zip(row, SHOWN, pool.map(make, range(3))):
                 ax.imshow(image)
-                if lines is not None:
-                    ax.add_collection(LineCollection(list(lines), colors=INK, lw=1.3))
                 ax.axis("off")
-                ax.set_title((f"{name}\n" if i == 0 else "") + title, fontsize=17)
+                ax.set_title((f"{name}\n" if i == 0 else "") + title + (f": {note}" if note else ""), fontsize=17)
     fig.tight_layout()
     fig.savefig(OUT / path, dpi=75)
     plt.close(fig)
@@ -116,9 +124,9 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cutaways()
     sheet([("closed, from behind", partial(whole, False)), ("fully open, from the front", partial(whole, True))], "whole_3d.png")
-    sheet([("closed, from the front", partial(ears_and_barrel, False, 150)), ("closed, from behind", partial(ears_and_barrel, False, 30)),
-           ("fully open, from the front", partial(ears_and_barrel, True, 150)),
-           ("fully open, from behind", partial(ears_and_barrel, True, 30))], "ears_and_barrel.png")
+    rows = [(f"{state}{seen}", partial(cone, opened, around, above)) for state, opened in (("closed", False), ("fully open", True))
+            for seen, around, above in (("", 90, 0), (", from the front", 128, 25), (", from behind", 52, 25))]
+    sheet(rows, "cone_covered.png")
 
 
 if __name__ == "__main__":

@@ -183,7 +183,7 @@ The versions go in at 15°, with the slot as far forward as that allows. The fla
 
 ![Going in, closed and fully open](case/hinge_test_one_flat/cutaways.png)
 ![Closed and fully open in 3D](case/hinge_test_one_flat/whole_3d.png)
-![Only the ears and the barrel, the ears translucent](case/hinge_test_one_flat/ears_and_barrel.png)
+![The barrel with its cones; green is where an ear lies against the cone](case/hinge_test_one_flat/cone_covered.png)
 
 ## Second option: a hinge that sticks out behind
 
