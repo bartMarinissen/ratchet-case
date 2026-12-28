@@ -17,15 +17,18 @@ from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path
 
+import lib3mf
 import matplotlib.pyplot as plt
+import numpy as np
 
 import flexure
-from full_case import Tool, make, union
+from full_case import Tool, as_printed, make
 from full_case_draw import BOX, TOOL, render
 from grid_case import GridCase, check_halves, check_rims
 from hinge_draw import LID, draw
 from hinge_flats import Check, Hinge, show
 from hinge_latch_test import HingeLatchTest, picture
+from hinge_shapes import rod
 from test_1 import plate, putting_on
 from shadow_line import ShadowLine
 
@@ -113,6 +116,36 @@ def pocket_picture(c: Test2, path: Path) -> None:
     plt.close(fig)
 
 
+def add_cylinders(c: Test2, plain: Path, path: Path, more: float = 1.0) -> None:
+    """The plate again, with a cylinder around each barrel of the lid, more mm larger than the hinge. They are grouped with
+    the lid, to be made modifiers in the slicer. Until then they are solid parts that would fill the hinges."""
+    model = lib3mf.get_wrapper().CreateModel()
+    model.QueryReader("3mf").ReadFromFile(str(plain))
+    here = lib3mf.get_wrapper().GetIdentityTransform()
+    meshes, items = model.GetMeshObjects(), model.GetBuildItems()
+    lid = next(m for m in iter(lambda: meshes.GetCurrentMeshObject() if meshes.MoveNext() else None, None) if m.GetName() == "lid")
+    group = model.AddComponentsObject()
+    group.SetName("lid with cylinders")
+    group.AddComponent(lid, here)
+    # From where as_printed() has the lid to where it is on the plate.
+    at, was = np.min([list(v.Coordinates) for v in lid.GetVertices()], axis=0), as_printed(c)["lid"].bounding_box()[:3]
+    h = c.hinge
+    for i, x in enumerate(c.hinge_xs, 1):
+        barrel = c.from_hinge(rod(h.radius + more, -h.x_end - more, h.x_end + more), x)
+        barrel = barrel.rotate((180, 0, 0)).translate((0, c.depth, c.latch.lid_height)).translate(tuple(at - was))
+        whole, mesh = barrel.to_mesh(), model.AddMeshObject()
+        mesh.SetName(f"cylinder {i}")
+        mesh.SetGeometry([lib3mf.Position(tuple(p)) for p in whole.vert_properties[:, :3].tolist()],
+                         [lib3mf.Triangle(tuple(t)) for t in whole.tri_verts.tolist()])
+        group.AddComponent(mesh, here)
+    while items.MoveNext():
+        if items.GetCurrent().GetObjectResourceID() == lid.GetResourceID():
+            model.RemoveBuildItem(items.GetCurrent())
+            break
+    model.AddBuildItem(group, here)
+    model.QueryWriter("3mf").WriteToFile(str(path))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     if sys.argv[1:] == ["draw"]:
@@ -129,6 +162,7 @@ def main() -> None:
             raise SystemExit(f"unknown setting {name!r}; there are: snap, rim")
     make(case, OUT)
     plate(case, OUT / "plate.3mf")
+    add_cylinders(case, OUT / "plate.3mf", OUT / "plate_cylinders.3mf")
     if not show([*as_real(case), *check_halves(case), *check_rims(case), *flexure.check(case), *putting_on(case)]):
         raise SystemExit("some checks failed")
 

@@ -31,6 +31,8 @@ To build it with other values: `uv run --all-groups test_2.py snap=... rim=...`
 
 **Print** [`plate.3mf`](case/test-2/plate.3mf), in the same way as [test-1](#the-piece). The latch is the same as in that print, so an old one fits: leave it out of the plate then. Bottom and lid are both new, and do not fit the old ones, which are 2 mm less deep.
 
+**For barrels of solid plastic** there is [`plate_cylinders.3mf`](case/test-2/plate_cylinders.3mf): the same plate, with a cylinder around each barrel of the lid, 1 mm larger than the hinge. Make both cylinders modifiers in the slicer and give them 100% infill. **Without that they print as solid parts and fill the hinges.** In OrcaSlicer they are parts of the lid. PrusaSlicer opens them as separate objects: first merge them with the lid into one object of several parts.
+
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
 | Do sockets drop in all the way, however they are turned? | Put each one in a few times, turned differently | Nothing left to line up with. The fingers grip it 5.3 mm above the floor, 8.3 in the pocket for 4.5 mm and 10.5 in that for 15 mm | |
