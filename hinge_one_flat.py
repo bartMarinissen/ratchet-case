@@ -1,17 +1,18 @@
-"""The flush hinge of hinge_flats.py with one flat on each cone instead of two.
+"""The flush hinge of hinge_flats.py with one flat along each cone, and a slanted one opposite.
 
   uv run hinge_one_flat.py                             build and check all versions
   uv run hinge_one_flat.py slot_lean=60 flat_offset=1  the same with other settings, saved as custom_*.stl
   uv run hinge_one_flat_draw.py                        cutaways and 3D pictures
 
-Each cone is round but for one flat, and the slot is as wide as that: from its flat side, low and in front, to where
-it touches the hollow, high and at the rear. Two things follow from that.
+Each cone has one flat along its axis, low and in front as it goes in. The second one, high and at the rear, stands at
+60 degrees to the end of the knuckle: it takes most off the base of the cone and nothing off its point. The slot has the
+same shape. The second flat makes it narrower, so more of the ear stays on top of the cone.
 
   The lid can go in at any angle.  The flat faces up when the lid is printed upside down, as long as slot_lean +
       insertion_angle is between 0 and 180 degrees. So it never overhangs. Of two flats one always faces down,
       and that limits the sum to 45 degrees.
-  The slot can lean any way forward.  Its high side is no wall but the way of the cone itself: a groove with sides
-      at 45 degrees along the axis. That prints without support even when the slot lies level.
+  The second flat faces down then, but its slant takes off some of the overhang: 45 degrees or less up to
+      slot_lean + insertion_angle = 54. Along the axis that would be 45.
 
 What does limit them is the lid: up to slot_lean + insertion_angle = open_angle / 2 the pocket for the ears needs no
 more room than the closed lid gives it. So a slot further forward, with more ear on top, asks for a smaller insertion angle.
@@ -36,13 +37,16 @@ class OneFlat(Hinge):
     slot_lean: float = 37
     insertion_angle: float = 15
     flat_offset: float = 1.2        # from the axis to the slot's flat side: less holds better, more is a thicker cone
+    second_flat: float = 2.4        # from the axis to the second flat, at the base of the cone
+    second_angle: float = 60        # of the second flat to the end of the knuckle; 90 is along the axis
     flats_overlap: float = 0.1      # as much force as the 0.2 mm of two flats: the ear is stiffer this way
     lid_height: float = 12          # outside, above the parting plane
 
     @property
     def flat_lean(self) -> float:
-        """How far the flat overhangs when the lid is printed upside down; 0 if it faces up."""
-        return max(0.0, -float(np.degrees(np.arcsin(np.sin(np.radians(self.slot_lean + self.insertion_angle))))))
+        """How far the flats overhang at most when the lid is printed upside down."""
+        down = float(np.sin(np.radians(self.slot_lean + self.insertion_angle)))
+        return float(np.degrees(np.arcsin(max(0.0, -down, down * np.sin(np.radians(self.second_angle))))))
 
     @property
     def slot_mouth(self) -> float:
@@ -52,7 +56,7 @@ class OneFlat(Hinge):
     @property
     def cone_thick(self) -> float:
         """At its base, from the flat to the round side."""
-        return self.cone_r + self.flat_offset
+        return self.second_flat + self.flat_offset
 
     def flat_side(self, u: float) -> float:
         """From the axis to the slot's flat side, at a distance u along the slot. It has the whole taper."""
@@ -64,16 +68,23 @@ class OneFlat(Hinge):
         return across_slot([(near, -wide), (far, -wide), (far, self.flat_side(far) + more), (near, self.flat_side(near) + more)],
                            -30, 30, self.way_out)
 
+    def under_second(self, m: Manifold, shift: float = 0.0) -> Manifold:
+        """m at the +X end without what lies beyond the second flat, that one moved along the axis by shift."""
+        a, t = np.radians(self.way_out), np.radians(90 - self.second_angle)
+        inward = (-float(np.sin(t)), -float(np.sin(a) * np.cos(t)), float(np.cos(a) * np.cos(t)))
+        return m.trim_by_plane(inward, -float(self.second_flat * np.cos(t) + (self.x_knuckle + shift) * np.sin(t)))
+
     def slot(self) -> Manifold:
         end, out = -self.points_overlap / 2, 15
         rise = self.points_overlap / 2 / self.points_travel * out
-        way = Manifold.batch_hull([self.cone(self.hollow_r, end), self.along_slot(self.cone(self.hollow_r, end + rise), out)])
+        way = Manifold.batch_hull([self.under_second(self.cone(self.hollow_r, end), end),
+                                   self.along_slot(self.under_second(self.cone(self.hollow_r, end + rise), end + rise), out)])
         return way ^ self.below(self.diameter + 12, start=0)
 
     @cached_property
     def cones(self) -> Manifold:
         whole = self.cone(self.cone_r).trim_by_plane((1, 0, 0), self.x_knuckle - 0.01)
-        return both(turn(whole ^ self.below(self.diameter + 1, self.flats_overlap), -self.insertion_angle))
+        return both(turn(self.under_second(whole) ^ self.below(self.diameter + 1, self.flats_overlap), -self.insertion_angle))
 
     @property
     def extra_cut(self) -> float:
@@ -110,7 +121,7 @@ def check_one_flat(h: OneFlat) -> list[Check]:
     path = np.r_[0, 0.05, np.arange(0.1, 1, 0.1), np.arange(1, h.diameter + 1, 0.25)]
     over = np.array([blocked(h, h.insertion_angle, float(d)) for d in path])
     last, start = path[over >= 0.85 * over.max()].min(), path[over > 0.005].max(initial=0)
-    wanted = h.flats_overlap + h.points_overlap / 2
+    wanted = h.flats_overlap + h.points_overlap / 2 * float(np.tan(np.radians(90 - h.second_angle)))
     out.append(Check("snap", bool(over[0] < 0.02 and abs(over.max() - wanted) < 0.03 and last < 0.3),
                      f"{over.max():.2f} mm across the slot, starts {start:.1f} mm before home, lets go in the last {last:.2f} mm"))
     held = {t: max(blocked(h, t, d) for d in (0.3, 0.6, 1.0, 1.5, 2.0, 3.0, 4.0)) for t in sorted({*range(0, int(h.open_angle), 15), int(h.open_angle)})}

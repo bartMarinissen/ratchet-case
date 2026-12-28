@@ -52,7 +52,7 @@ def held(h: Hinge, lid_angle: float) -> list[tuple[float, float]]:
 
 
 def cutaways() -> None:
-    fig, axes = plt.subplots(3, 3, figsize=(17, 17.5))
+    fig, axes = plt.subplots(3, 4, figsize=(22.5, 17.5))
     for row, (name, h) in zip(axes, SHOWN):
         lid, x = whole_lid(h), h.x_ear + 0.03
         for ax, angle, out, title in ((row[0], h.insertion_angle, 1.15 * h.radius, f"going in at {h.insertion_angle:g}°"),
@@ -67,6 +67,11 @@ def cutaways() -> None:
             ax.set(xlim=(-16.5, 13.5), ylim=(-9, 17), aspect="equal")
             ax.axis("off")
             ax.set_title(title, fontsize=15)
+        up, ax = h.way_out - 90, row[3]     # square to the slot, with the cones just home
+        pair(ax, *(turn(m, up).slice(0.0) for m in (h.bottom, turn(lid, h.insertion_angle))))
+        ax.set(xlim=(-9.5, 9.5), ylim=(-7.5, 7.5), aspect="equal")
+        ax.axis("off")
+        ax.set_title("along the axis, second flat at the top", fontsize=15)
         row[0].text(-16.3, 16.6, name.replace(", ", "\n"), fontsize=17, weight="bold", va="top", color=INK)
     fig.tight_layout()
     fig.savefig(OUT / "cutaways.png", dpi=75)
@@ -148,6 +153,13 @@ def lid_printed(k: int) -> np.ndarray:
     return picture([(whole_lid(h).rotate((180, 0, 0)).rotate((0, 0, 180)), LID)], 40, 28, 25, (0, 0, -3))
 
 
+def cone_below(k: int) -> np.ndarray:
+    h = SHOWN[k][1]
+    x = h.x_ear + h.depth       # the end of the lid is cut off here, just past the point of the cone
+    lid = whole_lid(h).rotate((180, 0, 0)).rotate((0, 0, 180)).trim_by_plane((-1, 0, 0), -x)
+    return picture([(lid, at_cut(x, LID))], 78, -12, 13, (h.x_knuckle, 0, 0))
+
+
 def slots(k: int) -> np.ndarray:
     h = SHOWN[k][1]
     return picture([(h.bottom, BOTTOM)], 145, 38, 25, (0, 0, -2))
@@ -172,7 +184,7 @@ def main() -> None:
     closed_open()
     sheet([("closed, cut open through an ear", cut_closed), ("fully open, cut open through an ear", cut_wide),
            ("closed, from behind", behind), ("fully open, from the front", wide_open)], "closed_open_3d.png")
-    sheet([("lid, upside down as printed", lid_printed), ("bottom, from the front", slots)], "parts_3d.png")
+    sheet([("lid, upside down as printed", lid_printed), ("cone from below as printed: the second flat", cone_below), ("bottom, from the front", slots)], "parts_3d.png")
 
 
 if __name__ == "__main__":
