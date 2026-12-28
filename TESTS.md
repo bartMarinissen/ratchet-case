@@ -1,14 +1,17 @@
 # Test prints
 
-**Next:** [the second one](#second-print-pockets-without-plugs), for pockets without plugs. The first one is printed, and [described below it](#first-print).
+| | On trial | Status |
+|---|---|---|
+| [test-2](#test-2-pockets-without-plugs) | Pockets without plugs, a firmer hinge, a thicker rim, higher fingers | to print now |
+| [test-1](#test-1) | The latch, the spring fingers, the new hinge | printed, works well |
 
-## Second print: pockets without plugs
+## test-2: pockets without plugs
 
-Model in `pocket_test.py`, output in `case/pocket_test/`. Not printed yet.
+Model in `test_2.py`, output in `case/test-2/`. Not printed yet.
 
-![The second test print](case/pocket_test/test.png)
+![test-2](case/test-2/test.png)
 
-A small case of 66 × 42 × 43 mm, like the first one, with pockets for the 6, 15 and 4.5 mm sockets, from left to right. They are those of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d), with the same depth, width and spring fingers. This differs from that case:
+A small case of 66 × 42 × 43 mm, like test-1, with pockets for the 6, 15 and 4.5 mm sockets, from left to right. They are those of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d), with the same depth, width and spring fingers. This differs from that case:
 
 | | Was | Now | Set by |
 |---|---|---|---|
@@ -20,17 +23,17 @@ A small case of 66 × 42 × 43 mm, like the first one, with pockets for the 6, 1
 | Gap between rim and bottom, with the ledge still 1.2 mm | 0.4 mm | 0.3 mm | |
 | Fingers in the pocket for 4.5 mm | 7.7 mm below the face | 3 mm higher, and tilted outward by 2° | `raise_by` and `raise_tilt` |
 
-To build it with other values: `uv run --all-groups pocket_test.py snap=... rim=...`
+To build it with other values: `uv run --all-groups test_2.py snap=... rim=...`
 
-![Pockets and rim](case/pocket_test/pockets.png)
+![Pockets and rim](case/test-2/pockets.png)
 
-**Print** [`plate.3mf`](case/pocket_test/plate.3mf), in the same way as [the first one](#the-piece). The latch is the same as in that print, so an old one fits: leave it out of the plate then. Bottom and lid are both new, and do not fit the old ones, which are 2 mm less deep.
+**Print** [`plate.3mf`](case/test-2/plate.3mf), in the same way as [test-1](#the-piece). The latch is the same as in that print, so an old one fits: leave it out of the plate then. Bottom and lid are both new, and do not fit the old ones, which are 2 mm less deep.
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
 | Do sockets drop in all the way, however they are turned? | Put each one in a few times, turned differently | Nothing left to line up with. The fingers grip it 5.3 mm above the floor, 8.3 in the pocket for 4.5 mm and 10.5 in that for 15 mm | |
 | Do they still stand straight and firm? | Shake the case sideways, then turn it upside down without its lid | Only the fingers hold them, as before: the plugs were loose in the sockets | |
-| Does the 15 mm socket stay in upside down? | The same | Not sure: the 14 mm one in the first print only just did, and this one is larger. The lid stops it after 0.5 mm | |
+| Does the 15 mm socket stay in upside down? | The same | Not sure: the 14 mm one in test-1 only just did, and this one is larger. The lid stops it after 0.5 mm | |
 | Are the higher fingers better? | Compare the 4.5 and the 6 mm socket, which are equally wide and high: wiggle their tops, take them out, turn the case upside down | Held higher up, so the top should move less | |
 | Does the lid click on more firmly? | Hold it at 30° and press at the hinges | About half more force from the flats. The points press as hard as before, but from earlier on | |
 | Do the ears take it? | Take the lid off and on a few times. Look for white marks at the foot of the ears and in the slots | About half more strain from the flats than before | |
@@ -41,13 +44,13 @@ To build it with other values: `uv run --all-groups pocket_test.py snap=... rim=
 
 **If it is good,** what is on trial moves to the 2 × 6 case.
 
-## First print
+## test-1
 
 One small case that collects what is on trial, so that it all gets tested in one print. This page says what is tested and how, and keeps the results. Every new test gets a number, a row in the table and a section here.
 
-Model in `next_test.py`, output in `case/next_test/`. **Printed, and it works well,** apart from [the plug in the pockets](#found-the-socket-has-to-line-up-with-the-plug). An empty result was not tested.
+Model in `test_1.py`, output in `case/test-1/`. **Printed, and it works well,** apart from [the plug in the pockets](#found-the-socket-has-to-line-up-with-the-plug). An empty result was not tested.
 
-![The next test print](case/next_test/test.png)
+![test-1](case/test-1/test.png)
 
 | | On trial | Status |
 |---|---|---|
@@ -58,8 +61,8 @@ Model in `next_test.py`, output in `case/next_test/`. **Printed, and it works we
 ## The piece
 
 - A small case of 66 × 40 × 43 mm with two hinges, one latch, pockets for two sockets, and a finger on its left and right side. It is solid otherwise. It is the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
-- Only what is on trial differs from that case, and it is set in `next_test.py`.
-- **Print** [`plate.3mf`](case/next_test/plate.3mf). It has all three parts, the way they print: the bottom upright, the lid upside down, the latch on its front. Together they take 66 × 134 mm on the bed. No support, and 3 walls or more: then the fingers are solid. The parts are also there as separate STL files. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
+- Only what is on trial differs from that case, and it is set in `test_1.py`.
+- **Print** [`plate.3mf`](case/test-1/plate.3mf). It has all three parts, the way they print: the bottom upright, the lid upside down, the latch on its front. Together they take 66 × 134 mm on the bed. No support, and 3 walls or more: then the fingers are solid. The parts are also there as separate STL files. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
 - **Put together:** the latch on the loose lid first, swung inward by 45°. Then swing the latch out, or it hits the bottom. Hold the lid open at 30° and press it on at the hinges, 15° forward of straight down. The sockets may be in already.
 
 ## 1. The new latch
@@ -96,9 +99,9 @@ The same finger is also on both sides of the case, where you can get at it. Both
 
 At both places the ledge of the shadow line is interrupted.
 
-![The fingers in the next test print](case/next_test/fingers.png)
+![The fingers in test-1](case/test-1/fingers.png)
 
-![The fingers on the sides](case/next_test/side.png)
+![The fingers on the sides](case/test-1/side.png)
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
@@ -115,7 +118,7 @@ At both places the ledge of the shadow line is interrupted.
 
 ### Found: the socket has to line up with the plug
 
-The fingers grip a socket before it reaches the hexagonal plug on the pocket's floor. If its hole is not in line with the plug, it stops there, and that feels as if it is all the way in. So the plugs go: that is on trial in [the second print](#second-print-pockets-without-plugs).
+The fingers grip a socket before it reaches the hexagonal plug on the pocket's floor. If its hole is not in line with the plug, it stops there, and that feels as if it is all the way in. So the plugs go: that is on trial in [test-2](#test-2-pockets-without-plugs).
 
 It is good, so [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has these fingers now. **If heavy sockets still move,** they need stiffer fingers, or something soft in the lid against moving up and down.
 
@@ -145,6 +148,6 @@ Not on trial here, but it comes along with the case, so worth a look:
 
 ## Adding a test
 
-1. Set what is on trial in `PocketTest`, in `pocket_test.py`. Give the piece more `length` or `depth` if it needs room.
+1. Until test-2 is printed, set what is on trial in `Test2`, in `test_2.py`. After that, start a `test_3.py` like it, with its output in `case/test-3/`: test-1 and test-2 stay as they were printed. Give the piece more `length` or `depth` if it needs room.
 2. Add checks for it in `main`, and a line to the list at the top of the script.
 3. Add a row to the table above, and a section with questions, how to test them and what the model expects.

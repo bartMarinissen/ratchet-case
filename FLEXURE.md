@@ -11,7 +11,7 @@ uv run --all-groups grid_case.py draw     # pictures of the case, and fingers.pn
 uv run --all-groups flexure_stress.py     # stress in the fingers by finite elements, writes stress.png
 ```
 
-Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. This case is not printed yet, but the same fingers [work well in a test print](NEXT_TEST.md#2-the-spring-fingers).
+Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. This case is not printed yet, but the same fingers [work well in a test print](TESTS.md#2-the-spring-fingers).
 
 ## Intent
 
@@ -73,11 +73,11 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **The plug in the pockets:** the fingers grip a socket before it reaches the plug, so [one that is not in line with it](NEXT_TEST.md#found-the-socket-has-to-line-up-with-the-plug) feels as if it is all the way in. Pockets without plugs are on trial in [a test print](NEXT_TEST.md#second-print-pockets-without-plugs).
+- **The plug in the pockets:** the fingers grip a socket before it reaches the plug, so [one that is not in line with it](TESTS.md#found-the-socket-has-to-line-up-with-the-plug) feels as if it is all the way in. Pockets without plugs are on trial in [a test print](TESTS.md#test-2-pockets-without-plugs).
 - **Heavy sockets:** the 14 mm one in the test, about 40 g, only just stays in upside down.
 - **The force** was not measured: stiffness of a print can differ a lot from the 2000 MPa. It felt about right.
 
-Answered by [the test print](NEXT_TEST.md#2-the-spring-fingers), with pockets as deep as those of 10 and 15 mm: gaps of 0.2 mm stay open, the slots' roofs come out clean, sockets do not rattle sideways, and the fingers are fine after 50 times in and out.
+Answered by [the test print](TESTS.md#2-the-spring-fingers), with pockets as deep as those of 10 and 15 mm: gaps of 0.2 mm stay open, the slots' roofs come out clean, sockets do not rattle sideways, and the fingers are fine after 50 times in and out.
 
 ## What was compared
 

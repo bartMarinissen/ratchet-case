@@ -1,8 +1,8 @@
-"""The first test print: a small case that collects what was on trial. Printed; what was tested, and the results: NEXT_TEST.md.
+"""test-1: a small case that collects what was on trial. Printed; what was tested, and the results: TESTS.md.
 
-  uv run --all-groups next_test.py              build, check and export to case/next_test/; plate.3mf has all parts
-  uv run --all-groups next_test.py length=80    the same with other settings
-  uv run --all-groups next_test.py draw         pictures of it: test.png, fingers.png and side.png
+  uv run --all-groups test_1.py              build, check and export to case/test-1/; plate.3mf has all parts
+  uv run --all-groups test_1.py length=80    the same with other settings
+  uv run --all-groups test_1.py draw         pictures of it: test.png, fingers.png and side.png
 
 It is the small case of hinge_latch_test.py, so it follows the case of grid_case.py: hinges, air between the halves,
 shadow line, heights and round edges. Only what is on trial is different, and is set here:
@@ -35,7 +35,7 @@ from latch_catch import CatchLatch
 from latch_test import LatchTest, catching
 from layout import CLR
 
-OUT = Path(__file__).parent / "case" / "next_test"
+OUT = Path(__file__).parent / "case" / "test-1"
 
 
 class Socket(NamedTuple):
@@ -50,7 +50,7 @@ class Socket(NamedTuple):
 
 
 @dataclass(frozen=True)
-class NextTest(HingeLatchTest):
+class Test1(HingeLatchTest):
     """Settings in mm."""
     latch: CatchLatch = field(default_factory=LatchTest)
     # The large pocket only fits between the hinges.
@@ -126,7 +126,7 @@ def putting_on(c: HingeLatchTest) -> list[Check]:
     return [Check("lid goes on with the latch on it and the sockets in", hit < 0.05, f"{hit:.2f} mm3 in the way of the latch, worst at {a:g} deg")]
 
 
-def on_the_sides(c: NextTest) -> list[Check]:
+def on_the_sides(c: Test1) -> list[Check]:
     """The fingers on the sides of the case, and what their recesses leave of the rest."""
     f, out = c.finger, []
     voids = union([t.void for t in c.tools] + [c.blocks[0] - c.plain[0]])
@@ -147,7 +147,7 @@ def on_the_sides(c: NextTest) -> list[Check]:
     return out
 
 
-def side_picture(c: NextTest, path: Path) -> None:
+def side_picture(c: Test1, path: Path) -> None:
     fig, axes = plt.subplots(2, 3, figsize=(22, 16), width_ratios=(1.1, 1, 0.55))
     parts = [(c.slotted, BOX), (c.springs, flexure.FINGER)]
     for row, (name, what, way) in zip(axes, (("left", "all of the finger", -1), ("right", "in a pocket that is cut open", 1))):
@@ -189,12 +189,12 @@ def plate(c: HingeLatchTest, path: Path, gap: float = 10, middle: float = 90) ->
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     if sys.argv[1:] == ["draw"]:
-        picture(NextTest(), OUT)
-        flexure.picture(NextTest(), OUT / "fingers.png")
-        side_picture(NextTest(), OUT / "side.png")
+        picture(Test1(), OUT)
+        flexure.picture(Test1(), OUT / "fingers.png")
+        side_picture(Test1(), OUT / "side.png")
         return
     settings = {k: float(v) for k, v in (a.split("=") for a in sys.argv[1:])}
-    case = replace(NextTest(), **settings)      # type: ignore[arg-type]
+    case = replace(Test1(), **settings)      # type: ignore[arg-type]
     make(case, OUT)
     plate(case, OUT / "plate.3mf")
     if not show([*check_halves(case), *check_rims(case), *catching(case.latch), *flexure.check(case), *putting_on(case), *on_the_sides(case)]):

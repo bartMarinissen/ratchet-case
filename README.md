@@ -134,10 +134,10 @@ uv run latch_test.py draw                           # picture of it
 uv run latch_test.py options                        # latches with other prongs, for the same bottom and lid
 uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts
 uv run --all-groups hinge_latch_test.py draw        # picture of it
-uv run --all-groups next_test.py                    # the first test print of it all, see NEXT_TEST.md: three parts
-uv run --all-groups next_test.py draw               # pictures of it
-uv run --all-groups pocket_test.py                  # test print of pockets without plugs, see NEXT_TEST.md: three parts
-uv run --all-groups pocket_test.py draw             # pictures of it
+uv run --all-groups test_1.py                       # test-1: latch, spring fingers and hinge in one print, see TESTS.md: three parts
+uv run --all-groups test_1.py draw                  # pictures of it
+uv run --all-groups test_2.py                       # test-2: test print of pockets without plugs, see TESTS.md: three parts
+uv run --all-groups test_2.py draw                  # pictures of it
 ```
 
-Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/`, `case/next_test/` and `case/pocket_test/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/`, `case/test-1/` and `case/test-2/`. To keep a setting, change its default in `Hinge`.

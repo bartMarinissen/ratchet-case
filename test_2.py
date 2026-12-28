@@ -1,8 +1,8 @@
-"""Test print of pockets without hexagonal plugs. See NEXT_TEST.md.
+"""test-2: test print of pockets without hexagonal plugs. See TESTS.md.
 
-  uv run --all-groups pocket_test.py                    build, check and export to case/pocket_test/; plate.3mf has all parts
-  uv run --all-groups pocket_test.py snap=0.4 rim=1.0   the same with another snap of the hinges' flats, or rim of the lid
-  uv run --all-groups pocket_test.py draw               pictures of it: test.png and pockets.png
+  uv run --all-groups test_2.py                    build, check and export to case/test-2/; plate.3mf has all parts
+  uv run --all-groups test_2.py snap=0.4 rim=1.0   the same with another snap of the hinges' flats, or rim of the lid
+  uv run --all-groups test_2.py draw               pictures of it: test.png and pockets.png
 
 It is the small case of hinge_latch_test.py, with three pockets of the case of grid_case.py: as deep and as wide as there, with
 the same spring fingers. What differs from that case is on trial, and is set here:
@@ -26,14 +26,14 @@ from grid_case import GridCase, check_halves, check_rims
 from hinge_draw import LID, draw
 from hinge_flats import Check, Hinge, show
 from hinge_latch_test import HingeLatchTest, picture
-from next_test import plate, putting_on
+from test_1 import plate, putting_on
 from shadow_line import ShadowLine
 
-OUT = Path(__file__).parent / "case" / "pocket_test"
+OUT = Path(__file__).parent / "case" / "test-2"
 
 
 @dataclass(frozen=True)
-class PocketTest(HingeLatchTest):
+class Test2(HingeLatchTest):
     """Settings in mm."""
     depth: float = 42.0         # so that the lid goes on with the sockets in
     plugs: bool = False
@@ -70,7 +70,7 @@ class PocketTest(HingeLatchTest):
         return flexure.place(self)
 
 
-def as_real(c: PocketTest) -> list[Check]:
+def as_real(c: Test2) -> list[Check]:
     """Are heights, pockets and fingers those of the real case, but for what is on trial?"""
     grid = GridCase()
     real, out = {t.name: t for t in grid.tools}, []
@@ -90,7 +90,7 @@ def as_real(c: PocketTest) -> list[Check]:
     return out
 
 
-def pocket_picture(c: PocketTest, path: Path) -> None:
+def pocket_picture(c: Test2, path: Path) -> None:
     fig = plt.figure(figsize=(22, 17))
     grid = fig.add_gridspec(2, 6, height_ratios=(1, 1.1))
     render(fig.add_subplot(grid[0, :3]), "The bottom", [(c.slotted, BOX), (c.springs, flexure.FINGER)], 62, 0, 1200)
@@ -116,10 +116,10 @@ def pocket_picture(c: PocketTest, path: Path) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     if sys.argv[1:] == ["draw"]:
-        picture(PocketTest(), OUT)
-        pocket_picture(PocketTest(), OUT / "pockets.png")
+        picture(Test2(), OUT)
+        pocket_picture(Test2(), OUT / "pockets.png")
         return
-    case = PocketTest()
+    case = Test2()
     for name, value in (a.split("=") for a in sys.argv[1:]):
         if name == "snap":
             case = replace(case, hinge=replace(case.hinge, flats_overlap=float(value)))
