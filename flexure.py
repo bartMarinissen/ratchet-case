@@ -171,7 +171,10 @@ class FlexCase(Case):
     def sections(self, s: Seat) -> tuple[CrossSection, CrossSection]:
         """The slot and its finger. The finger is flat and the pocket round, so above the floor the slot is open to the pocket."""
         opening = CrossSection.square((0.75, 5.6 - s.floor)).translate((-0.7, s.floor))
-        slot, finger = self.room(s.tilt) + opening, self.tilted(self.finger.shape, s.tilt)
+        # The finger runs on a bit into the case below it. If they only touched, rounding could leave it loose.
+        x0, y0, x1, _ = self.finger.shape.bounds()
+        foot = CrossSection.square((x1 - x0, 0.05)).translate((x0, y0 - 0.05))
+        slot, finger = self.room(s.tilt) + opening, self.tilted(self.finger.shape + foot, s.tilt)
         return slot.simplify(0.004), finger.simplify(0.004)     # the offsets have far more points than it takes
 
     @cached_property
