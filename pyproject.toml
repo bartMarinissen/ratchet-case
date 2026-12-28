@@ -45,10 +45,11 @@ files = [
     "hinge_behind.py", "hinge_behind_draw.py",
     "latch.py", "latch_draw.py", "latch_flex.py", "latch_catch.py", "latch_catch_draw.py", "latch_flex_draw.py",
     "hinge_layout.py", "grid_layout.py", "full_case.py", "full_case_draw.py", "full_case_rounding.py",
-    "grid_case.py", "shadow_line.py", "hinge_latch_test.py", "latch_test.py",
+    "grid_case.py", "shadow_line.py", "hinge_latch_test.py", "latch_test.py", "next_test.py",
+    "flexure.py", "flexure_stress.py",
 ]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["mpl_toolkits.*", "manifold3d.*", "shapely.*", "scipy.*"]
+module = ["mpl_toolkits.*", "manifold3d.*", "shapely.*", "scipy.*", "lib3mf.*"]
 ignore_missing_imports = true

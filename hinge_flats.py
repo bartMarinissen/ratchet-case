@@ -303,13 +303,16 @@ def play(h: Hinge) -> float:
     return max(free(t, a) for t in sorted({0, 20, 45, 70, h.open_angle, h.insertion_angle}) for a in range(0, 360, 15))
 
 
-def overhang(m: Manifold, limit: float = 46) -> float:
+def overhang(m: Manifold, limit: float = 46, where: Callable[[np.ndarray], np.ndarray] | None = None) -> float:
     """Area of the undersides that lean out more than limit degrees, printed as it stands.
 
-    The face on the bed does not count."""
+    The face on the bed does not count. where says which points do, if not all."""
     t = mesh(m)
     steep = t.face_normals[:, 2] < -np.sin(np.radians(limit))
-    return float(t.area_faces[steep & (t.triangles_center[:, 2] > t.bounds[0, 2] + 0.01)].sum())
+    steep &= t.triangles_center[:, 2] > t.bounds[0, 2] + 0.01
+    if where is not None:
+        steep &= where(t.triangles_center)
+    return float(t.area_faces[steep].sum())
 
 
 def check(h: Hinge) -> list[Check]:

@@ -57,6 +57,7 @@ An earlier stage: only the voids of the tools, for a plain rectangular case.
 - `HINGE_LAYOUT.md` describes the layout of the case with hinges and a clasp.
 - `full_case.py` builds the whole case, `full_case_draw.py` draws it.
 - `grid_layout.py` plans a smaller layout, 2 × 6 gridfinity cells; `grid_case.py` builds the case from it; [GRID_LAYOUT.md](GRID_LAYOUT.md) describes both.
+- `flexure.py` adds spring fingers to the pockets of that case, so the sockets do not rattle; [FLEXURE.md](FLEXURE.md) describes them. `flexure.csv` has their places, and `flexure_stress.py` calculates the stress in them.
 - `hinge_layout.py` plans that layout in 2D for any hinge and clasp size, and writes `hinge_layout.png` and `hinge_layout.csv` (positions).
 
 ## Run
@@ -133,6 +134,8 @@ uv run latch_test.py draw                           # picture of it
 uv run latch_test.py options                        # latches with other prongs, for the same bottom and lid
 uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts
 uv run --all-groups hinge_latch_test.py draw        # picture of it
+uv run --all-groups next_test.py                    # the next test print, see NEXT_TEST.md: three parts
+uv run --all-groups next_test.py draw               # pictures of it
 ```
 
-Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/` and `case/hinge_latch_test/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/` and `case/next_test/`. To keep a setting, change its default in `Hinge`.

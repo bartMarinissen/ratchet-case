@@ -45,8 +45,7 @@ class ShadowLine:
 
     def lid(self, c: "Case", lid: Manifold) -> Manifold:
         x, h, far = c.length / 2 + 1, c.hinge, c.depth + 1
-        above = CrossSection.square((60, 60)).translate((-30, -c.latch.axis_height))
-        w, deep = c.latch.width / 2, c.latch.snap.radius + float((c.latch.pocket ^ above).bounds()[2])
+        w, deep = c.latch.width / 2, c.latch_deep
         # The front of the hinges' recesses.
         front = c.axis_y - h.radius - h.radial_gap
         wide = h.x_end + self.behind

@@ -1,0 +1,104 @@
+# The next test print
+
+One small case that collects what is on trial, so that it all gets tested in one print. This page says what is tested and how, and keeps the results. Every new test gets a number, a row in the table and a section here.
+
+Model in `next_test.py`, output in `case/next_test/`. Not printed yet.
+
+![The next test print](case/next_test/test.png)
+
+| | On trial | Status |
+|---|---|---|
+| 1 | [The new latch, on a real case with hinges](#1-the-new-latch) | ready to print |
+| 2 | [Spring fingers that keep sockets from rattling](#2-the-spring-fingers) | ready to print |
+| 3 | [The new hinge, made to survive being opened too far](#3-the-new-hinge) | ready to print |
+
+## The piece
+
+- A small case of 66 × 40 × 43 mm with two hinges, one latch, pockets for two sockets, and a finger on its left and right side. It is solid otherwise. It is the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
+- Only what is on trial differs from that case, and it is set in `next_test.py`.
+- **Print** [`plate.3mf`](case/next_test/plate.3mf). It has all three parts, the way they print: the bottom upright, the lid upside down, the latch on its front. Together they take 66 × 134 mm on the bed. No support, and 3 walls or more: then the fingers are solid. The parts are also there as separate STL files. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
+- **Put together:** the latch on the loose lid first, swung inward by 45°. Then swing the latch out, or it hits the bottom. Hold the lid open at 30° and press it on at the hinges, 15° forward of straight down. The sockets may be in already.
+
+## 1. The new latch
+
+What changed and why is in [HINGE.md](HINGE.md#test-print-of-the-latch-alone). In short: straight ear slits, a longer nose that sticks out 0.3 mm, balls that click in 0.4 mm deep, a bevel that springs the latch open, and teeth with some room in their notches. That test holds the lid with pegs. Here it is held by hinges, with the air and the shadow line between the halves, as in the real case.
+
+| Question | How to test | Expected from the model | Result |
+|---|---|---|---|
+| Does it lock when fully closed? | Close it, then shake the case and pull lightly at the latch | About 6 N at the lower edge to open it | |
+| Does it spring open? | Pull at the scallop, slowly | By itself from 2.5 mm before the end of the click | |
+| Do the teeth find their notches with the lid on hinges? | Close the lid without lining it up by hand | 0.45 mm of room below the teeth where they go in, 0.2 mm when closed | |
+| Does the lid rattle, now that the teeth do not pull it down? | Shake it closed; try to lift the lid's front | About 0.1 mm of play until the balls hold it back, 0.2 mm until the teeth stop it | |
+| Do prongs and arms last? | Click it 50 times. Look for white marks on the outer side of the prongs, behind the balls, and on the arms at the V notches | 1.3% stretch in the prongs, about 1.5% strain in the arms | |
+
+**If it is good,** its settings move from `latch_test.py` to the defaults in `latch_catch.py`, and the cases are rebuilt with it. The case that is 24 mm high under the lid is too low for it: the latch would stick out 2.5 mm below.
+
+## 2. The spring fingers
+
+In each pocket four fingers stick out of the wall and press on the outside of the socket. What they look like and why is in [FLEXURE.md](FLEXURE.md). The pockets are as deep as those of the real case for 10 and 15 mm. That last one is deeper than the others, and has its fingers tilted.
+
+**The sockets are from another set,** so the pockets in this print, and only here, are as wide as those need:
+
+| Socket | Outside | Height | Pocket in the bottom | Sticks out | Pocket in the lid |
+|---|---|---|---|---|---|
+| 10 mm | 13.8 mm, as in the real case | 20.66 mm | 13.0 mm deep | 7.7 mm | 5.7 mm deep |
+| 14 mm | 19.8 mm, instead of the 21.8 of the 15 mm one | 20.66 mm | 18.2 mm deep | 2.5 mm | 0.5 mm deep |
+
+The lid leaves 0.5 mm of room above both. There is little of the 14 mm socket to hold when you take it out, because its pocket is as deep as for a taller one.
+
+The same finger is also on both sides of the case, where you can get at it. Both are as high as in the pockets, and stick out of the wall by 0.45 mm:
+
+- **Left: all of the finger,** from its foot to its tip, in a recess with a flat back that is open at the top. To push it, look at its gaps, and measure. There is no floor in front of its lower part, so it is about 6% softer than one in a pocket.
+- **Right: a finger in a pocket's wall.** This is the pocket for 10 mm, cut open through its middle, with its round wall and its floor, but without the peg. The 10 mm socket can go in from the side. Nothing holds it there, so do not store one in it.
+
+At both places the ledge of the shadow line is interrupted.
+
+![The fingers in the next test print](case/next_test/fingers.png)
+
+![The fingers on the sides](case/next_test/side.png)
+
+| Question | How to test | Expected from the model | Result |
+|---|---|---|---|
+| Is the finger on the left loose, all the way down? | Push it with your finger, and look into the gaps | 0.2 mm of gap at its sides, 0.5 mm behind it. It goes back until it is flush with the wall | |
+| Is the one on the right just as loose? | Look down into the gap between finger and floor, then push it | The same, and 0.2 mm in front of its lower part. If only this one sticks, it is that gap | |
+| What does it do to a socket? | Push the 10 mm socket into the open pocket from the side, until it touches the wall. Then let go, and also slide it up and down | It is pushed back out by 0.45 mm. About 1 N to hold it against the wall, and 0.3 N to slide it there | |
+| Are the eight in the pockets loose too? | Before the first socket goes in: push each one outward with a small screwdriver | As the one on the right | |
+| How stiff is it? | Take the lid off. Lay the case on its right side on a kitchen scale and set that to zero. Push the finger on the left down where it sticks out most, just below its tip, with the end of a thin ruler, at most 17 mm wide, until the ruler touches the wall left and right of it | About 100 g, with 2000 MPa for the print. It is in proportion: 50 g would be 1000 MPa, and half the hold on the sockets | |
+| Do the sockets go in and out easily? | Put them in and take them out with one hand | A light push over the last 5 mm (10 mm) or 11 mm (14 mm). About 0.4 N per finger, so about 0.5 N in all with friction of 0.3 | |
+| Do they still rattle sideways? | Shake the case left and right, with one socket at a time. The lid may be closed, open or off | They touch the wall from 1.1 N on, the weight of 110 g. That is about 5 times the 10 mm socket and 2.7 times the 14 mm one | |
+| And up and down? | Turn the case upside down without its lid, a hand below it. Then close it and shake it up and down | Only friction holds them, with about 0.5 N, the weight of 50 g. That is 2.7 times the 10 mm socket, but only 1.3 times the 14 mm one. The lid stops them after 0.5 mm | |
+| Do the fingers last? | Each socket in and out 50 times. Then leave them in for two weeks, and see how far the fingers still stick out | 0.13% strain with a socket in, 0.29% flush with the wall | |
+| How much can a finger take? At the very end: it may break | Hook something thin behind the tip of the finger on the left and pull it out of its slot, a bit further each time. Let go, and see whether it goes back | At 0.8 mm it has the 0.5% that the checks allow, an estimate. It should take that easily | |
+| Are the slots clean? | Look into them from above, at the closed upper ends | Roofs that lean 60°, 4.4 mm wide, with 0.5 mm of room above the finger's tip | |
+
+**If it is good,** the bottom of `flexure.py` becomes that of `grid_case.py`. **If the 14 mm socket still moves,** heavy sockets need stiffer fingers, or something soft in the lid against moving up and down.
+
+## 3. The new hinge
+
+On the last hinge, opening the lid too far broke the rear corners of the slots. Now the slots lean 15° forward instead of 10° backward, the lid goes on at 30° instead of 55°, and the rear bevels are even. What that does, and what else was considered, is in [HINGE.md](HINGE.md#break-test-the-slot-moved-forward). Unlike the other two, this is already the default, in `hinge_flats.py`, so both cases have it too.
+
+**Do the last question at the very end:** it breaks the piece.
+
+| Question | How to test | Expected from the model | Result |
+|---|---|---|---|
+| Did the cones' flats print cleanly? | Look at the side of the cones that faced down, before putting the lid on | They lean 45°, as on the last one | |
+| Does the lid click on? | Hold it at 30° and press at the hinges | Same snap of 0.2 mm, 5 to 10% more force than the last one. The real case has a third hinge, so half as much again | |
+| Does it turn freely, and stop at 105°? | Open and close it, with the sockets in | Nothing in the way | |
+| Does the closed lid hold? | With the latch swung out, pull the lid straight up at the hinges, a bit harder each time | Clearly less than the last one: an ear has to open 1.0 mm, not 2.7 | |
+| Where does it break when opened too far, and is it stronger? | Force the lid past its stop, like last time | Half the stress in the slot's rear corners and 30% less at the foot of the ears, for the same force. The tip of the hollow has the most, about as much as before | |
+
+This piece has two hinges and another lid, so it shows where it breaks, but not how much stronger one hinge is. For that, print the pair in `case/hinge_test_flats/` in the same material as the one that broke.
+
+**If it is good,** nothing has to move. **If the closed lid lets go too easily,** a new lid alone can go to 40° insertion: hold 1.7 mm, but flats that lean 55°. **If the slots' rear corners break again,** 20° forward with 25° insertion takes some more stress off them, and holds the closed lid less, 0.7 mm.
+
+## Also in this print
+
+Not on trial here, but it comes along with the case, so worth a look:
+
+- **Air and shadow line:** do the halves only touch at the pads beside the latch? They are shorter here than in the real case, because the piece is only 66 mm long.
+
+## Adding a test
+
+1. Set what is on trial in `NextTest`, in `next_test.py`. Give the piece more `length` or `depth` if it needs room.
+2. Add checks for it in `main`, and a line to the list at the top of the script.
+3. Add a row to the table above, and a section with questions, how to test them and what the model expects.

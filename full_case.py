@@ -140,6 +140,12 @@ class Case:
     def from_latch(self, m: Manifold) -> Manifold:
         return m.translate((0, self.latch.snap.radius, self.latch.axis_height))
 
+    @cached_property
+    def latch_deep(self) -> float:
+        """How far back the latch's recess in the lid reaches."""
+        above = CrossSection.square((60, 60)).translate((-30, -self.latch.axis_height))
+        return self.latch.snap.radius + float((self.latch.pocket ^ above).bounds()[2])
+
     def opened(self, m: Manifold, deg: float) -> Manifold:
         """The lid, or what is on it, opened by deg."""
         return self.from_hinge(turn(self.to_hinge(m), deg))
@@ -321,6 +327,11 @@ class Case:
         return self.fitted[0] - union([t.void for t in self.tools] + [self.finger_cut] + ([] if self.engraved else [self.labels]))
 
     @cached_property
+    def stiff(self) -> Manifold:
+        """The bottom without what a tool pushes aside."""
+        return self.bottom
+
+    @cached_property
     def lid(self) -> Manifold:
         m = self.relief_margin
         relief = [box(x0 - m, x1 + m, y0 - m, y1 + m, -1, self.relief) for _, x0, y0, x1, y1 in self.label_boxes if self.relief]
@@ -359,7 +370,7 @@ def check(c: Case) -> list[Check]:
         return [Check("swept pieces match the voids", off[0] < 0.02, f"{off[0]:.1%} apart at most: {off[1]}")]
 
     def tools() -> list[Check]:
-        hit = (real ^ (bottom + lid)).volume()
+        hit = (real ^ (c.stiff + lid)).volume()
         return [Check("tools fit in the closed case", hit < 0.05, f"{hit:.3f} mm3 overlap")]
 
     def swing() -> list[Check]:
@@ -461,14 +472,21 @@ def check(c: Case) -> list[Check]:
         gap, where = min((v.min_gap(labels, 3.0), k) for k, v in top.items())
         return [Check("room around the labels", gap >= c.label_gap, f"{gap:.2f} mm, {where}")]
 
+    def bears(p: np.ndarray) -> np.ndarray:
+        """Is it a cone of a hinge, or where the latch hangs? With the lid upside down, and above its round edge."""
+        x, y = p[:, 0], -p[:, 1]
+        off = np.abs(x[:, None] - np.array(c.hinge_xs))
+        cones = ((off > h.x_knuckle) & (off < h.x_end)).any(1) & (y > c.axis_y - h.radius)
+        latch = (np.abs(x) < l.width / 2) & (y < c.latch_deep)
+        return np.asarray((cones | latch) & (p[:, 2] > c.round_lid - l.lid_height))
+
     def printing() -> list[Check]:
+        """Only what snaps, bears or holds has to be exact, so only that has to stay within 45 degrees."""
         out = []
-        most = c.bed_overhang + 1
-        above = lid.rotate((180, 0, 0)).trim_by_plane((0, 0, 1), c.round_lid - l.lid_height)
-        limits = (("bottom, upright", bottom, most), ("lid, upside down", lid.rotate((180, 0, 0)), most),
-                  ("lid above its round edge", above, 46))
-        for name, m, limit in limits:
-            steep = overhang(m, limit)
+        most, upside = c.bed_overhang + 1, lid.rotate((180, 0, 0))
+        for name, m, limit, where in (("bottom, upright", bottom, most, None), ("lid, upside down", upside, most, None),
+                                      ("lid where it holds hinges and latch", upside, 46, bears)):
+            steep = overhang(m, limit, where)
             out.append(Check(f"overhang of the {name}", None if steep > 0.5 else True, f"{steep:.1f} mm2 leans more than {limit} deg"))
         return out
 
@@ -479,19 +497,23 @@ def check(c: Case) -> list[Check]:
 
 
 # ---------------------------------------------------------------- output
+def as_printed(c: Case) -> dict[str, Manifold]:
+    """The parts, each the way it lies on the bed. Bottom and labels line up."""
+    up = (0, 0, c.latch.bottom_height)
+    latch = c.latch.latch.rotate((90, 0, 0))
+    out = {"bottom": c.bottom.translate(up)}
+    if not c.engraved:
+        out["labels"] = c.labels.translate(up)
+    out["lid"] = c.lid.rotate((180, 0, 0)).translate((0, c.depth, c.latch.lid_height))
+    out["latch"] = latch.translate((0, 0, -latch.bounding_box()[2]))
+    return out
+
+
 def make(c: Case, out: Path) -> None:
     """Export the parts and check the case."""
-    def save(m: Manifold, name: str) -> None:
-        """Unlike export(), leaves it where it is: bottom and labels have to line up."""
-        mesh(m).export(out / name)
     out.mkdir(parents=True, exist_ok=True)
-    up = (0, 0, c.latch.bottom_height)
-    save(c.bottom.translate(up), "bottom.stl")
-    if not c.engraved:
-        save(c.labels.translate(up), "labels.stl")
-    save(c.lid.rotate((180, 0, 0)).translate((0, c.depth, c.latch.lid_height)), "lid.stl")
-    latch = c.latch.latch.rotate((90, 0, 0))
-    save(latch.translate((0, 0, -latch.bounding_box()[2])), "latch.stl")
+    for name, m in as_printed(c).items():
+        mesh(m).export(out / f"{name}.stl")      # unlike export(), this leaves it where it is
     print(f"outside {c.length:.1f} x {c.depth:.1f} x {c.latch.bottom_height + c.latch.lid_height:g} mm")
     if not show(check(c)):
         raise SystemExit("some checks failed")
