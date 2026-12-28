@@ -115,6 +115,8 @@ uv run hinge_escape.py                              # how well it holds, closed 
 uv run hinge_sweep.py                               # slot, insertion and opening angle together
 uv run hinge_ideas.py                               # narrower slot, off-centre flats, uneven bevels
 uv run hinge_picks.py                               # versions that open to 105 degrees, checked and drawn
+uv run hinge_one_flat.py                            # study: one flat on each cone, two test pairs
+uv run hinge_one_flat_draw.py                       # cutaways and 3D pictures of them
 ```
 
 The second option sticks out behind the case and opens to 180° or more. `axis_out` is how far its axis lies behind the rear wall, in mm.
@@ -138,4 +140,4 @@ uv run --all-groups next_test.py                    # the next test print, see N
 uv run --all-groups next_test.py draw               # pictures of it
 ```
 
-Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/` and `case/next_test/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_one_flat/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/` and `case/next_test/`. To keep a setting, change its default in `Hinge`.
