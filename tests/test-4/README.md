@@ -21,6 +21,7 @@ One hinge between two small blocks, 19 × 22 × 26 mm each, with a hole in both 
 | Lid goes in at (`insertion_angle`) | 30° | 30° |
 | Opens (`open_angle`) | 105° | 115° |
 | Snap at the flats (`flats_overlap`) | 0.2 mm; the current hinge has 0.3 | 0.1 mm |
+| Cones (`cone_angle`) | 89°; the current hinge has 88° | 89° |
 
 ## How to print and test it
 
@@ -72,5 +73,5 @@ The hinge seemed to hang quite level. Not noted: which side the gaps and the lea
 
 ## For the next test
 
-- The same in PETG, with two or more pairs of each. The hinge has more snap at the flats by now, so to repeat exactly this one, print the files that are here.
+- The same in PETG, with two or more pairs of each. The hinge has more snap at the flats and sharper cones by now, so to repeat exactly this one, print the files that are here.
 - Opening the lid too far was not measured.
