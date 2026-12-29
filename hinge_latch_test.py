@@ -35,7 +35,7 @@ class HingeLatchTest(GridCase):
     """Settings in mm."""
     length: float = 66.0        # leaves 8 mm beside the latch, for the teeth to push against
     depth: float = 40.0         # hinge and latch take 8.4 each
-    finger: Finger = Finger(gap=0.2)    # as test-1 and test-2 were printed
+    finger: Finger = Finger(gap=0.2, straight=False)    # as test-1 and test-2 were printed
 
     @property
     def hinge_xs(self) -> list[float]:

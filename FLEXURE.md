@@ -30,7 +30,7 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Height | 21 mm, 6.65 of it above the floor |
 | Contact | 5.3 mm above the floor, 7.7 below the bottom's face |
 | Sticks out of the pocket's wall | 0.45 mm: 0.25 of room around the socket and 0.2 of push |
-| Gap | 0.28 mm: at 0.2 they got [stuck on one printer](TESTS.md#found-so-far); 0.5 behind and above, so it can be pushed flush with the wall |
+| Gap | 0.28 mm: at 0.2 they got [stuck on one printer](TESTS.md#found-so-far); 0.5 behind and above, so it can be pushed flush with the wall. Below where the finger reaches back furthest, the slot's back is one straight wall (`straight`; the tests up to test-3 still follow the finger) |
 | Fillets at the root | 0.8 mm. The slot is wider there, with a ceiling of 45° |
 | Slot past the pocket's wall | 1.72 mm at most |
 | Slot's roof | 5.7 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |

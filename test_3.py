@@ -34,7 +34,7 @@ OUT = Path(__file__).parent / "case" / "test-3"
 class Test3(Test2):
     """Settings in mm and degrees."""
     hinge: Hinge = Hinge(flats_overlap=0.3, cone_angle=88)      # instead of 89
-    finger: flexure.Finger = flexure.Finger(gap=0.28)           # instead of 0.2
+    finger: flexure.Finger = flexure.Finger(gap=0.28, straight=False)   # instead of 0.2
 
     @cached_property
     def places(self) -> dict[str, list[float]]:
