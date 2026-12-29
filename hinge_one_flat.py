@@ -111,7 +111,10 @@ class OneFlat(Hinge):
 VERSIONS = {
     "in15_slot37": OneFlat(slot_lean=37, insertion_angle=15),
     "in15_slot42_opens115": OneFlat(slot_lean=42, insertion_angle=15, open_angle=115),
-    "in15_slot15_barrel": OneFlat(slot_lean=15, insertion_angle=15)}
+    "in15_slot15_barrel": OneFlat(slot_lean=15, insertion_angle=15),
+    # The furthest forward there is: the lid goes in level, just as it lies when closed.
+    "in0_slot52": OneFlat(slot_lean=52, insertion_angle=0),
+    "in0_slot57_opens115": OneFlat(slot_lean=57, insertion_angle=0, open_angle=115)}
 
 
 # ---------------------------------------------------------------- checks

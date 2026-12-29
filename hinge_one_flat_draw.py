@@ -1,4 +1,7 @@
-"""One picture, hinges.png: a column each for the current hinge, its variations and the versions in hinge_one_flat.py.
+"""A column of pictures for each hinge.
+
+hinges.png has the current hinge, its variations and the versions in hinge_one_flat.py; hinges_forward.png has one flat
+with the slot as far forward as the lid allows.
 
   uv run hinge_one_flat_draw.py
 """
@@ -18,12 +21,18 @@ from manifold3d import Manifold
 from hinge_behind_draw import render
 from hinge_draw import BOTTOM, INK, draw, side
 from hinge_flats import Hinge
-from hinge_one_flat import OUT, VERSIONS
+from hinge_one_flat import OUT, VERSIONS, OneFlat
 from hinge_study import inside
 from hinge_shapes import mesh, rod, turn
 
-ONE_FLAT: list[tuple[str, Hinge]] = [(
-    f"one flat, opens {h.open_angle:g}°\nslot {h.slot_lean:g}°, " + (f"barrel cut {h.barrel_cut:.1f} mm" if h.barrel_cut else "barrel whole"), h) for h in VERSIONS.values()]
+def one_flat(h: OneFlat) -> tuple[str, Hinge]:
+    barrel = f"barrel cut {h.barrel_cut:.1f} mm" if h.barrel_cut else "barrel whole"
+    return f"one flat, opens {h.open_angle:g}°\nslot {h.slot_lean:g}°, {barrel}", h
+
+
+ONE_FLAT = [one_flat(h) for h in VERSIONS.values()]
+# As far forward as the lid allows without cutting it further: half the opening angle, less the insertion angle.
+FORWARD = [one_flat(OneFlat(slot_lean=o // 2 - i, insertion_angle=i, open_angle=o)) for o in (105, 115) for i in (15, 10, 5, 0)]
 MAIN = Hinge()          # what the cases have
 CURRENT = (f"current hinge (L), opens {MAIN.open_angle:g}°\nslot {MAIN.slot_lean:g}°, lid in at {MAIN.insertion_angle:g}°, overhang {MAIN.flat_lean:.0f}°", MAIN)
 # The two flats of the current hinge at other angles. The lid stays as it is; the flats of most overhang more than 45 degrees.
@@ -128,10 +137,8 @@ def barrel_and_cone(h: Hinge, opened: bool) -> tuple[Manifold, Manifold]:
     return turn(h.lid ^ rod(h.knuckle_r, -h.x_knuckle, h.x_knuckle), at), turn(cone, at).refine_to_length(0.08)
 
 
-def main() -> None:
+def columns(shown: list[tuple[str, Hinge]], path: str) -> None:
     """A column for each hinge."""
-    OUT.mkdir(parents=True, exist_ok=True)
-    shown = [*TWO_FLATS, *ONE_FLAT]
     rows: list[tuple[str, Callable[[Hinge], Seen]]] = []
     for opened, position in ((False, "CLOSED"), (True, "FULLY OPEN")):
         rows += [(position, partial(whole, opened)), (f"{position}, side on", partial(side_on, opened)),
@@ -151,8 +158,14 @@ def main() -> None:
                     ax.annotate("", tip, tail, arrowprops=dict(arrowstyle="-|>", color=PULL, lw=5, mutation_scale=32, shrinkA=0, shrinkB=0))
                 ax.set_title(what + (f"\n{note}" if note else ""), fontsize=16)
     fig.tight_layout()
-    fig.savefig(OUT / "hinges.png", dpi=75)
+    fig.savefig(OUT / path, dpi=75)
     plt.close(fig)
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    columns([*TWO_FLATS, *ONE_FLAT], "hinges.png")
+    columns([CURRENT, *FORWARD], "hinges_forward.png")
 
 
 if __name__ == "__main__":

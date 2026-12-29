@@ -196,6 +196,7 @@ The versions go in at 15°, with the slot as far forward as that allows. The fla
 | One flat | 105° | 15° | 15° | none | 0.6 mm | 2.1 mm | 2.1 mm² | 5.0 mm² |
 
 ![A column for each hinge; orange is where the ear lies against the cone](case/hinge_test_one_flat/hinges.png)
+![One flat, the slot as far forward as the lid allows](case/hinge_test_one_flat/hinges_forward.png)
 
 ## Second option: a hinge that sticks out behind
 
