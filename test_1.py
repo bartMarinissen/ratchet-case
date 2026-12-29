@@ -1,6 +1,6 @@
-"""test-1: a small case that collects what was on trial. Printed; what was tested, and the results: TESTS.md.
+"""test-1: a small case that collects what was on trial. Printed; what was tested, and the results: tests/test-1/.
 
-  uv run --all-groups test_1.py              build, check and export to case/test-1/; plate.3mf has all parts
+  uv run --all-groups test_1.py              build, check and export to tests/test-1/; plate.3mf has all parts
   uv run --all-groups test_1.py length=80    the same with other settings
   uv run --all-groups test_1.py draw         pictures of it: test.png, fingers.png and side.png
 
@@ -35,7 +35,7 @@ from latch_catch import CatchLatch
 from latch_test import LatchTest, catching
 from layout import CLR
 
-OUT = Path(__file__).parent / "case" / "test-1"
+OUT = Path(__file__).parent / "tests" / "test-1"
 
 
 class Socket(NamedTuple):
