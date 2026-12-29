@@ -6,11 +6,11 @@ with it. It sticks out of the pocket's wall and presses on the outside of the so
 Outlines are drawn from the side: x outward from the pocket's wall, y up from the pocket's floor.
 """
 import csv
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import cached_property
-from itertools import combinations, product
+from itertools import combinations
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -40,9 +40,9 @@ LIMIT = 0.01            # strain across the layers: a choice, not a measurement
 @dataclass(frozen=True)
 class Finger:
     """Settings in mm and degrees."""
-    width: float = 4.0
     root: float = -14.5         # the slot's lower end
-    gap: float = 0.28           # beside the finger, and in front of it at the pocket's floor
+    gap: float = 0.28           # in front of the finger, at the pocket's floor
+    side: float = 0.35          # beside it
     stop: float = 0.8           # pushed out this far, the tip meets the back of the slot; from there on it is a lever
     above: float = 0.2          # from the tip up to where the slot's roof starts, at the back
     fillet: float = 0.8         # radius, where the finger meets the slot's lower end
@@ -118,18 +118,13 @@ class Finger:
         top = float(self.curve[:, 1].max()) + self.above
         return outline([(low, self.root), (self.behind, self.root), (self.behind, top), (high, top), (high, 0)])
 
-    def solid(self, section: CrossSection, wider: float = 0.0) -> Manifold:
-        """x outward, y along the pocket's wall, z up."""
-        w = self.width + 2 * wider
-        return section.extrude(w).translate((0, 0, -w / 2)).rotate((90, 0, 0))
-
-    def bend(self, push: float) -> tuple[float, float]:
+    def bend(self, push: float, width: float) -> tuple[float, float]:
         """Force and largest strain with the contact pushed this far out, as a beam: a quick check, up to the stop.
         flexure_stress.py has the fillets and the give of the case around them too."""
         y = np.linspace(self.root, self.contact[1], 400)
         a, b = self.across(y)
         t, arm = b - a, self.contact[1] - y
-        turn = arm / (MODULUS * self.width * t ** 3 / 12)       # per newton
+        turn = arm / (MODULUS * width * t ** 3 / 12)       # per newton
         force = push / float(np.trapezoid(turn * arm, y))
         return force, float((force * turn * t / 2).max())
 
@@ -144,32 +139,45 @@ class Seat:
     up: float           # height of the finger's y = 0
     floor: float        # height of the pocket's floor above that
     tilt: float         # outward, around the contact
+    width: float        # of the finger
+
+
+def upright(section: CrossSection, width: float) -> Manifold:
+    """x outward, y along the pocket's wall, z up."""
+    return section.extrude(width).translate((0, 0, -width / 2)).rotate((90, 0, 0))
 
 
 @dataclass(frozen=True)
 class FlexCase(Case):
     """A case with these fingers in the bottom. They change nothing about lid and latch. Settings in mm and degrees."""
     finger: Finger = Finger()
+    # Width of the fingers in the smallest and in the largest pocket. In between it is linear in the pocket's radius.
+    finger_min: float = 3.5
+    finger_max: float = 9.0
     under: float = 2.0          # below the fingers, at least
     # Where a pocket is too deep for that, the fingers are as high as in the metric ones, and tilted:
     # their lower part would be in the socket's way.
     level: float = -13.0
     tilt: float = 3.0
     slot_wall: float = 0.8      # between slots, and to other voids, hinges and latch: two lines
-    squeezed: float = 0.3       # between slots of one pocket, where four do not fit otherwise
+    # Slots that are closer than that to each other are joined: the wall goes as far as it is thinner than open_to.
+    # They never overlap.
+    open_to: float = 1.2
+    apart: float = 0.1
+    join_cost: float = 0.5      # joining two pockets is as bad as turning four fingers this many times 45 degrees off the diagonals
     slot_side: float = 1.2      # to the outside
     push: float = 0.65          # with a socket in the pocket
 
     @cached_property
     def seats(self) -> dict[str, Seat]:
+        boxes = {t.name: t.void.bounding_box() for t in self.tools if t.name.endswith(("socket", "12-point"))}
+        radii = [(b[3] - b[0]) / 2 for b in boxes.values()]
         out = {}
-        for t in self.tools:
-            if not t.name.endswith(("socket", "12-point")):
-                continue
-            x0, y0, z0, x1, y1, _ = t.void.bounding_box()
+        for name, (x0, y0, z0, x1, y1, _) in boxes.items():
             deep = z0 + self.finger.root < self.under - self.latch.bottom_height
-            up = self.level if deep else z0
-            out[t.name] = Seat(t.name, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, up, z0 - up, self.tilt if deep else 0.0)
+            up, r = self.level if deep else z0, (x1 - x0) / 2
+            width = float(np.interp(r, [min(radii), max(radii)], [self.finger_min, self.finger_max]))
+            out[name] = Seat(name, (x0 + x1) / 2, (y0 + y1) / 2, r, up, z0 - up, self.tilt if deep else 0.0, width)
         return out
 
     def tilted(self, section: CrossSection, tilt: float) -> CrossSection:
@@ -191,7 +199,7 @@ class FlexCase(Case):
         slot, lean = self.tilted(self.finger.slot, s.tilt), np.radians(self.bed_overhang)
         points = np.vstack(slot.to_polygons())
         x, y = points[(points @ [np.cos(lean), np.sin(lean)]).argmax()]     # from here on it would lean more
-        half = self.finger.width / 2 + self.finger.gap
+        half = s.width / 2 + self.finger.side
         end = float(np.sqrt(s.r ** 2 - half ** 2)) - s.r - 0.12     # in the pocket, also beside the finger, where the wall is nearer
         return slot + outline([(end, s.floor), (0.05, s.floor), (0.05, y - 0.5), (x, y - 0.5), (x, y), (end, y + (x - end) / float(np.tan(lean)))])
 
@@ -208,7 +216,7 @@ class FlexCase(Case):
         f, out = self.finger, {}
         for name, s in self.seats.items():
             slot, finger = self.sections(s)
-            out[name] = f.solid(slot, f.gap), f.solid(finger)
+            out[name] = upright(slot, s.width + 2 * f.side), upright(finger, s.width)
         return out
 
     def put(self, s: Seat, angle: float) -> tuple[Manifold, Manifold]:
@@ -226,6 +234,42 @@ class FlexCase(Case):
     def fingers(self) -> dict[str, list[tuple[Manifold, Manifold]]]:
         return {name: [self.put(self.seats[name], a) for a in angles] for name, angles in self.places.items()}
 
+    def joint(self, a: Manifold, b: Manifold, high: float) -> Manifold:
+        """Takes away the wall between two slots as far as it is too thin, up to where their roofs start. At any height a
+        slot is a rectangle. So this is a row of simple blocks, with a pointed roof that leans bed_overhang."""
+        low = max(a.bounding_box()[2], b.bounding_box()[2])
+        blocks, under, last = [], None, 0.0
+        for z in np.linspace(low, high - 0.01, 60):
+            one, two = (shapely.union_all([Polygon(p) for p in m.slice(z + 0.001).to_polygons()]) for m in (a, b))
+            if one.is_empty or two.is_empty or one.distance(two) >= self.slot_wall:
+                break
+            # The sides of both, as far as they are near the other one. A bit into the slots, so that all is one.
+            points = np.vstack([shapely.get_coordinates(p.buffer(-0.02, join_style="mitre").exterior.intersection(q.buffer(self.open_to)))
+                                for p, q in ((one, two), (two, one))])
+            if under is not None:
+                blocks.append(Manifold.hull_points(np.vstack([np.insert(q, 2, h, axis=1) for q, h in ((under, last), (points, z))])))
+            under, last = points, z
+        if under is None:
+            return Manifold()
+        # The ridge runs from slot to slot, over the middle of the opening.
+        near, far = (np.array(shapely.get_coordinates(shapely.shortest_line(p, q))) for p, q in
+                     [[Polygon(m.slice(last + 0.001).to_polygons()[0]) for m in pair] for pair in ((a, b), (b, a))])
+        way = (near[1] - near[0]) / np.linalg.norm(near[1] - near[0])
+        side, middle = np.array([-way[1], way[0]]), (under.max(0) + under.min(0)) / 2
+        off, along = (under - middle) @ side, (under - middle) @ way
+        off_middle, half = (off.max() + off.min()) / 2, (off.max() - off.min()) / 2
+        ridge = [middle + side * off_middle + way * v for v in (along.min(), along.max())]
+        up = half / float(np.tan(np.radians(self.bed_overhang)))
+        blocks.append(Manifold.hull_points(np.vstack([np.insert(under, 2, last, axis=1), np.insert(np.array(ridge), 2, last + up, axis=1)])))
+        return union(blocks)
+
+    @cached_property
+    def joints(self) -> list[tuple[str, str, Manifold]]:
+        slots = [(name, slot) for name, made in self.fingers.items() for slot, _ in made]
+        close = [(a, b) for a, b in combinations(slots, 2) if a[1].min_gap(b[1], 1.0) < self.slot_wall - 0.005]
+        roof = float(self.finger.curve[:, 1].max()) + self.finger.above
+        return [(a[0], b[0], self.joint(a[1], b[1], roof + min(self.seats[a[0]].up, self.seats[b[0]].up))) for a, b in close]
+
     @cached_property
     def pockets_only(self) -> Manifold:
         return super().bottom
@@ -233,7 +277,7 @@ class FlexCase(Case):
     @cached_property
     def slotted(self) -> Manifold:
         """The bottom without its fingers."""
-        return self.pockets_only - union([slot for f in self.fingers.values() for slot, _ in f])
+        return self.pockets_only - union([*(slot for f in self.fingers.values() for slot, _ in f), *(m for *_, m in self.joints)])
 
     @cached_property
     def springs(self) -> Manifold:
@@ -250,7 +294,8 @@ class FlexCase(Case):
 
     @cached_property
     def thin(self) -> list[tuple[str, Manifold, float]]:
-        return [(f"slot in {name}", slot, self.slot_side) for name, made in self.fingers.items() for slot, _ in made]
+        return [(f"slot in {name}", slot, self.slot_side) for name, made in self.fingers.items() for slot, _ in made] + [
+            (f"joint of {a} and {b}", m, self.slot_side) for a, b, m in self.joints]
 
     # ------------------------------------------------ what a slot has to stay away from
     @cached_property
@@ -272,23 +317,17 @@ class FlexCase(Case):
 
 # ---------------------------------------------------------------- where the fingers go
 def patterns() -> Iterator[tuple[tuple[float, ...], float, int]]:
-    """Angles, how bad that is compared to four even ones, and after how many degrees it repeats."""
+    """Angles, how bad that is compared to four even ones, and after how many degrees it repeats. Always two opposed pairs."""
     yield (0, 90, 180, 270), 0.0, 90
-    for a in (85, 80, 75, 70):
+    for a in np.arange(87.5, 59, -2.5):
         yield (-a / 2, a / 2, 180 - a / 2, 180 + a / 2), 0.2 + (90 - a) / 10, 180
 
 
-def crooked() -> Iterator[tuple[tuple[float, ...], float, int]]:
-    """The same for two pairs that are not alike or not opposite."""
-    for a, b, turned in product(range(60, 95, 5), range(60, 95, 5), range(160, 205, 5)):
-        yield (-a / 2, a / 2, turned - b / 2, turned + b / 2), 1.0 + (180 - a - b + abs(turned - 180)) / 10, 360
-
-
 def place(c: FlexCase) -> dict[str, list[float]]:
-    """Four fingers for every pocket, so that all slots keep their distance. Prefers them evenly, on the diagonals."""
+    """Two opposed pairs of fingers for every pocket, so that no slots overlap. Prefers them evenly, on the diagonals, and few joined slots."""
     def footprint(s: Seat, angle: float) -> Polygon:
         x0, _, _, x1, _, _ = c.solids[s.name][0].bounding_box()
-        half = c.finger.width / 2 + c.finger.gap
+        half = s.width / 2 + c.finger.side
         return affinity.translate(affinity.rotate(rect(s.r + x0, -half, s.r + x1, half), angle, origin=(0, 0)), s.x, s.y)
 
     def options(s: Seat) -> list[tuple[list[float], MultiPolygon, float]]:
@@ -301,31 +340,37 @@ def place(c: FlexCase) -> dict[str, list[float]]:
                 slot = c.put(s, a)[0]
                 free[a] = slot.min_gap(voids, 2.0) >= c.slot_wall and slot.min_gap(outside, 2.0) >= c.slot_side
             return free[a]
-
-        def fitting(among: Iterable[tuple[tuple[float, ...], float, int]], apart: float) -> list[tuple[list[float], MultiPolygon, float]]:
-            out = []
-            for at, bad, repeats in among:
-                if any(footprint(s, p).distance(footprint(s, q)) < apart for p, q in combinations(at, 2)):
-                    continue
-                for turned in np.arange(0, repeats, STEP):
-                    angles = [float(a + turned) % 360 for a in at]
-                    if all(ok(a) for a in angles):
-                        off = (at[0] + at[1]) / 2 + turned
-                        out.append((angles, MultiPolygon([footprint(s, a) for a in angles]), bad + min(off % 90, -off % 90) / 45))
-            return out
-        return fitting(patterns(), c.slot_wall) or fitting(crooked(), c.slot_wall) or fitting(crooked(), c.squeezed)
+        out = []
+        for at, bad, repeats in patterns():
+            gaps = [footprint(s, p).distance(footprint(s, q)) for p, q in combinations(at, 2)]
+            if min(gaps) < c.apart:
+                continue
+            bad += c.join_cost * sum(g < c.slot_wall for g in gaps)
+            for turned in np.arange(0, repeats, STEP):
+                angles = [float(a + turned) % 360 for a in at]
+                if all(ok(a) for a in angles):
+                    off = (at[0] + at[1]) / 2 + turned
+                    out.append((angles, MultiPolygon([footprint(s, a) for a in angles]), bad + min(off % 90, -off % 90) / 45))
+        return out
     seats = list(c.seats.values())
     with ThreadPoolExecutor(4) as pool:
         found = list(pool.map(options, seats))
     start = np.cumsum([0] + [len(f) for f in found])
+    many = int(start[-1])
     rows: list[int] = []
     cols: list[int] = []
-    count = 0
+    values: list[float] = []
+    count = joints = 0
 
-    def at_most_one(which: Sequence[int]) -> None:
+    def at_most_one(which: Sequence[int], unless: int | None = None) -> None:
+        """Of these options. Unless this joint is made."""
         nonlocal count
-        rows.extend([count] * len(which))
         cols.extend(which)
+        values.extend([1.0] * len(which))
+        if unless is not None:
+            cols.append(unless)
+            values.append(-1.0)
+        rows.extend([count] * (len(cols) - len(rows)))
         count += 1
     for i in range(len(seats)):
         at_most_one(range(start[i], start[i + 1]))
@@ -333,15 +378,20 @@ def place(c: FlexCase) -> dict[str, list[float]]:
             if np.hypot(seats[i].x - seats[j].x, seats[i].y - seats[j].y) > seats[i].r + seats[j].r + 8:
                 continue
             theirs = np.array([shape for _, shape, _ in found[j]], dtype=object)
+            used = False
             for k, (_, mine, _) in enumerate(found[i]):
-                clash = [int(start[j]) + int(n) for n in np.flatnonzero(shapely.distance(mine, theirs) < c.slot_wall)]
-                if clash:
-                    at_most_one([int(start[i]) + k, *clash])    # of the others there is only one anyway
-    cost = np.array([0.01 * bad - 1 for f in found for _, _, bad in f])
-    limits = LinearConstraint(coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(count, len(cost))).tocsr(), ub=np.ones(count))
-    got = milp(cost, constraints=limits, integrality=np.ones(len(cost)), bounds=Bounds(0, 1), options={"time_limit": 60, "mip_rel_gap": 1e-3})
+                far = shapely.distance(mine, theirs)
+                for closer, joint in ((c.apart, None), (c.slot_wall, many + joints)):
+                    clash = [int(start[j]) + int(n) for n in np.flatnonzero(far < closer)]
+                    if clash:
+                        at_most_one([int(start[i]) + k, *clash], joint)     # of the others there is only one anyway
+                        used = used or joint is not None
+            joints += used
+    cost = np.array([0.01 * bad - 1 for f in found for _, _, bad in f] + [0.01 * c.join_cost] * joints)
+    limits = LinearConstraint(coo_matrix((values, (rows, cols)), shape=(count, len(cost))).tocsr(), ub=np.ones(count))
+    got = milp(cost, constraints=limits, integrality=np.ones(len(cost)), bounds=Bounds(0, 1), options={"time_limit": 60, "mip_rel_gap": 1e-4})
     every = [(s.name, sorted(angles)) for s, f in zip(seats, found) for angles, _, _ in f]
-    return {every[k][0]: every[k][1] for k in np.flatnonzero(got.x > 0.5)}
+    return {every[k][0]: every[k][1] for k in np.flatnonzero(got.x[:many] > 0.5)}
 
 
 def write_places(places: dict[str, list[float]], path: Path) -> None:
@@ -352,6 +402,24 @@ def write_places(places: dict[str, list[float]], path: Path) -> None:
 
 
 # ---------------------------------------------------------------- checks
+def groups(c: FlexCase) -> list[list[str]]:
+    """The pockets of the slots in each cavity, once for every slot."""
+    slots = [(name, slot) for name, made in c.fingers.items() for slot, _ in made]
+    cavities = union([*(s for _, s in slots), *(m for *_, m in c.joints)]).decompose()
+    return [[name for name, slot in slots if (slot ^ cavity).volume() > 0.5 * slot.volume()] for cavity in cavities]
+
+
+def backed(c: FlexCase, name: str, angle: float) -> float:
+    """How much of a finger's tip still has the slot's back behind it, where they meet."""
+    s, f = c.seats[name], c.finger
+    tip = f.curve[f.curve[:, 1] > f.contact[1]]
+    high = float(tip[(tip[:, 0] + f.stop * f.sway(tip[:, 1])).argmax(), 1])
+    x = float(c.to_back(np.array([[0.0, high]]), s.tilt)[0])
+    strip = CrossSection.square((0.1, s.width)).translate((s.r + x + 0.05, -s.width / 2)).rotate(angle).translate((s.x, s.y))
+    gone = [m.slice(s.up + high) ^ strip for a, b, m in c.joints if name in (a, b)]
+    return float(1 - sum(g.area() for g in gone) / strip.area())
+
+
 def check(c: FlexCase) -> list[Check]:
     f, seats, slots = c.finger, c.seats, [(name, slot) for name, made in c.fingers.items() for slot, _ in made]
     few = [name for name in seats if len(c.places.get(name, [])) != 4]
@@ -365,16 +433,28 @@ def check(c: FlexCase) -> list[Check]:
         gaps = dict(zip(c.places, pool.map(nearest, c.places)))
     inner, there = min((g[0], n) for n, g in gaps.items())
     outer, where = min((g[1], n) for n, g in gaps.items())
+    crooked = [name for name, at in c.places.items() if any((a + 180) % 360 not in at for a in at)]
+    out.append(Check("every finger has one opposite", not crooked, ", ".join(crooked) or "all"))
     pairs = [(a[1].min_gap(b[1], 4.0), f"{a[0]} / {b[0]}") for a, b in combinations(slots, 2)
              if np.hypot(seats[a[0]].x - seats[b[0]].x, seats[a[0]].y - seats[b[0]].y) < seats[a[0]].r + seats[b[0]].r + 8]
-    between, which = min(p for p in pairs if len(set(p[1].split(" / "))) == 2)
-    own = [p for p in pairs if len(set(p[1].split(" / "))) == 1]
-    thin = [p for p in own if p[0] < c.slot_wall - 0.01]
+    between, which = min(pairs)
+    void = union([*(s for _, s in slots), *(m for *_, m in c.joints)])
+    cavities = void.decompose()
+    boxes = [m.bounding_box() for m in cavities]
+    left = min((a.min_gap(b, 2.0) for (a, p), (b, q) in combinations(list(zip(cavities, boxes)), 2)
+                if max(p[0] - q[3], q[0] - p[3], p[1] - q[4], q[1] - p[4]) < 2), default=2.0)
+    held = min((backed(c, name, a), name) for name, at in c.places.items() for a in at)
+    everything = union([t.void for t in c.tools if t.name not in seats] + [c.finger_cut, c.hardware_cuts])
+    joined = [min(m.min_gap(everything, 4.0), *(m.min_gap(t.void, 4.0) for t in c.tools if t.name in seats and t.name not in (a, b)))
+              for a, b, m in c.joints]
     out += [Check("walls from slots to other voids, hinges and latch", inner >= c.slot_wall - 0.01, f"{inner:.2f} mm, {there}"),
             Check("walls from slots to the outside", outer >= c.slot_side - 0.01, f"{outer:.2f} mm, {where}"),
-            Check("walls between slots of two pockets", between >= c.slot_wall - 0.01, f"{between:.2f} mm, {which}"),
-            Check("slots of one pocket stay apart", min(own)[0] >= c.squeezed - 0.01, f"{min(own)[0]:.2f} mm, {min(own)[1].split(' / ')[0]}"),
-            Check(f"and with {c.slot_wall:g} mm or more", None if thin else True, f"{len(thin)} walls are thinner" if thin else "all of them")]
+            Check("slots do not overlap", between >= c.apart - 0.01, f"{between:.2f} mm, {which}"),
+            Check("walls between slots that are not joined", left >= c.slot_wall - 0.01, f"{left:.2f} mm, with {len(c.joints)} joints made"),
+            Check("the tip still has half of its wall behind it", held[0] >= 0.5, f"{100 * held[0]:.0f} % of its width, {held[1]}"),
+            Check("walls from joints to other voids", min(joined, default=9.0) >= c.slot_wall - 0.01, f"{min(joined, default=9.0):.2f} mm"),
+            Check("no more than two slots of a pocket in one cavity", max((max(g.count(n) for n in g) for g in groups(c)), default=1) <= 2,
+                  f"the largest cavity has {max((len(g) for g in groups(c)), default=1)} slots")]
     low = min(s.bounding_box()[2] for _, s in slots) + c.latch.bottom_height
     out.append(Check("the case goes on below the slots", low >= c.under, f"{low:.2f} mm"))
 
@@ -387,14 +467,14 @@ def check(c: FlexCase) -> list[Check]:
     with ThreadPoolExecutor(4) as pool:
         gap, tight = min(zip(pool.map(loose, c.fingers), c.fingers))
     parts = [p for p in c.bottom.decompose() if p.volume() > 0.01]
-    out += [Check("gap around the fingers", gap >= f.gap - 0.01, f"{gap:.2f} mm, {tight}"),
+    out += [Check("gap around the fingers", gap >= min(f.gap, f.side) - 0.01, f"{gap:.2f} mm, {tight}"),
             Check("the bottom is one piece", len(parts) == 1, f"{len(parts)}")]
 
     # Below its contact a finger must not reach the socket, or it could not press where it should.
     real = {t.name: t.real for t in c.tools}
     deepest = 0.0
     for name, s in seats.items():
-        bent = f.solid(c.tilted(f.bent(c.push), s.tilt)).translate((s.r, 0, s.up)).trim_by_plane((0, 0, -1), -(s.up + f.contact[1] - 3.0))
+        bent = upright(c.tilted(f.bent(c.push), s.tilt), s.width).translate((s.r, 0, s.up)).trim_by_plane((0, 0, -1), -(s.up + f.contact[1] - 3.0))
         for a in c.places[name]:
             deepest = max(deepest, (real[name] ^ bent.rotate((0, 0, a)).translate((s.x, s.y, 0))).volume())
     out.append(Check("sockets clear of the bent fingers, 3 mm below the contact and lower", deepest < 0.01, f"{deepest:.3f} mm3"))
@@ -402,8 +482,8 @@ def check(c: FlexCase) -> list[Check]:
     out.append(Check("a socket pushes the fingers out as far as meant", abs(proud - c.push) < 0.01, f"{proud:.3f} mm"))
     out.append(Check("the fillets fit in the slot", float(f.across(f.root)[1]) + f.fillet <= f.behind + 0.02, f"{f.behind:.2f} mm behind the pocket's wall"))
     for push, what in ((c.push, "socket stored"), (f.stop, "where the tip meets the slot's back")):
-        force, strain = f.bend(push)
-        out.append(Check(f"strain, {what}", strain < LIMIT, f"{100 * strain:.2f} % and {force:.2f} N at {push:.2f} mm, as a beam"))
+        force, strain = f.bend(push, c.finger_min)
+        out.append(Check(f"strain, {what}", strain < LIMIT, f"{100 * strain:.2f} % and {force:.2f} N at {push:.2f} mm for the narrowest, as a beam"))
     return out
 
 
@@ -420,14 +500,15 @@ def plan(c: FlexCase, path: Path) -> None:
         add(t.void.slice(-3), "white", "#8795a1")
     add(c.finger_cut.slice(-3), "white", "#8795a1")
     slots = [(name, k, slot) for name, made in c.fingers.items() for k, (slot, _) in enumerate(made)]
-    thin = {side for a, b in combinations(slots, 2) if a[2].min_gap(b[2], 1.0) < c.slot_wall - 0.01 for side in (a[:2], b[:2])}
     for name, k, slot in slots:
-        add(slot.project(), *(("#f6b7ae", "#c0392b") if (name, k) in thin else ("#f9e3cd", "#c9782a")))
+        add(slot.project(), "#f9e3cd", "#c9782a")
         s = c.seats[name]
         add(c.fingers[name][k][1].trim_by_plane((0, 0, 1), s.up + s.floor).project(), FINGER, "none")
+    for *_, m in c.joints:
+        add(m.project(), "#257de0", "#1757ac")
     for s in c.seats.values():
         ax.text(s.x, s.y, s.name.replace(" socket", "").replace(" 12-point", "\n12-pt"), ha="center", va="center", fontsize=9, color=INK)
-    ax.set(aspect="equal", title=f"From above. Orange: finger above the pocket's floor. Pale: all of its slot. Red: less than {c.slot_wall:g} mm to the next slot")
+    ax.set(aspect="equal", title=f"From above. Orange: finger above the pocket's floor. Pale: all of its slot. Blue: a wall under {c.slot_wall:g} mm, taken away")
     ax.axis("off")
     fig.tight_layout()
     fig.savefig(path, dpi=130)

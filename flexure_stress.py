@@ -1,9 +1,9 @@
-"""Stress in the fingers of flexure.py while a socket pushes them out, by finite elements.
+"""Strain in the fingers of flexure.py while a socket pushes them out, by finite elements.
 
-  uv run --all-groups flexure_stress.py               calculate, check, and draw case/grid/stress.png
+  uv run --all-groups flexure_stress.py               calculate, check, and draw case/grid/strain.png
   uv run --all-groups flexure_stress.py fillet=0.4    the same numbers for another finger, without the picture
 
-The side view as a plane, 4 mm thick: the finger with its fillets, and the case around its root. Linear, with
+The side view as a plane, as thick as the finger is wide: the finger with its fillets, and the case around its root. Linear, with
 triangles whose sides have a node in the middle. The socket is a force on the point that sticks out most, so
 the stress right there means nothing; peaks leave out 1 mm around it. Once the tip meets the back of the slot it
 stays there, but can slide up and down: a second force, on the point that gets there first.
@@ -135,10 +135,10 @@ class Bent:
         at = [self.contact] if self.tip is None else [self.contact, self.tip]
         return np.asarray(np.min([np.linalg.norm(self.points - p, axis=1) for p in at], axis=0) > 1.0)
 
-    @property
+    @cached_property
     def size(self) -> np.ndarray:
-        """The larger of the two, without its sign."""
-        return np.maximum(np.abs(self.most), np.abs(self.least))
+        """Largest strain in %, without its sign."""
+        return np.asarray(100 / MODULUS * np.maximum(np.abs(self.most - POISSON * self.least), np.abs(self.least - POISSON * self.most)))
 
     def peak(self, pulled: bool) -> tuple[float, float, float]:
         """Stress, strain and height where it pulls or presses most."""
@@ -260,7 +260,7 @@ def finger(c: FlexCase, s: Seat, fine: float = 1.0) -> Solved:
         return np.asarray((np.abs(p[:, 0]) > 6 - 1e-3) | cut)
     points, t = triangles(spaced(edge, size), size)
     high = points[points[:, 1] > 3]
-    return solve(points, t, c.finger.width, fixed, tuple(high[high[:, 0].argmin()]), lambda p: c.to_back(p, s.tilt))
+    return solve(points, t, s.width, fixed, tuple(high[high[:, 0].argmin()]), lambda p: c.to_back(p, s.tilt))
 
 
 def room_behind(c: FlexCase, s: Seat, b: Bent) -> float:
@@ -309,14 +309,14 @@ def check(c: FlexCase, seats: dict[str, Seat], pushes: tuple[float, float]) -> t
 
 
 def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], pushes: tuple[float, float], path: Path) -> None:
-    colors = LinearSegmentedColormap.from_list("stress", ["#f3f8fe", "#b4d3f7", "#5fa3ec", "#257de0", "#1757ac", "#071f47"], 256).with_extremes(over="#f08c3e")
-    top = float(np.ceil(max(max(b.peak(True)[0], b.peak(False)[0]) for r in solved.values() for b in (r.at(pushes[1]),))))
+    colors = LinearSegmentedColormap.from_list("strain", ["#f3f8fe", "#b4d3f7", "#5fa3ec", "#257de0", "#1757ac", "#071f47"], 256).with_extremes(over="#f08c3e")
+    top = float(np.ceil(1000 * max(r.at(pushes[1]).strain for r in solved.values()))) / 10
     scale = Normalize(0, top)
     fig = plt.figure(figsize=(17, 16))
     grid = fig.add_gridspec(3, 4, height_ratios=(30.6, 9.4, 0.5), hspace=0.1, wspace=0.06)
 
     def panel(ax: Axes, s: Seat, r: Bent, view: tuple[float, float, float, float], case_too: bool) -> None:
-        """Stress in the finger, or also in the case."""
+        """Strain in the finger, or also in the case."""
         shape = Polygon(max(drawn(c, s)[1].to_polygons(), key=len))
         case = shapely.union_all([Polygon(p) for p in around(c, s).to_polygons()])
         dense = np.array(shape.segmentize(0.1).exterior.coords)
@@ -337,7 +337,7 @@ def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], push
         x, y = (r.points + r.moved).T
         now = Triangulation(x, y, r.triangles)
         for drawing in (ax.tricontourf(now, r.size, levels=np.linspace(0, top, 121), cmap=colors, norm=scale, extend="max"),
-                        ax.tricontour(now, r.size, levels=np.arange(1, top), colors="white", linewidths=0.8, alpha=0.7)):
+                        ax.tricontour(now, r.size, levels=np.arange(0.1, top - 0.01, 0.1), colors="white", linewidths=0.8, alpha=0.7)):
             if not case_too:
                 drawing.set_clip_path(MplPath(moved), ax.transData)
         ax.plot([0, 0], [s.floor, -s.up], color="#c0392b", lw=2, ls=":", zorder=5)
@@ -354,9 +354,9 @@ def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], push
         ax = fig.add_subplot(grid[1, k])
         middle = float(np.mean([p[0] for p in max(drawn(c, s)[1].to_polygons(), key=len) if p[1] < c.finger.root + 0.2]))
         panel(ax, s, r, (middle - 2.7, middle + 2.7, c.finger.root - 1.1, c.finger.root + 4.66), True)
-        ax.set_title(f"root; most: pulls {r.peak(True)[0]:.1f}, presses {r.peak(False)[0]:.1f} MPa", fontsize=13, color=INK)
+        ax.set_title(f"root; most: {100 * r.strain:.2f} %", fontsize=13, color=INK)
     bar = fig.colorbar(ScalarMappable(scale, colors), cax=fig.add_subplot(grid[2, 1:3]), orientation="horizontal")
-    bar.set_label("Stress in MPa, a white line at each. Movement at its true size. Dotted: the pocket's wall.", fontsize=13)
+    bar.set_label("Strain in %, a white line at each 0.1. Movement at its true size. Dotted: the pocket's wall.", fontsize=13)
     fig.savefig(path, dpi=80, bbox_inches="tight")
     plt.close(fig)
 
@@ -365,17 +365,17 @@ def main() -> None:
     settings: dict[str, Any] = {}
     for arg in sys.argv[1:]:
         name, _, value = arg.partition("=")
-        if name not in ("width", "root", "gap", "stop", "fillet"):
-            raise SystemExit(f"unknown setting {name!r}; there are: width, root, gap, stop, fillet")
+        if name not in ("root", "gap", "stop", "fillet"):
+            raise SystemExit(f"unknown setting {name!r}; there are: root, gap, stop, fillet")
         settings[name] = float(value)
     c = GridCase(finger=replace(Finger(), **settings))
-    seats = {"most pockets": next(s for s in c.seats.values() if not s.tilt)}
+    seats = {"smallest pockets": min((s for s in c.seats.values() if not s.tilt), key=lambda s: s.width)}
     seats |= {name.replace("mm socket", " mm pocket"): s for name, s in c.seats.items() if s.tilt}
     pushes = (c.push, -c.finger.contact[0])
     checks, solved = check(c, seats, pushes)
     if not settings:
         OUT.mkdir(parents=True, exist_ok=True)
-        picture(c, seats, solved, pushes, OUT / "stress.png")
+        picture(c, seats, solved, pushes, OUT / "strain.png")
     if not show(checks):
         raise SystemExit("some checks failed")
 
