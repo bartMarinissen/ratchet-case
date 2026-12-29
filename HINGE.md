@@ -182,11 +182,10 @@ The versions go in at 15°, with the slot as far forward as that allows. The fla
 - **Tried and dropped:** insertion at 0° (closed, only the snap holds the lid), the flat at the rear (little holds the closed lid down), and a second, slanted flat (takes away the round part of the cone that lies against the ear when closed).
 
 ![Going in, closed and fully open](case/hinge_test_one_flat/cutaways.png)
-![Closed and fully open in 3D](case/hinge_test_one_flat/whole_3d.png)
-![Along the axis, rear to the right, with L first; green is where the ear lies against the cone](case/hinge_test_one_flat/cone_side_one_flat.png)
-![One cone from where it is pulled to](case/hinge_test_one_flat/cone_pull_one_flat.png)
+![L and the single flats, closed; orange is where the ear lies against the cone](case/hinge_test_one_flat/contact_one_flat_closed.png)
+![L and the single flats, fully open](case/hinge_test_one_flat/contact_one_flat_open.png)
 
-**The two flats of L at other angles,** none of which cut the lid further. "In the way" is the green in sight from where a cone is pulled to, per cone: straight up when closed; when forced past fully open, half the opening angle back from that.
+**The two flats of L at other angles,** none of which cut the lid further. "In the way" is the contact in sight from where a cone is pulled to, per cone: straight up when closed; when forced past fully open, half the opening angle back from that.
 
 | | Opens | Slot, forward | Insertion angle | Overhang | Hold closed | Hold fully open | In the way, closed | In the way, fully open |
 |---|---|---|---|---|---|---|---|---|
@@ -200,8 +199,8 @@ The versions go in at 15°, with the slot as far forward as that allows. The fla
 | One flat | 115° | 42° | 15° | none | 0.7 mm | 5.8 mm | 3.2 mm² | 7.3 mm² |
 | One flat | 105° | 15° | 15° | none | 0.6 mm | 2.1 mm | 2.1 mm² | 5.0 mm² |
 
-![The same for the two flats of L at other angles](case/hinge_test_one_flat/cone_side_two_flats.png)
-![One cone from where it is pulled to](case/hinge_test_one_flat/cone_pull_two_flats.png)
+![L and its variations, closed; orange is where the ear lies against the cone](case/hinge_test_one_flat/contact_two_flats_closed.png)
+![L and its variations, fully open](case/hinge_test_one_flat/contact_two_flats_open.png)
 
 ## Second option: a hinge that sticks out behind
 

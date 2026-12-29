@@ -1,4 +1,4 @@
-"""Pictures of the versions in hinge_one_flat.py: cutaways.png, whole_3d.png, cone_side_*.png and cone_pull_*.png.
+"""Pictures of the versions in hinge_one_flat.py: cutaways.png, and contact_*.png.
 
   uv run hinge_one_flat_draw.py
 """
@@ -33,7 +33,10 @@ TWO_FLATS = [WITH_MAIN[0], *((
         replace(MAIN, slot_lean=s, insertion_angle=i, open_angle=o)
         for s, i, o in ((0, 52, 105), (15, 37, 105), (30, 22, 105), (15, 42, 115), (30, 27, 115))))]
 LID_HEIGHT = 12
-COVERED = "#3cffb4"
+COVERED, FREE = "#ff9020", "#c4c8cc"       # the cone where it lies against an ear, and the rest
+PULL = "#7a2fb5"
+LID_BLUE = "#8db4dc"       # orange is for contact here
+Seen = tuple[np.ndarray, str, float | None]       # picture, note, and which way to draw the pull
 
 
 def whole_lid(h: Hinge) -> Manifold:
@@ -75,20 +78,31 @@ def lid_at(h: Hinge, opened: bool) -> float:
     return h.open_angle - 0.5 if opened else 0.0
 
 
-def whole(opened: bool, h: Hinge) -> tuple[np.ndarray, str]:
-    """Closed the hinge shows only from behind; open most of it shows from the front."""
-    parts = [(h.bottom, BOTTOM), (turn(whole_lid(h), lid_at(h, opened)), LID)]
+def whole(opened: bool, h: Hinge) -> Seen:
+    """The hinge in this position, rear to the right: closed from behind and open from the front, where most of it shows."""
+    parts = [(h.bottom, BOTTOM), (turn(whole_lid(h), lid_at(h, opened)), LID_BLUE)]
     if opened:
-        return picture(parts, 152, 48, 21, (0, 1, 0.5)), ""
-    return picture(parts, 28, 12, 27, (0, 0, 1.5)), ""
+        return picture(parts, 126, 30, 27, (0, 3, 0)), "", None
+    return picture(parts, 54, 16, 27, (0, 0, 2)), "", None
 
 
-def by_cover(h: Hinge) -> Callable[[Any], Any]:
+def pull(opened: bool, h: Hinge) -> float:
+    """Which way the cones are pulled, in degrees, 0 to the rear and 90 up.
+
+    Closed that is straight up. Forced past fully open the lid levers on the bevels, which pushes the cones square away
+    from the bottom's bevel: half the opening angle back from straight up."""
+    return 90 - (h.open_angle - h.lid_bevel) if opened else 90.0
+
+
+def by_cover(h: Hinge, from_below: bool = False) -> Callable[[Any], Any]:
     """Colours the faces of a cone that have ear right outside them, across the small gap."""
     def colours(t: Any) -> Any:
-        out = np.tile(matplotlib.colors.to_rgb(LID), (len(t.faces), 1))
+        out = np.tile(matplotlib.colors.to_rgb(FREE), (len(t.faces), 1))
         out[covered(h, t)] = matplotlib.colors.to_rgb(COVERED)
-        return out
+        if from_below:
+            return out
+        lit = np.clip(t.face_normals @ np.array([0.1, 0.6, 0.79]), 0, 1)       # the light of render(), with weaker shadows
+        return out * ((0.78 + 0.25 * lit) / (0.4 + 0.7 * lit))[:, None]
     return colours
 
 
@@ -103,27 +117,22 @@ def covered(h: Hinge, t: Any) -> np.ndarray:
     return out
 
 
-def side_on(opened: bool, h: Hinge) -> tuple[np.ndarray, str]:
-    """The barrel and a cone, seen along the axis with the rear to the right, and how much of the cone the ear covers."""
+def side_on(opened: bool, h: Hinge) -> Seen:
+    """The barrel and a cone, seen along the axis with the rear to the right."""
     barrel, cone = barrel_and_cone(h, opened)
-    t = mesh(cone)
-    image = picture([(barrel, LID), (cone, by_cover(h))], 90, 0, 8.6, (h.x_knuckle, 0, 0))
-    return image, f"ear covers {t.area_faces[covered(h, t)].sum():.0f} mm²"
+    return picture([(barrel, FREE), (cone, by_cover(h))], 90, 0, 11, (h.x_knuckle, 0, 0)), "", pull(opened, h)
 
 
-def against_pull(opened: bool, h: Hinge) -> tuple[np.ndarray, str]:
-    """One cone from where it is pulled to, its point to the left, so all green in sight is in the way; and its size as seen from there.
-
-    Closed that is straight up. Forced past fully open the lid turns on the bevels, which pushes the cones square away
-    from the bottom's bevel: half the opening angle back from straight up."""
-    up = 90 - (h.open_angle - h.lid_bevel) if opened else 90.0
+def one_cone(opened: bool, front: bool, h: Hinge) -> Seen:
+    """The side of a cone that the pull presses against the ear, or the other side, and the contact in sight there."""
+    up = pull(opened, h)
     _, cone = barrel_and_cone(h, opened)
     t = mesh(cone)
-    way = np.array([0, np.cos(np.radians(up)), np.sin(np.radians(up))])
+    way = np.array([0, np.cos(np.radians(up)), np.sin(np.radians(up))]) * (1 if front else -1)
     facing = np.clip(t.face_normals @ way, 0, None) * t.area_faces
-    middle = h.x_knuckle + h.depth / 2
-    image = picture([(cone, by_cover(h))], 0, up, 6.6, (middle, 0, 0))[:, 200:700]
-    return image, f"{facing[covered(h, t)].sum():.1f} mm² in the way"
+    around, above = (0, up) if front else (180, -up)
+    image = picture([(cone, by_cover(h, above < 0))], around, above, 6.6, (h.x_knuckle + h.depth / 2, 0, 0))
+    return image, f"{facing[covered(h, t)].sum():.1f} mm² of contact", None
 
 
 def barrel_and_cone(h: Hinge, opened: bool) -> tuple[Manifold, Manifold]:
@@ -132,15 +141,20 @@ def barrel_and_cone(h: Hinge, opened: bool) -> tuple[Manifold, Manifold]:
     return turn(h.lid ^ rod(h.knuckle_r, -h.x_knuckle, h.x_knuckle), at), turn(cone, at).refine_to_length(0.08)
 
 
-def sheet(shown: list[tuple[str, Hinge]], rows: Sequence[tuple[str, Callable[[Hinge], tuple[np.ndarray, str]]]], path: str) -> None:
-    fig, axes = plt.subplots(len(rows), len(shown), figsize=(6 * len(shown), 6.35 * len(rows) + 1))
+def sheet(shown: list[tuple[str, Hinge]], rows: Sequence[tuple[str, Callable[[Hinge], Seen]]], title: str, path: str) -> None:
+    fig, axes = plt.subplots(len(rows), len(shown), figsize=(5.4 * len(shown), 5.6 * len(rows) + 2))
     with ProcessPoolExecutor(3) as pool:
-        for i, (row, (title, make)) in enumerate(zip(axes, rows)):
-            for ax, (name, _), (image, note) in zip(row, shown, pool.map(make, [replace(h) for _, h in shown])):
+        for i, (row, (what, make)) in enumerate(zip(axes, rows)):
+            for ax, (name, _), (image, note, way) in zip(row, shown, pool.map(make, [replace(h) for _, h in shown])):
                 ax.imshow(image)
                 ax.axis("off")
-                ax.set_title((f"{name}\n" if i == 0 else "") + title + (f"\n{note}" if note else ""), fontsize=17)
-    fig.tight_layout()
+                if way is not None:
+                    a, mm = np.radians(way), len(image) / 11
+                    tail, tip = ([len(image) / 2 + r * mm * np.cos(a), len(image) / 2 - r * mm * np.sin(a)] for r in (4.0, 5.4))
+                    ax.annotate("", tip, tail, arrowprops=dict(arrowstyle="-|>", color=PULL, lw=5, mutation_scale=32, shrinkA=0, shrinkB=0))
+                ax.set_title((f"{name}\n\n" if i == 0 else "") + what + (f"\n{note}" if note else ""), fontsize=16)
+    fig.suptitle(title, fontsize=28, weight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.985))
     fig.savefig(OUT / path, dpi=75)
     plt.close(fig)
 
@@ -148,12 +162,12 @@ def sheet(shown: list[tuple[str, Hinge]], rows: Sequence[tuple[str, Callable[[Hi
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cutaways()
-    sheet(ONE_FLAT, [("closed, from behind", partial(whole, False)), ("fully open, from the front", partial(whole, True))], "whole_3d.png")
-    along = [("closed", partial(side_on, False)), ("fully open", partial(side_on, True))]
-    pulled = [("closed, from above", partial(against_pull, False)), ("fully open, from where it is forced to", partial(against_pull, True))]
     for shown, name in ((WITH_MAIN, "one_flat"), (TWO_FLATS, "two_flats")):
-        sheet(shown, along, f"cone_side_{name}.png")
-        sheet(shown, pulled, f"cone_pull_{name}.png")
+        for opened, position in ((False, "closed"), (True, "open")):
+            sheet(shown, [("the hinge", partial(whole, opened)), ("cone side on, rear to the right", partial(side_on, opened)),
+                          ("seen from the arrow's point", partial(one_cone, opened, True)),
+                          ("the opposite side", partial(one_cone, opened, False))],
+                  "CLOSED, lid pulled straight up" if not opened else "FULLY OPEN, lid forced further", f"contact_{name}_{position}.png")
 
 
 if __name__ == "__main__":
