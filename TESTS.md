@@ -50,17 +50,21 @@ Printed from `plate_cylinders.3mf`, on another printer than test-1. The rest of 
 - **The fingers are stuck.** In test-1 they came loose straight off the printer, with the same gaps: 0.2 mm in front and at the sides, 0.5 mm behind. So the next version gets more room in front and at the sides. Behind them it stays 0.5 mm. In the 2 × 6 case all pockets keep four fingers up to 0.2 mm. With 0.25 or 0.3 those for 6, 6.5, 7 and 8 mm only have room for three, and with 0.35 or 0.4 those for 4 to 5.5 mm as well, if the walls between the slots stay 0.8 mm.
 - **The hinge is a bit tighter.** That can be the printer, or the changes: more snap, and a longer travel of the points.
 
-**To measure,** in PETG and in PLA, to see how much smaller this printer makes holes. Nominal sizes in mm:
+**Measured** on this printer, in mm. There are no measurements from the printer of test-1.
 
-| | Nominal | PETG | PLA |
+| | Nominal | PLA | PETG |
 |---|---|---|---|
-| Pocket for 6 mm, diameter | 12.0 | | |
-| Pocket for 4.5 mm, diameter | 12.0 | | |
-| Pocket for 15 mm, diameter | 22.3 | | |
-| Outside of the bottom, left to right | 66.0 | | |
-| Outside of the bottom, front to back, more than 5 mm below its face | 42.0 | | |
+| Pockets for 6 and 4.5 mm, diameter | 12.0 | 11.8 | 11.85 |
+| Pocket for 15 mm, diameter | 22.3 | 22.2 | 22.2 |
+| Outside of the bottom, left to right | 66.0 | 65.9 | 65.75 |
+| Outside of the bottom, front to back | 42.0 | 41.95 | 41.85 |
 
-Measure the pockets in the bottom, and near the top: the slots of the fingers start 5.7 mm below the face, in the pocket for 4.5 mm already at 2.7. Those in the lid are not round.
+- **It shrinks,** by about 0.2% in PLA and 0.4% in PETG. That is rough: 0.05 mm of reading error changes it by 0.3%. Measure a longer print to be sure.
+- **Walls are hardly too thick,** 0.01 to 0.02 mm per surface. With the shrinkage that explains the pocket of 22.3 mm. Those of 12 mm are another 0.1 mm smaller, but the flat jaws of a caliper read a small hole up to that much too small.
+- **So sizes alone do not close a gap of 0.2 mm** around the fingers. Something else fills it: stringing, blobs, or how the slicer handles narrow gaps.
+- **Lid and bottom have to be of the same material in the 2 × 6 case.** Its outer hinges are 219 mm apart. With 0.2% of difference each is 0.2 mm out of line, and there is 0.125 mm of room beside a knuckle. The rim would lose 0.25 mm of its gap at both ends.
+
+The pockets were to be measured in the bottom, near the top: the slots of the fingers start 5.7 mm below the face, in the pocket for 4.5 mm already at 2.7. Those in the lid are not round.
 
 - **The firmer snap adds little hold to the closed lid:** 1.15 mm instead of 1.12 in the model. The cone gets wider at its wide end, but only one corner of it catches, and the slot opens up a bit towards the outside.
 - **Without plugs the pockets for 4 to 6 mm are all the same,** because those sockets are equally wide and high. Only the labels tell them apart.
