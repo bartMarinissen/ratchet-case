@@ -44,6 +44,7 @@ Of all ways to force the hinge, opening the lid too far is the weakest. In the v
 **Result: it worked.** Version L was printed and tested:
 
 - **Opened too far on purpose,** the barrels that hold the cones snapped, the lid's knuckles, and not the slots. So the part that was made stronger is no longer the weakest. To make the hinge stronger still, the knuckle is next.
+- **With 100% infill in and around the barrels,** as in [test-2](TESTS.md#found-so-far), it broke outside of the hinge, in PETG and in PLA: along the layer lines where that infill ended.
 - **Pulled straight up while closed,** it held fine. That was the open question, because this version gives up hold there.
 - **Everything else** worked fine too.
 

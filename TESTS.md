@@ -74,6 +74,8 @@ Printed from `plate_cylinders.3mf`, on another printer than test-1. The rest of 
 - **The fingers are stuck,** more of them in PLA, but some in both PLA and PETG, and they do not seem to come loose. In test-1 they came loose straight off the printer, with the same gaps: 0.2 mm in front and at the sides, 0.5 mm behind. So the next version gets more room in front and at the sides. Behind them it stays 0.5 mm. In the 2 × 6 case all pockets keep four fingers up to 0.2 mm. With 0.25 or 0.3 those for 6, 6.5, 7 and 8 mm only have room for three, and with 0.35 or 0.4 those for 4 to 5.5 mm as well, if the walls between the slots stay 0.8 mm.
 - **The hinge turns tightly,** in PLA, in PETG and with lid and bottom of different materials. So it is not a difference in shrinkage between the two. The cones have no clearance in their hollows (`cone_gap`).
 
+- **Break test, in PETG and in PLA: it broke outside of the hinge,** along the layer lines where the 100% infill ended. In test-1, without that infill, the barrels snapped. So solid barrels are strong enough to no longer be the weakest part, and now it is where solid changes to normal infill. That was at the edge of the cylinders in `plate_cylinders.3mf`, 1 mm outside the hinge.
+
 **Measured** on this printer, in mm. There are no measurements from the printer of test-1.
 
 | | Nominal | PLA | PETG |
