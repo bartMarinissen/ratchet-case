@@ -6,16 +6,17 @@ with it. It sticks out of the pocket's wall and presses on the outside of the so
 Outlines are drawn from the side: x outward from the pocket's wall, y up from the pocket's floor.
 """
 import csv
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import cached_property
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from manifold3d import CrossSection, Manifold
+import shapely
+from manifold3d import CrossSection, Manifold, OpType
 from scipy.interpolate import BSpline
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
@@ -32,7 +33,8 @@ from layout import CLR
 
 PLACES = Path(__file__).parent / "flexure.csv"
 FINGER = "#f08c3e"
-STEP = 5                # degrees between the places that are tried
+STEP = 2.5              # degrees between the places that are tried
+LIMIT = 0.01            # strain across the layers: a choice, not a measurement
 
 
 @dataclass(frozen=True)
@@ -41,12 +43,15 @@ class Finger:
     width: float = 4.0
     root: float = -14.5         # the slot's lower end
     gap: float = 0.28           # around the finger
-    back: float = 0.5           # but behind and above it: it has to go there
+    back: float = 0.5           # but behind and above it, or more where it needs that to go flush
+    spare: float = 0.07         # left around the finger when it is flush with the wall
     fillet: float = 0.8         # radius, where the finger meets the slot's lower end
-    # Control points of one cubic spline: up the side of the socket, over the tip, and down the back.
+    # Control points of one cubic spline: up the side of the socket, over the part that sticks out, along a straight
+    # ramp of 30 degrees that starts at the pocket's wall, over the tip, and down the back.
     spline: tuple[tuple[float, float], ...] = (
-        (-2.05, -14.8), (-1.45, -11.0), (-0.90, -7.0), (-0.48, -3.2), (-0.12, -0.3), (-0.21, 2.2), (-0.504, 5.2), (-0.404, 6.3),
-        (0.07, 6.85), (0.50, 6.2), (0.50, 4.6), (1.05, 2.0), (1.25, -0.8), (1.20, -4.5), (1.00, -9.0), (0.85, -14.8))
+        (-2.05, -14.8), (-1.459, -11.0), (-0.949, -7.0), (-0.603, -3.2), (-0.328, -0.3), (-0.514, 2.2), (-0.915, 4.9), (-0.915, 5.55),
+        (-0.61, 6.087), (-0.305, 6.624), (0.0, 7.161), (0.28, 7.661), (0.74, 7.261), (0.62, 5.861), (0.36, 4.4), (0.754, 2.0),
+        (1.059, -0.8), (1.107, -4.5), (0.975, -9.0), (0.85, -14.8))
 
     @cached_property
     def curve(self) -> np.ndarray:
@@ -72,10 +77,25 @@ class Finger:
         x, y = s[s[:, 0].argmin()]
         return float(x), float(y)
 
+    def sway(self, y: float | np.ndarray) -> np.ndarray:
+        """How far it moves outward at this height, as a part of what the contact does: a beam, straight above the contact."""
+        at = np.linspace(self.root, self.contact[1], 400)
+        a, b = self.across(at)
+        turn, move = np.zeros(len(at)), np.zeros(len(at))
+        for into, rate in ((turn, (self.contact[1] - at) / (b - a) ** 3), (move, turn)):
+            into[1:] = np.cumsum((rate[1:] + rate[:-1]) / 2 * np.diff(at))
+        above = np.maximum(np.asarray(y) - at[-1], 0)
+        return np.asarray((np.interp(y, at, move) + turn[-1] * above) / move[-1])
+
+    def bent(self, push: float) -> CrossSection:
+        """The finger without its fillets, with the contact pushed this far out."""
+        side, low = self.curve.copy(), self.root - 1
+        side[:, 0] += push * self.sway(side[:, 1])
+        return CrossSection([np.vstack([side, [(side[-1, 0], low), (side[0, 0], low)]])[::-1]])
+
     @cached_property
     def body(self) -> CrossSection:
-        low = self.root - 1
-        return CrossSection([np.vstack([self.curve, [(self.curve[-1, 0], low), (self.curve[0, 0], low)]])[::-1]])
+        return self.bent(0.0)
 
     @cached_property
     def shape(self) -> CrossSection:
@@ -88,15 +108,18 @@ class Finger:
     @cached_property
     def slot(self) -> CrossSection:
         a, b = (float(v) for v in self.across(self.root))
-        mid = (a + b) / 2
-        behind = outline([(mid, -30), (20, -30), (20, 20), (-0.55, 20), (-0.55, 5), (-0.05, 1.5), (0.25, -3), (mid, self.root)])
+        up = np.linspace(self.root, float(self.curve[:, 1].max()), 40)
+        middle = np.column_stack([np.mean(self.across(up), axis=0), up])
+        behind = outline([(middle[0, 0], -30), (20, -30), (20, 20), (middle[-1, 0], 20), *map(tuple, middle[::-1])])
+        flush = -self.contact[0]
+        swept = CrossSection.batch_boolean([self.bent(p).offset(self.spare, quality=32) for p in np.linspace(0, flush, 7)], OpType.Add)
 
         def room(x: float, way: int) -> CrossSection:
             """For the fillet, with a ceiling of 45 degrees that runs on into the finger's place."""
             r, up = self.fillet, self.root + self.fillet
             p = [(x - way * r, self.root), (x + way * r, self.root), (x + way * r, up), (x - way * r, up + 2 * r)]
             return outline(p if way > 0 else p[::-1])
-        out = self.body.offset(self.gap, quality=64) + (self.body.offset(self.back, quality=64) ^ behind)
+        out = self.body.offset(self.gap, quality=64) + (self.body.offset(self.back, quality=64) ^ behind) + swept
         out += room(a, -1) + room(b, 1)
         return out ^ CrossSection.square((40, 40)).translate((-20, self.root))
 
@@ -138,8 +161,9 @@ class FlexCase(Case):
     level: float = -13.0
     tilt: float = 3.0
     slot_wall: float = 0.8      # between slots, and to other voids, hinges and latch: two lines
+    squeezed: float = 0.3       # between slots of one pocket, where four do not fit otherwise
     slot_side: float = 1.2      # to the outside
-    push: float = 0.2           # with a socket in the pocket
+    push: float = 0.65          # with a socket in the pocket
 
     @cached_property
     def seats(self) -> dict[str, Seat]:
@@ -160,22 +184,23 @@ class FlexCase(Case):
         out = float(side[self.finger.sides[0][:, 1] > 3].min())
         return section.translate((-x, -y)).rotate(tilt).translate((x - out, y))
 
-    def room(self, tilt: float) -> CrossSection:
-        """The slot. Its roof goes up towards the pocket and leans bed_overhang, so it prints without support."""
-        slot, lean = self.tilted(self.finger.slot, tilt), np.radians(self.bed_overhang)
+    def room(self, s: Seat) -> CrossSection:
+        """The slot. Its roof goes up towards the pocket and leans bed_overhang, so it prints without support.
+        The finger is flat and the pocket round, so above the floor the slot is open to the pocket."""
+        slot, lean = self.tilted(self.finger.slot, s.tilt), np.radians(self.bed_overhang)
         points = np.vstack(slot.to_polygons())
         x, y = points[(points @ [np.cos(lean), np.sin(lean)]).argmax()]     # from here on it would lean more
-        end = -0.7      # in the pocket, also beside the finger, where the round wall is nearer
-        return slot + outline([(end, y - 0.5), (x, y - 0.5), (x, y), (end, y + (x - end) / float(np.tan(lean)))])
+        half = self.finger.width / 2 + self.finger.gap
+        end = float(np.sqrt(s.r ** 2 - half ** 2)) - s.r - 0.12     # in the pocket, also beside the finger, where the wall is nearer
+        return slot + outline([(end, s.floor), (0.05, s.floor), (0.05, y - 0.5), (x, y - 0.5), (x, y), (end, y + (x - end) / float(np.tan(lean)))])
 
     def sections(self, s: Seat) -> tuple[CrossSection, CrossSection]:
-        """The slot and its finger. The finger is flat and the pocket round, so above the floor the slot is open to the pocket."""
-        opening = CrossSection.square((0.75, 5.6 - s.floor)).translate((-0.7, s.floor))
+        """The slot and its finger."""
         # The finger runs on a bit into the case below it. If they only touched, rounding could leave it loose.
         x0, y0, x1, _ = self.finger.shape.bounds()
         foot = CrossSection.square((x1 - x0, 0.05)).translate((x0, y0 - 0.05))
-        slot, finger = self.room(s.tilt) + opening, self.tilted(self.finger.shape + foot, s.tilt)
-        return slot.simplify(0.004), finger.simplify(0.004)     # the offsets have far more points than it takes
+        finger = self.tilted(self.finger.shape + foot, s.tilt)
+        return self.room(s).simplify(0.004), finger.simplify(0.004)     # the offsets have far more points than it takes
 
     @cached_property
     def solids(self) -> dict[str, tuple[Manifold, Manifold]]:
@@ -250,13 +275,16 @@ def patterns() -> Iterator[tuple[tuple[float, ...], float, int]]:
     yield (0, 90, 180, 270), 0.0, 90
     for a in (85, 80, 75, 70):
         yield (-a / 2, a / 2, 180 - a / 2, 180 + a / 2), 0.2 + (90 - a) / 10, 180
-    yield (0, 120, 240), 3.0, 120
-    for a in (80, 90, 100, 110, 130, 140, 150):
-        yield (0, a, a + (360 - a) / 2), 3.0 + abs(120 - a) / 10, 360
+
+
+def crooked() -> Iterator[tuple[tuple[float, ...], float, int]]:
+    """The same for two pairs that are not alike or not opposite."""
+    for a, b, turned in product(range(60, 95, 5), range(60, 95, 5), range(160, 205, 5)):
+        yield (-a / 2, a / 2, turned - b / 2, turned + b / 2), 1.0 + (180 - a - b + abs(turned - 180)) / 10, 360
 
 
 def place(c: FlexCase) -> dict[str, list[float]]:
-    """Three or four fingers for every pocket, so that all slots keep their distance. Prefers four, evenly, on the diagonals."""
+    """Four fingers for every pocket, so that all slots keep their distance. Prefers them evenly, on the diagonals."""
     def footprint(s: Seat, angle: float) -> Polygon:
         x0, _, _, x1, _, _ = c.solids[s.name][0].bounding_box()
         half = c.finger.width / 2 + c.finger.gap
@@ -272,16 +300,19 @@ def place(c: FlexCase) -> dict[str, list[float]]:
                 slot = c.put(s, a)[0]
                 free[a] = slot.min_gap(voids, 2.0) >= c.slot_wall and slot.min_gap(outside, 2.0) >= c.slot_side
             return free[a]
-        out = []
-        for at, bad, repeats in patterns():
-            if any(footprint(s, p).distance(footprint(s, q)) < c.slot_wall for p, q in combinations(at, 2)):
-                continue
-            for turned in range(0, repeats, STEP):
-                angles = [(a + turned) % 360 for a in at]
-                if all(ok(a) for a in angles):
-                    off = (at[0] + at[1]) / 2 + turned if len(at) == 4 else 0
-                    out.append((angles, MultiPolygon([footprint(s, a) for a in angles]), bad + min(off % 90, -off % 90) / 45))
-        return out
+
+        def fitting(among: Iterable[tuple[tuple[float, ...], float, int]], apart: float) -> list[tuple[list[float], MultiPolygon, float]]:
+            out = []
+            for at, bad, repeats in among:
+                if any(footprint(s, p).distance(footprint(s, q)) < apart for p, q in combinations(at, 2)):
+                    continue
+                for turned in np.arange(0, repeats, STEP):
+                    angles = [float(a + turned) % 360 for a in at]
+                    if all(ok(a) for a in angles):
+                        off = (at[0] + at[1]) / 2 + turned
+                        out.append((angles, MultiPolygon([footprint(s, a) for a in angles]), bad + min(off % 90, -off % 90) / 45))
+            return out
+        return fitting(patterns(), c.slot_wall) or fitting(crooked(), c.slot_wall) or fitting(crooked(), c.squeezed)
     seats = list(c.seats.values())
     with ThreadPoolExecutor(4) as pool:
         found = list(pool.map(options, seats))
@@ -300,8 +331,9 @@ def place(c: FlexCase) -> dict[str, list[float]]:
         for j in range(i):
             if np.hypot(seats[i].x - seats[j].x, seats[i].y - seats[j].y) > seats[i].r + seats[j].r + 8:
                 continue
+            theirs = np.array([shape for _, shape, _ in found[j]], dtype=object)
             for k, (_, mine, _) in enumerate(found[i]):
-                clash = [int(start[j]) + n for n, (_, theirs, _) in enumerate(found[j]) if mine.distance(theirs) < c.slot_wall]
+                clash = [int(start[j]) + int(n) for n in np.flatnonzero(shapely.distance(mine, theirs) < c.slot_wall)]
                 if clash:
                     at_most_one([int(start[i]) + k, *clash])    # of the others there is only one anyway
     cost = np.array([0.01 * bad - 1 for f in found for _, _, bad in f])
@@ -321,8 +353,8 @@ def write_places(places: dict[str, list[float]], path: Path) -> None:
 # ---------------------------------------------------------------- checks
 def check(c: FlexCase) -> list[Check]:
     f, seats, slots = c.finger, c.seats, [(name, slot) for name, made in c.fingers.items() for slot, _ in made]
-    few = [name for name in seats if len(c.places.get(name, [])) < 3]
-    out = [Check("three or four fingers in every pocket", not few and set(c.places) == set(seats),
+    few = [name for name in seats if len(c.places.get(name, [])) != 4]
+    out = [Check("four fingers in every pocket", not few and set(c.places) == set(seats),
                  ", ".join(few) or f"{len(slots)} in {len(seats)}")]
 
     def nearest(name: str) -> tuple[float, float]:
@@ -334,10 +366,14 @@ def check(c: FlexCase) -> list[Check]:
     outer, where = min((g[1], n) for n, g in gaps.items())
     pairs = [(a[1].min_gap(b[1], 4.0), f"{a[0]} / {b[0]}") for a, b in combinations(slots, 2)
              if np.hypot(seats[a[0]].x - seats[b[0]].x, seats[a[0]].y - seats[b[0]].y) < seats[a[0]].r + seats[b[0]].r + 8]
-    between, which = min(pairs)
+    between, which = min(p for p in pairs if len(set(p[1].split(" / "))) == 2)
+    own = [p for p in pairs if len(set(p[1].split(" / "))) == 1]
+    thin = [p for p in own if p[0] < c.slot_wall - 0.01]
     out += [Check("walls from slots to other voids, hinges and latch", inner >= c.slot_wall - 0.01, f"{inner:.2f} mm, {there}"),
             Check("walls from slots to the outside", outer >= c.slot_side - 0.01, f"{outer:.2f} mm, {where}"),
-            Check("walls between slots", between >= c.slot_wall - 0.01, f"{between:.2f} mm, {which}")]
+            Check("walls between slots of two pockets", between >= c.slot_wall - 0.01, f"{between:.2f} mm, {which}"),
+            Check("slots of one pocket stay apart", min(own)[0] >= c.squeezed - 0.01, f"{min(own)[0]:.2f} mm, {min(own)[1].split(' / ')[0]}"),
+            Check(f"and with {c.slot_wall:g} mm or more", None if thin else True, f"{len(thin)} walls are thinner" if thin else "all of them")]
     low = min(s.bounding_box()[2] for _, s in slots) + c.latch.bottom_height
     out.append(Check("the case goes on below the slots", low >= c.under, f"{low:.2f} mm"))
 
@@ -356,16 +392,16 @@ def check(c: FlexCase) -> list[Check]:
     # Below its contact a finger must not reach the socket, or it could not press where it should.
     real = {t.name: t.real for t in c.tools}
     deepest = 0.0
-    for name, made in c.fingers.items():
-        s = seats[name]
-        below = s.up + f.contact[1] - 3.0
-        deepest = max(deepest, *((real[name] ^ finger).trim_by_plane((0, 0, -1), -below).volume() for _, finger in made))
-    out.append(Check("sockets clear of the fingers, 3 mm below the contact and lower", deepest < 0.01, f"{deepest:.3f} mm3"))
+    for name, s in seats.items():
+        bent = f.solid(c.tilted(f.bent(c.push), s.tilt)).translate((s.r, 0, s.up)).trim_by_plane((0, 0, -1), -(s.up + f.contact[1] - 3.0))
+        for a in c.places[name]:
+            deepest = max(deepest, (real[name] ^ bent.rotate((0, 0, a)).translate((s.x, s.y, 0))).volume())
+    out.append(Check("sockets clear of the bent fingers, 3 mm below the contact and lower", deepest < 0.01, f"{deepest:.3f} mm3"))
     proud = -f.contact[0] - CLR / 2
     out.append(Check("a socket pushes the fingers out as far as meant", abs(proud - c.push) < 0.01, f"{proud:.3f} mm"))
     for push, what in ((c.push, "socket stored"), (-f.contact[0], "flush with the wall")):
         force, strain = f.bend(push)
-        out.append(Check(f"strain, {what}", strain < 0.005, f"{100 * strain:.2f} % and {force:.2f} N at {push:.2f} mm, as a beam"))
+        out.append(Check(f"strain, {what}", strain < LIMIT, f"{100 * strain:.2f} % and {force:.2f} N at {push:.2f} mm, as a beam"))
     return out
 
 

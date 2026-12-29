@@ -29,7 +29,7 @@ from scipy.sparse.linalg import splu
 from scipy.spatial import Delaunay
 from shapely.geometry import MultiPoint, Polygon
 
-from flexure import Finger, FlexCase, Seat
+from flexure import LIMIT, Finger, FlexCase, Seat
 from full_case_draw import BOX, INK
 from grid_case import OUT, GridCase
 from hinge_flats import Check, show
@@ -37,7 +37,6 @@ from hinge_shapes import outline
 from latch_flex import MODULUS
 
 POISSON = 0.38
-LIMIT = 0.005           # strain across the layers, for as long as a socket is stored: an estimate
 Size = Callable[[np.ndarray], np.ndarray]
 
 
@@ -180,7 +179,7 @@ def solve(points: np.ndarray, t: np.ndarray, thick: float, fixed: Callable[[np.n
 # ---------------------------------------------------------------- the finger
 def drawn(c: FlexCase, s: Seat) -> tuple[CrossSection, CrossSection]:
     """The slot and its finger, with all points of their curves."""
-    return c.room(s.tilt), c.tilted(c.finger.shape, s.tilt)
+    return c.room(s), c.tilted(c.finger.shape, s.tilt)
 
 
 def around(c: FlexCase, s: Seat, top: float | None = None) -> CrossSection:
