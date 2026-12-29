@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | printed: all fingers are free, but hold little. Not all questions are answered yet |
+| Status | printed: all fingers are free, but hold little; the hinge is better, but drags when far open. All questions are answered |
 | Printed version | [`4658eba28c5cbab99d804f006efd155a8462d7a0`](https://github.com/bartMarinissen/ratchet-case/commit/4658eba28c5cbab99d804f006efd155a8462d7a0), where the files are in `case/test-3/`. Checked: it builds the same bottom, lid and latch |
 | Printed | `plate_cylinders.3mf`, in PLA, on an X2D, with 100% infill in the barrels |
 | Model | `test_3.py` |
@@ -29,26 +29,25 @@ The same small case as [test-2](../test-2/README.md), with pockets for the 6, 15
 
 ## Questions
 
-An empty result has not been reported yet.
-
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
 | Are the fingers loose? | Push each one before a socket goes in | 0.08 mm more room than in test-2 | Yes, all of them |
 | Do the sockets stay in upside down? | Turn the case upside down without its lid | The small ones easily, the 15 mm one not | The small ones barely, the 15 mm one not at all |
 | Do they stand straight and firm? | Shake the case sideways | Only the fingers hold them | The 15 mm one is not even held well sideways |
 | Are the higher fingers better? | Compare the 4.5 and the 6 mm socket, which are equally wide and high | Held 3 mm higher up, so the top should move less | No real difference |
-| Do sockets drop in all the way, however they are turned? | Put each one in a few times, turned differently | Nothing to line up with | |
+| Do sockets drop in all the way, however they are turned? | Put each one in a few times, turned differently | Nothing to line up with | Yes |
 | Does the lid turn easily? | Open and close it, without the latch | The points of the cones press at the axis, where that hardly slows it down | Better than test-2, but not as well as test-1, from the other printer. It drags when far open |
-| Is there still no play? | Close the lid and try to shift it | 0.02 mm, if the points print sharp | |
-| Does the lid click on more firmly than in test-1? | Hold it at 30° and press at the hinges | About half more force from the flats | |
-| Do the ears take it? | Take the lid off and on a few times. Look for white marks at the foot of the ears and in the slots | About half more strain from the flats than in test-1 | |
-| Does the rim clear the bottom everywhere? | Close the lid and look along the front and the sides | 0.3 mm all along | |
+| Is there still no play? | Close the lid and try to shift it | 0.02 mm, if the points print sharp | Yes, no play |
+| Does the lid click on more firmly than in test-1? | Hold it at 30° and press at the hinges | About half more force from the flats | Yes |
+| Do the ears take it? | Take the lid off and on a few times. Look for white marks at the foot of the ears and in the slots | About half more strain from the flats than in test-1 | Yes, no white marks |
+| Does the rim clear the bottom everywhere? | Close the lid and look along the front and the sides | 0.3 mm all along | Yes |
 
 ## Observed
 
 - **All fingers are free.** They grip the sockets a lot less than those of test-2, and do almost nothing to the 15 mm socket.
 - **The fingers of test-2 may be stiffer to the touch,** but that is hard to feel.
 - **The hinge drags when the lid is far open.** The barest hint of it starts at 60°, it is at its most around 75 to 80°, and then stays the same until fully open.
+- **No break test** was done on this one.
 
 | Measured, in mm | Nominal | test-2, PLA | test-3, PLA |
 |---|---|---|---|

@@ -4,7 +4,7 @@
 |---|---|
 | Status | printed: the fingers are stuck, so most questions are open |
 | Printed version | [`50576e817758708d99c2b2554e271b1b6e812219`](https://github.com/bartMarinissen/ratchet-case/commit/50576e817758708d99c2b2554e271b1b6e812219), where the files are in `case/test-2/` |
-| Printed | `plate_cylinders.3mf`, in PLA and in PETG, on another printer than test-1 |
+| Printed | `plate_cylinders.3mf`, in PLA and in PETG, on an X2D, another printer than that of test-1 |
 | Model | `test_2.py` |
 
 ![test-2](test.png)
