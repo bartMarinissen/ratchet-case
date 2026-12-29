@@ -24,7 +24,7 @@ Model in `test_3.py`, output in `case/test-3/`. **Printed** in PLA, from commit 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
 | Are the fingers loose? | Push each one before a socket goes in | 0.08 mm more room than in test-2. If the seam sticks out further than that, some still stick | Yes, all of them |
-| Does the lid turn easily? | Open and close it, without the latch | The points still press on the bottom, but at the axis, where that hardly slows it down | |
+| Does the lid turn easily? | Open and close it, without the latch | The points still press on the bottom, but at the axis, where that hardly slows it down | Better than test-2, but not as well as test-1, from the other printer. From about 60° on it drags a lot more |
 | Is there still no play? | Close the lid and try to shift it | 0.02 mm, as before, if the points print sharp | |
 
 The questions of test-2 that need loose fingers are open as well.
@@ -33,7 +33,7 @@ The questions of test-2 that need loose fingers are open as well.
 
 ### test-3: found so far
 
-Not noted yet: which of the two plates was printed, and how the hinge turns.
+Printed from `plate_cylinders.3mf`, with 100% infill in the barrels.
 
 **The slicer was set differently** than for test-2, in four ways at once:
 
@@ -64,7 +64,14 @@ The two compensations should make a hole 0.04 mm wider and the outside 0.04 mm s
 | Stuck up to 5.5 mm above its root | 0.74 N |
 | Stuck up to 8.5 mm above its root | 1.1 N |
 
+The old fingers could be stiffer to the touch, but that is hard to feel.
+
 So stuck fingers can easily have pressed two or three times as hard as these. That also means that **the design itself holds a large socket too weakly.** In test-1, with free fingers, the 14 mm socket only just stayed in upside down, and the 15 mm one is heavier.
+
+- **Upside down without the lid,** the small sockets only just stay in, and the 15 mm one drops out. That one is not even held well sideways.
+- **So the print grips less than the model says,** also in the small pockets. By the model, with the compensations and the friction assumed for test-1, four fingers hold about 40 g. The small sockets weigh about 13 g, estimated from their size, so they should stay in easily. The 15 mm one is about 55 g, too heavy in any case. Perhaps the fingers stick out less than the 0.45 mm of the model: only 0.2 of that presses. Not measured yet. Between two opposite fingers there should be 11.1 mm in the small pockets and 21.4 mm in the large one.
+- **Fingers 3 mm higher make no real difference:** the 4.5 mm socket is held like the 6 mm one.
+- **The drag of the hinge from 60° on is the round of the cones,** as far as the model shows. Up to 30° a flat of the cone faces the ear behind the slot. From there on its round slides under that part of the ear: over 22° of the circle with the lid at 45°, 37° at 60° and 67° at 90°. That part of the hollow is an overhang, so it may have sagged a bit in printing. The closed lid does not touch it.
 
 ## test-2: pockets without plugs
 
