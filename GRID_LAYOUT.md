@@ -107,7 +107,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **The latch** is the long one, `LongLatch` in `latch_catch.py`. [Its test print](HINGE.md#test-print-of-the-latch-alone) works well; `latch.stl` is the same file. The larger case is too low for it and has a shorter one.
 
-**Spring fingers** in every socket pocket keep the sockets from rattling, four in each: [FLEXURE.md](FLEXURE.md). They work well in [a test print](tests/test-1/README.md#2-the-spring-fingers). Sockets go in hex side up, on a flat floor, so they drop in however they are turned. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.2 mm.
+**Spring fingers** in every socket pocket keep the sockets from rattling, four in most and three in four of them: [FLEXURE.md](FLEXURE.md). They work well in [a test print](tests/test-1/README.md#2-the-spring-fingers). Sockets go in hex side up, on a flat floor, so they drop in however they are turned. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.28 mm.
 
 **All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit on the upright edges, 8.1 mm (the outer hinges), and around the top, 6.4 (the extender). Around the underside 4.1 is the most: the slot of a finger in the 1/4 12-point pocket.
 

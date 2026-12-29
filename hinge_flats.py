@@ -57,7 +57,7 @@ class Hinge:
     end_gap: float = 0.15           # outer end of the ears to the lid
     cone_gap: float = 0.0           # cone to hollow, along the axis
     hollow_angle: float = 90
-    cone_angle: float = 89          # sharper than the hollow, so the points touch first
+    cone_angle: float = 88          # sharper than the hollow, so the points touch first
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair

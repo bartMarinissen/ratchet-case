@@ -29,13 +29,13 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 | Both snaps start | 3.2 mm before home, 80% of the radius. In the printed ones the flats started at 3.3 mm and the points at 2.0 |
 | Radial clearance | 0.25 mm |
 | Side clearance | 0.125 mm |
-| Cones | 89° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
+| Cones | 88° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
 | Opening angle | 105° |
 | Rear bevels | even, 52.5° on lid and bottom |
 | Slot angle | 15° forward |
 | Slot width | 2.9 to 3.0 mm: 44° of the ear's outside, 59° of the edge of the hollow |
 | Insertion angle | 30° |
-| Overhang | at most 45° on everything that snaps, bears or holds (45.5° on the round of the 89° cones); bottom printed upright, lid upside down |
+| Overhang | at most 45° on everything that snaps, bears or holds (46° on the round of the 88° cones); bottom printed upright, lid upside down |
 
 ## Break test: the slot moved forward
 
