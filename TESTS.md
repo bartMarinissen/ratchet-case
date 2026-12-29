@@ -19,7 +19,7 @@ Model in `test_3.py`, output in `case/test-3/`. Not printed yet. It is [test-2](
 
 ![Pockets and rim](case/test-3/pockets.png)
 
-**Print** [`plate.3mf`](case/test-3/plate.3mf), or [`plate_cylinders.3mf`](case/test-3/plate_cylinders.3mf) for barrels of solid plastic. In that one, **make both cylinders modifiers first**, as [for test-2](#test-2-pockets-without-plugs), or they fill the hinges. The latch of test-2 fits, and so does its lid or bottom, to compare.
+**Print** [`plate.3mf`](case/test-3/plate.3mf), or [`plate_cylinders.3mf`](case/test-3/plate_cylinders.3mf) for barrels of solid plastic. That one has a cylinder in each barrel of the lid, exactly as large: 7.8 mm wide and 6 mm long, without the cones. Make both modifiers and give them 100% infill, as [for test-2](#test-2-pockets-without-plugs). They are inside the lid, so unlike those of test-2 they cannot fill the hinges. The latch of test-2 fits, and so does its lid or bottom, to compare.
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
