@@ -48,6 +48,7 @@ The same small case as [test-2](../test-2/README.md), with pockets for the 6, 15
 - **The fingers of test-2 may be stiffer to the touch,** but that is hard to feel.
 - **The hinge drags when the lid is far open.** The barest hint of it starts at 60°, it is at its most around 75 to 80°, and then stays the same until fully open.
 - **No break test** was done on this one.
+- **The rim of the lid snakes around the hinges at the back.** It should only run along the very back edge: the hinges close that gap themselves. The earlier tests have this too.
 
 | Measured, in mm | Nominal | test-2, PLA | test-3, PLA |
 |---|---|---|---|
