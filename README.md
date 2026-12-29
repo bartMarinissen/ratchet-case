@@ -58,6 +58,7 @@ An earlier stage: only the voids of the tools, for a plain rectangular case.
 - `full_case.py` builds the whole case, `full_case_draw.py` draws it.
 - `grid_layout.py` plans a smaller layout, 2 × 6 gridfinity cells; `grid_case.py` builds the case from it; [GRID_LAYOUT.md](GRID_LAYOUT.md) describes both.
 - `flexure.py` has the spring fingers in the pockets of that case, which keep the sockets from rattling; [FLEXURE.md](FLEXURE.md) describes them. `flexure.csv` has their places, and `flexure_stress.py` calculates the stress in them.
+- `tests/` has a folder for every numbered test print, with its notes and the files to print. [tests/README.md](tests/README.md) describes the procedure.
 - `hinge_layout.py` plans that layout in 2D for any hinge and clasp size, and writes `hinge_layout.png` and `hinge_layout.csv` (positions).
 
 ## Run
@@ -98,7 +99,7 @@ The plan view and the finger cutout are those of the negative model, `layout.py`
 - The ratchet head's top is level with the top of the shaft; the knob sits on top of it.
 - `CLR` (0.5 mm) is added to void diameters and lengths, never below a surface a tool rests on.
 - `WALL` (2.0 mm) is the minimum material between voids; labels keep `LABEL_GAP` (1.0 mm). `layout.py` reports any pair closer than this.
-- Sockets stand drive-end up on pegs: nominal across-flats, height nominal / 2. 12-point pegs are two hexes 30° apart.
+- In the cases, sockets stand hex side up on a flat floor. The negative model is older, and still has them drive-end up on pegs: nominal across-flats, height nominal / 2. 12-point pegs are two hexes 30° apart.
 - The ratchet shaft, extender, adapter and disc are true cylinders.
 
 ## Hinge
@@ -117,7 +118,6 @@ uv run hinge_ideas.py                               # narrower slot, off-centre 
 uv run hinge_picks.py                               # versions that open to 105 degrees, checked and drawn
 uv run hinge_one_flat.py                            # study: one flat on each cone, three test pairs
 uv run hinge_one_flat_draw.py                       # picture of them next to the current hinge
-uv run hinge_pull_test.py                           # test 4: what one closed hinge holds, results in TEST_4.md
 ```
 
 The second option sticks out behind the case and opens to 180° or more. `axis_out` is how far its axis lies behind the rear wall, in mm.
@@ -137,8 +137,6 @@ uv run latch_test.py draw                           # picture of it
 uv run latch_test.py options                        # latches with other prongs, for the same bottom and lid
 uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts
 uv run --all-groups hinge_latch_test.py draw        # picture of it
-uv run --all-groups next_test.py                    # the next test print, see NEXT_TEST.md: three parts
-uv run --all-groups next_test.py draw               # pictures of it
 ```
 
-Output goes to `case/hinge_test_flats/`, `case/hinge_test_one_flat/`, `case/hinge_test_pull/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/` and `case/next_test/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_one_flat/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, and `case/hinge_latch_test/`, and that of the numbered tests to `tests/test-1/` and so on. To keep a setting, change its default in `Hinge`.

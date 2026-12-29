@@ -5,7 +5,7 @@
 The case gets a snap-in lid hinge of two printed parts, with no pins or screws. An earlier version of the flush hinge was printed and [broken on purpose](#break-test-the-slot-moved-forward); version L is the answer to that. It was printed and broken as well, and its slots held. There are two designs, and a study:
 
 - **Flush hinge, version L: the one to use.** Nothing sticks out, and the lid opens to 105°. Everything below is about this one, unless it says otherwise. Model: `hinge_flats.py`.
-- **[One flat on each cone](#study-one-flat-on-each-cone): a study** with more of the ear on top of the cone. One version was printed, for [test 4](TEST_4.md): closed, it holds about as much as version L, in PLA. Model: `hinge_one_flat.py`.
+- **[One flat on each cone](#study-one-flat-on-each-cone): a study** with more of the ear on top of the cone. One version was printed, for [test-4](tests/test-4/README.md): closed, it holds about as much as version L, in PLA. Model: `hinge_one_flat.py`.
 - **[Hinge that sticks out behind](#second-option-a-hinge-that-sticks-out-behind): the second option**, for when the lid has to open to 180° or more. It sticks out 4 mm or more. Model: `hinge_behind.py`.
 
 ## How it works
@@ -25,8 +25,9 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 | Diameter | 8 mm |
 | Rim (ring of ear around the cone) | 0.9 mm |
 | Ears | closed, fully round at the back |
-| Snap of the flats | 0.2 mm, both sides together |
+| Snap of the flats | 0.3 mm, both sides together |
 | Snap of the points | 0.1 mm, both together |
+| Both snaps start | 3.2 mm before home, 80% of the radius. In the printed ones the flats started at 3.3 mm and the points at 2.0 |
 | Radial clearance | 0.25 mm |
 | Side clearance | 0.125 mm |
 | Cones | 89° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
@@ -44,7 +45,8 @@ Of all ways to force the hinge, opening the lid too far is the weakest. In the v
 **Result: it worked.** Version L was printed and tested:
 
 - **Opened too far on purpose,** the barrels that hold the cones snapped, the lid's knuckles, and not the slots. So the part that was made stronger is no longer the weakest. To make the hinge stronger still, the knuckle is next.
-- **Pulled straight up while closed,** it held fine. That was the open question, because this version gives up hold there. Measured since: [19 kg on one hinge](TEST_4.md), in PLA.
+- **With 100% infill in and around the barrels,** as in [test-2](tests/test-2/README.md#observed), it broke outside of the hinge, in PETG and in PLA: along the layer lines where that infill ended.
+- **Pulled straight up while closed,** it held fine. That was the open question, because this version gives up hold there. Measured since: [19 kg on one hinge](tests/test-4/README.md), in PLA.
 - **Everything else** worked fine too.
 
 Why the corners broke, and what version L does about it:
@@ -103,7 +105,7 @@ The stresses are calculated with 3D finite elements, for solid material without 
 
 ### First comparison, even bevels
 
-*Hold* is how far an ear has to open before the cone gets out by the easiest route. It compares versions and is not a force. *Overhang* is that of the flats when the lid is printed upside down.
+*Hold* is how far an ear has to open before the cone gets out by the easiest route. It compares versions and is not a force. The holds on this page were calculated in coarse steps, and are up to about 0.15 mm too low: with finer ones, version L has 1.1 mm closed, not 1.0. *Overhang* is that of the flats when the lid is printed upside down.
 
 | slot angle | insertion angle | opening angle | overhang | hold closed | hold fully open |
 |---|---|---|---|---|---|
@@ -155,12 +157,12 @@ Both pass every check and need no notches. The 0.21 mm of G is a glimpse through
 | `hinge_c_ears.py`: open C-shaped ears, nine variants from `hinge_variants.py` | yes | all snapped, but the ears printed badly and looked bad |
 | Closed 9 mm ears, slot straight up, lid in at 45° (`six_pairs.stl`) | no result yet | replaced by the 8 mm version |
 | `hinge_flats.py` with the slot 10° backward and uneven bevels | yes | forced past its stop, the slots' rear corners broke |
-| `hinge_flats.py`, version L: slot 15° forward, the current design | yes | forced past its stop, the barrels that hold the cones snapped; the slots held. Fine otherwise, also when pulled straight up while closed. On its own, closed: [held 19 kg in PLA, an ear broke at 20.5](TEST_4.md) |
-| `hinge_one_flat.py`: slot 42° forward, lid in at 30°, opens 115° | yes, one hinge on its own | closed: [held 18 kg in PLA, slipped out whole at 19](TEST_4.md) |
+| `hinge_flats.py`, version L: slot 15° forward, the current design | yes | forced past its stop, the barrels that hold the cones snapped; the slots held. Fine otherwise, also when pulled straight up while closed. On its own, closed: [held 19 kg in PLA, an ear broke at 20.5](tests/test-4/README.md) |
+| `hinge_one_flat.py`: slot 42° forward, lid in at 30°, opens 115° | yes, one hinge on its own | closed: [held 18 kg in PLA, slipped out whole at 19](tests/test-4/README.md) |
 
 ## Study: one flat on each cone
 
-Model in `hinge_one_flat.py`, output in `case/hinge_test_one_flat/`. **The versions below are not printed.** One that goes in at 30° was, for [test 4](TEST_4.md). Version L above is still what the cases have.
+Model in `hinge_one_flat.py`, output in `case/hinge_test_one_flat/`. **The versions below are not printed.** One that goes in at 30° was, for [test-4](tests/test-4/README.md). Version L above is still what the cases have.
 
 The aim is as much of the ear on top of the cone as possible, against pulling the lid up or opening it too far. The slot runs from the cone's one flat, low and in front, to where it touches the hollow, high and at the rear.
 
@@ -415,7 +417,9 @@ About the test pieces:
 
 ## Next
 
-1. Done: [the test print](NEXT_TEST.md) with these hinges, the latch and the spring fingers in one small case. It works well.
-2. Now print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch and the spring fingers, but the plugs in its bottom will still change. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
+1. Done: [the test print](tests/test-1/README.md) with these hinges, the latch and the spring fingers in one small case. It works well.
+2. Done: [test-2](tests/test-2/README.md), with 0.3 mm of snap at the flats instead of 0.2, and [test-3](tests/test-3/README.md), with cones of 88°. In test-3 the hinge turns more easily, but drags when the lid is far open. What to do about that is still open.
+3. Done: [test-4](tests/test-4/README.md), one closed hinge pulled straight up, in PLA. Two flats and one flat held about the same. In PETG it is still to be done.
+4. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch and the spring fingers, but its bottom and lid will still change after that test. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
 
 The commands are in the [README](README.md#hinge).

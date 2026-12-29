@@ -46,10 +46,10 @@ class Hinge:
     insertion_angle: float = 30     # lid angle at which the cones fit the slots
     slot_lean: float = 15           # how far the slots lean forward from straight up; negative: backward
     # Snap
-    flats_overlap: float = 0.2      # squeeze across the flats just before home
-    flats_travel: float = 3.3       # distance from home where that squeeze starts
+    flats_overlap: float = 0.3      # squeeze across the flats just before home
+    flats_travel_share: float = 0.8     # distance from home where that squeeze starts, as a share of the radius
     points_overlap: float = 0.1     # squeeze on the two points just before home
-    points_travel: float = 2.0      # distance from home where that squeeze starts
+    points_travel_share: float = 0.8    # the same for that squeeze
     slot_share: float = 0.4714      # slot width as a share of the hollow's diameter
     # Clearance
     radial_gap: float = 0.25        # around the knuckle and around the ears
@@ -80,6 +80,14 @@ class Hinge:
     def radius(self) -> float:
         """Of the ears. The rear face of the case touches them."""
         return self.diameter / 2
+
+    @property
+    def flats_travel(self) -> float:
+        return self.flats_travel_share * self.radius
+
+    @property
+    def points_travel(self) -> float:
+        return self.points_travel_share * self.radius
 
     @property
     def hollow_r(self) -> float:

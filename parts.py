@@ -32,14 +32,16 @@ def _hex_prism(af: float, h: float) -> Part:
 
 
 # ---------------------------------------------------------------- sockets
-def socket(od: float, nominal: float, points: int, h: float, *, clr: float) -> Part:
-    """Standing socket, drive end up, on a peg matching its nominal nut.
+def socket(od: float, nominal: float, points: int, h: float, *, clr: float, plug: bool = True) -> Part:
+    """Standing socket. With plug: drive end up, on a peg matching its nominal nut. Without: hex side up, on a flat floor.
 
     Pocket: the socket's height plus clr above it.
     Peg: across-flats = nominal (no clearance), height = nominal / 2.
     12-point peg is two hexes 30 deg apart.
     """
     pocket = Cylinder((od + clr) / 2, h + clr, align=BOTTOM)
+    if not plug:
+        return pocket
     peg_h = nominal / 2
     peg = _hex_prism(nominal, peg_h)
     if points == 12:

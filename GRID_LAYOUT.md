@@ -107,7 +107,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **The latch** is the long one, `LongLatch` in `latch_catch.py`. [Its test print](HINGE.md#test-print-of-the-latch-alone) works well; `latch.stl` is the same file. The larger case is too low for it and has a shorter one.
 
-**Spring fingers** in every socket pocket keep the sockets from rattling, four in each: [FLEXURE.md](FLEXURE.md). They work well in [a test print](NEXT_TEST.md#2-the-spring-fingers). They grip a socket before it reaches the hexagonal plug on the pocket's floor, so turn it until it drops all the way in. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.2 mm.
+**Spring fingers** in every socket pocket keep the sockets from rattling, four in each: [FLEXURE.md](FLEXURE.md). They work well in [a test print](tests/test-1/README.md#2-the-spring-fingers). Sockets go in hex side up, on a flat floor, so they drop in however they are turned. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.2 mm.
 
 **All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit on the upright edges, 8.1 mm (the outer hinges), and around the top, 6.4 (the extender). Around the underside 4.1 is the most: the slot of a finger in the 1/4 12-point pocket.
 
@@ -118,10 +118,10 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 | | |
 |---|---|
 | Ledge | 1.2 mm wide, 1.7 mm below the bottom's face |
-| Rim | 0.8 mm thick at its end, 0.4 mm from the step in the bottom; from 0.2 mm above the bottom's face it widens at 45° up to the lid's face |
+| Rim | 0.9 mm thick at its end, 0.3 mm from the step in the bottom; from 0.2 mm above the bottom's face it widens at 45° up to the lid's face |
 | Shadow line | 0.5 mm high; the rim lands on the ledge when the lid is pressed down that far |
 
-Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behind. Around the rear corners the line would have to be 5 mm high, or dip, because the lid goes down there when it opens. In the lid, walls remain around the hinges, 0.5 mm above the bottom, and along the rear bevel. That one lies on the bottom, so no gap shows at the back. If it strains the hinges, `back` in `shadow_line.py` opens it.
+Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behind. Around the rear corners the line would have to be 5 mm high, or dip, because the lid goes down there when it opens. In the lid, a wall remains along the rear bevel only. It lies on the bottom, so no gap shows at the back. There is none around the hinges: they close that gap themselves. If it strains the hinges, `back` in `shadow_line.py` opens it.
 
 ![The bottom from above](case/grid/top.png)
 
@@ -142,7 +142,7 @@ Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behin
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
-Not printed yet. The bottom will change once more: the plugs on the pockets' floors are to turn the sockets into line [by themselves](NEXT_TEST.md#found-the-socket-has-to-line-up-with-the-plug). Lid and latch stay as they are.
+Not printed yet. Bottom and lid will still change, after what [test-2](tests/test-2/README.md) and [test-3](tests/test-3/README.md) showed. The latch stays as it is.
 
 ![Sections](case/grid/sections.png)
 

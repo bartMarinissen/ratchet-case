@@ -1,27 +1,31 @@
-# The next test print
+# test-1: latch, spring fingers and hinge
 
-One small case that collects what is on trial, so that it all gets tested in one print. This page says what is tested and how, and keeps the results. Every new test gets a number, a row in the table and a section here.
+| | |
+|---|---|
+| Status | printed, works well, apart from [the plug in the pockets](#found-the-socket-has-to-line-up-with-the-plug) |
+| Printed version | [`241576c71534f35a9a27f9e0fc42a99dfbffc9c6`](https://github.com/bartMarinissen/ratchet-case/commit/241576c71534f35a9a27f9e0fc42a99dfbffc9c6), where the script is still `next_test.py` and its output is in `case/next_test/`. |
+| Model | `test_1.py` |
 
-Model in `next_test.py`, output in `case/next_test/`. **Printed, and it works well,** apart from [the plug in the pockets](#found-the-socket-has-to-line-up-with-the-plug). An empty result was not tested.
+One small case that collects what is on trial, so that it all gets tested in one print. An empty result was not tested.
 
-![The next test print](case/next_test/test.png)
+![test-1](test.png)
 
 | | On trial | Status |
 |---|---|---|
 | 1 | [The new latch, on a real case with hinges](#1-the-new-latch) | works well |
 | 2 | [Spring fingers that keep sockets from rattling](#2-the-spring-fingers) | work well; the plug has to help the socket line up |
-| 3 | [The new hinge, made to survive being opened too far](#3-the-new-hinge) | works well, results in [HINGE.md](HINGE.md#break-test-the-slot-moved-forward) |
+| 3 | [The new hinge, made to survive being opened too far](#3-the-new-hinge) | works well, results in [HINGE.md](../../HINGE.md#break-test-the-slot-moved-forward) |
 
 ## The piece
 
-- A small case of 66 × 40 × 43 mm with two hinges, one latch, pockets for two sockets, and a finger on its left and right side. It is solid otherwise. It is the one of [`hinge_latch_test.py`](HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
-- Only what is on trial differs from that case, and it is set in `next_test.py`.
-- **Print** [`plate.3mf`](case/next_test/plate.3mf). It has all three parts, the way they print: the bottom upright, the lid upside down, the latch on its front. Together they take 66 × 134 mm on the bed. No support, and 3 walls or more: then the fingers are solid. The parts are also there as separate STL files. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
+- A small case of 66 × 40 × 43 mm with two hinges, one latch, pockets for two sockets, and a finger on its left and right side. It is solid otherwise. It is the one of [`hinge_latch_test.py`](../../HINGE.md#test-print-of-hinge-and-latch-together). It follows [the 2 × 6 case](../../GRID_LAYOUT.md#the-case-in-3d): when that changes, this does too.
+- Only what is on trial differs from that case, and it is set in `test_1.py`.
+- **Print** [`plate.3mf`](plate.3mf). It has all three parts, the way they print: the bottom upright, the lid upside down, the latch on its front. Together they take 66 × 134 mm on the bed. No support, and 3 walls or more: then the fingers are solid. The parts are also there as separate STL files. Bottom and latch in PETG: they have the parts that bend. The bottom with a nozzle of 0.4 mm, because the gaps around the fingers are 0.2 mm. `latch.stl` is the same as the one in `case/latch_test/`. Bottom and lid of that test do not fit here.
 - **Put together:** the latch on the loose lid first, swung inward by 45°. Then swing the latch out, or it hits the bottom. Hold the lid open at 30° and press it on at the hinges, 15° forward of straight down. The sockets may be in already.
 
 ## 1. The new latch
 
-What changed and why is in [HINGE.md](HINGE.md#test-print-of-the-latch-alone). In short: straight ear slits, a longer nose that sticks out 0.3 mm, balls that click in 0.4 mm deep, a bevel that springs the latch open, and teeth with some room in their notches. That test holds the lid with pegs. Here it is held by hinges, with the air and the shadow line between the halves, as in the real case.
+What changed and why is in [HINGE.md](../../HINGE.md#test-print-of-the-latch-alone). In short: straight ear slits, a longer nose that sticks out 0.3 mm, balls that click in 0.4 mm deep, a bevel that springs the latch open, and teeth with some room in their notches. That test holds the lid with pegs. Here it is held by hinges, with the air and the shadow line between the halves, as in the real case.
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
@@ -35,7 +39,7 @@ What changed and why is in [HINGE.md](HINGE.md#test-print-of-the-latch-alone). I
 
 ## 2. The spring fingers
 
-In each pocket four fingers stick out of the wall and press on the outside of the socket. What they look like and why is in [FLEXURE.md](FLEXURE.md). The pockets are as deep as those of the real case for 10 and 15 mm. That last one is deeper than the others, and has its fingers tilted.
+In each pocket four fingers stick out of the wall and press on the outside of the socket. What they look like and why is in [FLEXURE.md](../../FLEXURE.md). The pockets are as deep as those of the real case for 10 and 15 mm. That last one is deeper than the others, and has its fingers tilted.
 
 **The sockets are from another set,** so the pockets in this print, and only here, are as wide as those need:
 
@@ -53,9 +57,9 @@ The same finger is also on both sides of the case, where you can get at it. Both
 
 At both places the ledge of the shadow line is interrupted.
 
-![The fingers in the next test print](case/next_test/fingers.png)
+![The fingers in test-1](fingers.png)
 
-![The fingers on the sides](case/next_test/side.png)
+![The fingers on the sides](side.png)
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
@@ -72,13 +76,13 @@ At both places the ledge of the shadow line is interrupted.
 
 ### Found: the socket has to line up with the plug
 
-The fingers grip a socket before it reaches the hexagonal plug on the pocket's floor. If its hole is not in line with the plug, it stops there, and that feels as if it is all the way in. Still open: a plug that turns the socket into line.
+The fingers grip a socket before it reaches the hexagonal plug on the pocket's floor. If its hole is not in line with the plug, it stops there, and that feels as if it is all the way in. So the plugs should go.
 
-It is good, so [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has these fingers now. **If heavy sockets still move,** they need stiffer fingers, or something soft in the lid against moving up and down.
+It is good, so [the 2 × 6 case](../../GRID_LAYOUT.md#the-case-in-3d) has these fingers now. **If heavy sockets still move,** they need stiffer fingers, or something soft in the lid against moving up and down.
 
 ## 3. The new hinge
 
-On the last hinge, opening the lid too far broke the rear corners of the slots. Now the slots lean 15° forward instead of 10° backward, the lid goes on at 30° instead of 55°, and the rear bevels are even. What that does, and what else was considered, is in [HINGE.md](HINGE.md#break-test-the-slot-moved-forward). Unlike the other two, this is already the default, in `hinge_flats.py`, so both cases have it too.
+On the last hinge, opening the lid too far broke the rear corners of the slots. Now the slots lean 15° forward instead of 10° backward, the lid goes on at 30° instead of 55°, and the rear bevels are even. What that does, and what else was considered, is in [HINGE.md](../../HINGE.md#break-test-the-slot-moved-forward). Unlike the other two, this is already the default, in `hinge_flats.py`, so both cases have it too.
 
 **Do the last question at the very end:** it breaks the piece.
 
@@ -99,9 +103,3 @@ This piece has two hinges and another lid, so it shows where it breaks, but not 
 Not on trial here, but it comes along with the case, so worth a look:
 
 - **Air and shadow line:** do the halves only touch at the pads beside the latch? They are shorter here than in the real case, because the piece is only 66 mm long.
-
-## Adding a test
-
-1. Set what is on trial in `NextTest`, in `next_test.py`. Give the piece more `length` or `depth` if it needs room.
-2. Add checks for it in `main`, and a line to the list at the top of the script.
-3. Add a row to the table above, and a section with questions, how to test them and what the model expects.

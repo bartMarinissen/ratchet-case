@@ -1,6 +1,6 @@
-"""Printable coupons to measure what one hinge holds, with nothing else holding the lid.
+"""test-4: coupons to measure what one closed hinge holds, with nothing else holding the lid. See tests/test-4/.
 
-  uv run hinge_pull_test.py      STLs and a picture in case/hinge_test_pull/
+  uv run test_4.py               build, check and export to tests/test-4/, with a picture of how to hang it
 
 Hang the bottom from a cord through its hole, hang weights from the hole in the lid. Both holes lie 1 mm behind the
 hinge's axis, so the weight keeps the lid shut instead of levering it open.
@@ -23,7 +23,7 @@ from hinge_flats import Check, Hinge, show
 from hinge_one_flat import OneFlat
 from hinge_shapes import along_x, both, box, export, go, rod, turn
 
-OUT = Path("case/hinge_test_pull")
+OUT = Path(__file__).parent / "tests" / "test-4"
 VERSIONS: dict[str, Hinge] = {
     "existing": Hinge(),
     "one_flat": OneFlat(slot_lean=42, insertion_angle=30, open_angle=115),

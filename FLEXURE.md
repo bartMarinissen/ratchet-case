@@ -11,7 +11,7 @@ uv run --all-groups grid_case.py draw     # pictures of the case, and fingers.pn
 uv run --all-groups flexure_stress.py     # stress in the fingers by finite elements, writes stress.png
 ```
 
-Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. This case is not printed yet, but the same fingers [work well in a test print](NEXT_TEST.md#2-the-spring-fingers).
+Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. This case is not printed yet, but the same fingers [work well in a test print](tests/test-1/README.md#2-the-spring-fingers).
 
 ## Intent
 
@@ -30,7 +30,7 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Height | 21 mm, 6.65 of it above the floor |
 | Contact | 5.3 mm above the floor, 7.7 below the bottom's face |
 | Sticks out of the pocket's wall | 0.45 mm: 0.25 of room around the socket and 0.2 of push |
-| Gap | 0.2 mm; 0.5 behind and above, so it can be pushed flush with the wall |
+| Gap | 0.2 mm, in which they got [stuck on one printer](tests/test-2/README.md#observed); 0.5 behind and above, so it can be pushed flush with the wall |
 | Fillets at the root | 0.8 mm. The slot is wider there, with a ceiling of 45° |
 | Slot past the pocket's wall | 1.72 mm at most |
 | Slot's roof | 5.7 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
@@ -46,6 +46,8 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Most on the stretched side, at the fillet | 2.3 MPa, 0.11 % | 5.1 MPa, 0.26 % |
 | Most on the pressed side, at the fillet | 2.6 MPa, 0.13 % | 5.8 MPa, 0.29 % |
 | Left behind the finger | | 0.02 mm |
+
+That force turned out [too little for a large socket](tests/test-3/README.md#concluded) in test-3.
 
 `flexure_stress.py` calculates this by finite elements in the plane of the side view: the finger with its fillets and the case around its root, linear, with 2000 MPa for printed PETG and the socket as a force on one point. It first checks itself on a straight beam (within 0.5 % of the textbook) and with smaller triangles (within 1 %). `flexure.py` has a quicker check of the finger as a beam, without fillets: 0.49 N and the same strain.
 
@@ -73,11 +75,12 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **The plug in the pockets:** the fingers grip a socket before it reaches the plug, so [one that is not in line with it](NEXT_TEST.md#found-the-socket-has-to-line-up-with-the-plug) feels as if it is all the way in.
 - **Heavy sockets:** the 14 mm one in the test, about 40 g, only just stays in upside down.
 - **The force** was not measured: stiffness of a print can differ a lot from the 2000 MPa. It felt about right.
 
-Answered by [the test print](NEXT_TEST.md#2-the-spring-fingers), with pockets as deep as those of 10 and 15 mm: gaps of 0.2 mm stay open, the slots' roofs come out clean, sockets do not rattle sideways, and the fingers are fine after 50 times in and out.
+Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
+
+Answered by [the test print](tests/test-1/README.md#2-the-spring-fingers), with pockets as deep as those of 10 and 15 mm: gaps of 0.2 mm stay open, the slots' roofs come out clean, sockets do not rattle sideways, and the fingers are fine after 50 times in and out.
 
 ## What was compared
 
