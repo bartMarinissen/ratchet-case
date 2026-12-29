@@ -12,14 +12,18 @@
 - **Model:** a clean rounding does not reach it: a radius of 0.2 mm fills only 0.016 mm of so wide a corner. A blob or a layer step of 0.07 mm does.
 - **Model, drag:** with a blob on the side that faced the bed there is little drag up to 30°, and it rises from about 45° until fully open. With one all round, the lid drags about as much closed. So it fits partly, like the two suspects below.
 
-**The change:** `crease=0.15` in `Hinge`. The cone stops widening 0.15 mm below its full radius, 0.03 mm past the ear's face.
+**The change:** `crease=0.125` in `Hinge`: a round groove at the foot of the cone, around the ear's edge.
 
 | | Before | After |
 |---|---|---|
 | Room at the ear's edge | 0.07 mm | 0.125 mm |
 | Snap of the flats, hold closed and open, play in the model | | same |
-| Cone where it joins the barrel | | 5% less area, 11% less stiff against bending, over 0.16 mm |
-| Overhang | 46° | a level strip 0.16 mm long around the cone's foot. `grid_case.py` now warns about it twice |
+| Highest stress in the crease, for the same push on the cone | | 4 to 18% lower, if the old crease prints with a radius of 0.1 or 0.05 mm |
+| Overhang | 46° | up to level in a strip of about 0.15 mm around the cone's foot. `grid_case.py` warns about 0.9 mm² |
+
+- **Why round:** a first version cut a square step there. That sharp corner raised the highest stress by 6 to 11%, just where the barrels snapped in test-1.
+- **Stronger still, not chosen:** a rounding of 0.3 mm in the crease and a chamfer of 0.15 mm on the ear's edge instead. Stress in the crease 26 to 37% lower, hold closed 1.09 mm instead of 1.14. It needs a new bottom too.
+- **How the stress was calculated:** 2D finite elements, a cut lengthwise through cone and barrel. It compares shapes, and says nothing about layers.
 
 It is off by default and set in `grid_case.py`, so the latch does not get it. `case/grid/lid.stl` is still the old one. The rear edges, suspect 1, are unchanged.
 
@@ -27,7 +31,8 @@ It is off by default and set in `grid_case.py`, so the latch does not get it. `c
 
 ### 1. The rear edges of lid and bottom
 
-![Rear edges](case/hinge_drag/edges.png)
+![Where they are, and what a trim does](case/hinge_drag/edges_3d.png)
+![The same, cut square to the edge](case/hinge_drag/edges.png)
 
 - **Fact, from the printed files:** beside the hinges, the edges of lid and bottom both end exactly on the axis. They touch at every angle, with 0.00 mm of room, along about 32 mm in test-3 and 200 mm in the 2 x 6 case. The checks only look for overlap, so they pass it.
 - **Model:** printed in layers of 0.2 mm, each edge sticks out by up to 0.08 mm. Then they push the lid up and to the rear, against the ears: 0 to 0.06 mm at 60°, up to 0.09 near the end. That depends on how round the edges print.
@@ -51,7 +56,7 @@ It is off by default and set in `grid_case.py`, so the latch does not get it. `c
 
 ![Options](case/hinge_drag/options.png)
 
-| | Now | A. Edges 0.2 mm off | B. Cone 0.1 mm off, in the slot | C. Ear 0.1 to 0.15 mm off, behind the slot | D. Cones of 87° |
+| | Now | A. Edges 0.4 mm off | B. Cone 0.1 mm off, in the slot | C. Ear 0.1 to 0.15 mm off, behind the slot | D. Cones of 87° |
 |---|---|---|---|---|---|
 | Drag far open, if it is the edges | | gone | little change | little change | little change |
 | Drag far open, if the cones sag | | no change | 60 to 95% less | 0 to 10% less; 80% if only the wide part of the cone sags | 35 to 80% less |
@@ -64,6 +69,7 @@ It is off by default and set in `grid_case.py`, so the latch does not get it. `c
 | Overhang of the flats / round of the cones | 45 / 46° | same | same | same | 45 / 46.5° |
 | New parts | | lid and bottom | lid | bottom | lid |
 
+- **A was 0.2 mm at first, as drawn.** That is too little: in printed layers it leaves about 0.03 mm of room. With 0.4 mm it is 0.10 to 0.18 mm from 30 to 75°, and 0.03 at 90°, where the bevels close in on each other anyway. The halves then rest on 1.1 mm along the rear, not 1.5.
 - **B does well partly by construction:** it takes material off exactly where the model lets the cone sag.
 - **B and C need a gentle ramp** at the end, so that no step runs under the ear.
 - **C does less than hoped:** nearer the axis cone and ear still touch, and a sagging cone still drags there.

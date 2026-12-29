@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
-from manifold3d import Manifold
+from manifold3d import CrossSection, Manifold
 
 from hinge_shapes import across_slot, along_x, both, box, export, go, mesh, rod, turn
 
@@ -58,7 +58,7 @@ class Hinge:
     cone_gap: float = 0.0           # cone to hollow, along the axis
     hollow_angle: float = 90
     cone_angle: float = 88          # sharper than the hollow, so the points touch first
-    crease: float = 0.0             # the cone stops widening this much short of its base: room for a crease that prints thick
+    crease: float = 0.0             # radius of a round groove at the foot of the cone: room for the edge of the ear
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair
@@ -187,9 +187,9 @@ class Hinge:
         lead, trail = self.half_flats(-far), self.half_flats(far)
         flats = across_slot([(-far, -lead), (far, -trail), (far, trail), (-far, lead)], -20, 20, self.way_out)
         whole = self.cone(self.cone_r).trim_by_plane((1, 0, 0), self.x_knuckle - 0.01)
-        if self.crease:
-            r = self.cone_r - self.crease
-            whole ^= Manifold.cylinder(20, r, r, 360).rotate((0, 90, 0))
+        if self.crease:     # around the edge of the ear; round, because a sharp corner there would weaken the cone
+            edge = (self.hollow_r - self.side_gap + self.cone_gap, self.x_ear)
+            whole -= CrossSection.circle(self.crease, 64).translate(edge).revolve(360).rotate((0, 90, 0))
         return both(turn(whole ^ flats, -self.insertion_angle))
 
     @property
