@@ -1,6 +1,6 @@
-"""test-3: test-2 again, with fingers that come loose and a hinge that turns more easily. See TESTS.md.
+"""test-3: test-2 again, with fingers that come loose and a hinge that turns more easily. See tests/test-3/.
 
-  uv run --all-groups test_3.py                    build, check and export to case/test-3/; plate.3mf has all parts
+  uv run --all-groups test_3.py                    build, check and export to tests/test-3/; plate.3mf has all parts
   uv run --all-groups test_3.py draw               pictures of it: test.png and pockets.png
 
 What differs from test_2.py is on trial, and is set here:
@@ -27,7 +27,7 @@ from hinge_shapes import rod
 from test_1 import plate, putting_on
 from test_2 import Test2, as_real, pocket_picture
 
-OUT = Path(__file__).parent / "case" / "test-3"
+OUT = Path(__file__).parent / "tests" / "test-3"
 
 
 @dataclass(frozen=True)

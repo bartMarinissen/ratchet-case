@@ -1,6 +1,6 @@
-"""test-2: test print of pockets without hexagonal plugs. See TESTS.md.
+"""test-2: test print of pockets without hexagonal plugs. See tests/test-2/.
 
-  uv run --all-groups test_2.py                    build, check and export to case/test-2/; plate.3mf has all parts
+  uv run --all-groups test_2.py                    build, check and export to tests/test-2/; plate.3mf has all parts
   uv run --all-groups test_2.py snap=0.4 rim=1.0   the same with another snap of the hinges' flats, or rim of the lid
   uv run --all-groups test_2.py draw               pictures of it: test.png and pockets.png
 
@@ -32,7 +32,7 @@ from hinge_shapes import rod
 from test_1 import plate, putting_on
 from shadow_line import ShadowLine
 
-OUT = Path(__file__).parent / "case" / "test-2"
+OUT = Path(__file__).parent / "tests" / "test-2"
 
 
 @dataclass(frozen=True)

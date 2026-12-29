@@ -58,6 +58,7 @@ An earlier stage: only the voids of the tools, for a plain rectangular case.
 - `full_case.py` builds the whole case, `full_case_draw.py` draws it.
 - `grid_layout.py` plans a smaller layout, 2 × 6 gridfinity cells; `grid_case.py` builds the case from it; [GRID_LAYOUT.md](GRID_LAYOUT.md) describes both.
 - `flexure.py` has the spring fingers in the pockets of that case, which keep the sockets from rattling; [FLEXURE.md](FLEXURE.md) describes them. `flexure.csv` has their places, and `flexure_stress.py` calculates the stress in them.
+- `tests/` has a folder for every numbered test print, with its notes and the files to print. [tests/README.md](tests/README.md) describes the procedure.
 - `hinge_layout.py` plans that layout in 2D for any hinge and clasp size, and writes `hinge_layout.png` and `hinge_layout.csv` (positions).
 
 ## Run
@@ -134,12 +135,12 @@ uv run latch_test.py draw                           # picture of it
 uv run latch_test.py options                        # latches with other prongs, for the same bottom and lid
 uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts
 uv run --all-groups hinge_latch_test.py draw        # picture of it
-uv run --all-groups test_1.py                       # test-1: latch, spring fingers and hinge in one print, see TESTS.md: three parts
+uv run --all-groups test_1.py                       # test-1: latch, spring fingers and hinge in one print: three parts
 uv run --all-groups test_1.py draw                  # pictures of it
-uv run --all-groups test_2.py                       # test-2: test print of pockets without plugs, see TESTS.md: three parts
+uv run --all-groups test_2.py                       # test-2: pockets without plugs: three parts
 uv run --all-groups test_2.py draw                  # pictures of it
 uv run --all-groups test_3.py                       # test-3: the same with looser fingers and sharper cones in the hinges
 uv run --all-groups test_3.py draw                  # pictures of it
 ```
 
-Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/`, `case/test-1/` and `case/test-2/`. To keep a setting, change its default in `Hinge`.
+Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, and `case/hinge_latch_test/`, and that of the numbered tests to `tests/test-1/` and so on. To keep a setting, change its default in `Hinge`.

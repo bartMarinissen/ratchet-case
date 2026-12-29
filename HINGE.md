@@ -44,7 +44,7 @@ Of all ways to force the hinge, opening the lid too far is the weakest. In the v
 **Result: it worked.** Version L was printed and tested:
 
 - **Opened too far on purpose,** the barrels that hold the cones snapped, the lid's knuckles, and not the slots. So the part that was made stronger is no longer the weakest. To make the hinge stronger still, the knuckle is next.
-- **With 100% infill in and around the barrels,** as in [test-2](TESTS.md#found-so-far), it broke outside of the hinge, in PETG and in PLA: along the layer lines where that infill ended.
+- **With 100% infill in and around the barrels,** as in [test-2](tests/test-2/README.md#observed), it broke outside of the hinge, in PETG and in PLA: along the layer lines where that infill ended.
 - **Pulled straight up while closed,** it held fine. That was the open question, because this version gives up hold there.
 - **Everything else** worked fine too.
 
@@ -374,8 +374,8 @@ About the test pieces:
 
 ## Next
 
-1. Done: [the test print](TESTS.md) with these hinges, the latch and the spring fingers in one small case. It works well.
-2. Now [test-2](TESTS.md#test-2-pockets-without-plugs), with 0.3 mm of snap at the flats instead of 0.2.
+1. Done: [the test print](tests/test-1/README.md) with these hinges, the latch and the spring fingers in one small case. It works well.
+2. Done: [test-2](tests/test-2/README.md), with 0.3 mm of snap at the flats instead of 0.2, and [test-3](tests/test-3/README.md), with cones of 88°. In test-3 the hinge turns more easily, but drags when the lid is far open. What to do about that is still open.
 3. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch and the spring fingers, but its bottom and lid will still change after that test. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
 
 The commands are in the [README](README.md#hinge).
