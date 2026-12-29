@@ -2,7 +2,7 @@
 
 | | On trial | Status | Printed version |
 |---|---|---|---|
-| [test-3](#test-3-looser-fingers-and-sharper-cones) | More room around the fingers, sharper cones in the hinges | to print now | recorded once the results are in |
+| [test-3](#test-3-looser-fingers-and-sharper-cones) | More room around the fingers, sharper cones in the hinges | printed in PLA: all fingers are free, but hold little | [`4658eba`](https://github.com/bartMarinissen/ratchet-case/commit/4658eba28c5cbab99d804f006efd155a8462d7a0) |
 | [test-2](#test-2-pockets-without-plugs) | Pockets without plugs, a firmer hinge, a thicker rim, higher fingers | printed, first results: the fingers are stuck | [`50576e8`](https://github.com/bartMarinissen/ratchet-case/commit/50576e817758708d99c2b2554e271b1b6e812219) |
 | [test-1](#test-1) | The latch, the spring fingers, the new hinge | printed, works well | [`241576c`](https://github.com/bartMarinissen/ratchet-case/commit/241576c71534f35a9a27f9e0fc42a99dfbffc9c6) |
 
@@ -10,7 +10,7 @@
 
 ## test-3: looser fingers and sharper cones
 
-Model in `test_3.py`, output in `case/test-3/`. Not printed yet. It is [test-2](#test-2-pockets-without-plugs) again, on the same latch, with two changes:
+Model in `test_3.py`, output in `case/test-3/`. **Printed** in PLA, from commit `4658eba28c5cbab99d804f006efd155a8462d7a0`: [found so far](#test-3-found-so-far). It is [test-2](#test-2-pockets-without-plugs) again, on the same latch, with two changes:
 
 | | Was | Now | Set by |
 |---|---|---|---|
@@ -23,13 +23,48 @@ Model in `test_3.py`, output in `case/test-3/`. Not printed yet. It is [test-2](
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
-| Are the fingers loose? | Push each one before a socket goes in | 0.08 mm more room than in test-2. If the seam sticks out further than that, some still stick | |
+| Are the fingers loose? | Push each one before a socket goes in | 0.08 mm more room than in test-2. If the seam sticks out further than that, some still stick | Yes, all of them |
 | Does the lid turn easily? | Open and close it, without the latch | The points still press on the bottom, but at the axis, where that hardly slows it down | |
 | Is there still no play? | Close the lid and try to shift it | 0.02 mm, as before, if the points print sharp | |
 
 The questions of test-2 that need loose fingers are open as well.
 
 **The 2 × 6 case has this gap already,** in its scripts and in `flexure.csv`, but its files are not built again until the test is good. All pockets keep four fingers, [in slightly other places](FLEXURE.md#places). At the feet of eight pairs of them a hole joins the slots. That is not in this test.
+
+### test-3: found so far
+
+Not noted yet: which of the two plates was printed, and how the hinge turns.
+
+**The slicer was set differently** than for test-2, in four ways at once:
+
+- arc fitting on, although the printer is an X2D
+- smoothing in the height (z) off
+- X-Y hole compensation 0.02 mm
+- X-Y contour compensation -0.02 mm
+
+**Measured,** in mm:
+
+| | Nominal | test-2, PLA | test-3, PLA |
+|---|---|---|---|
+| Pocket for 15 mm, diameter | 22.3 | 22.2 | 22.3 |
+| Pockets for 6 and 4.5 mm, diameter | 12.0 | 11.8 | 11.8 and 11.84 |
+| Outside of the bottom, left to right | 66.0 | 65.9 | 65.85 |
+| Outside of the bottom, front to back | 42.0 | 41.95 | 41.92 |
+
+The two compensations should make a hole 0.04 mm wider and the outside 0.04 mm smaller. The outside did that. The pockets changed by 0 to 0.1 mm, which is about what a caliper can tell.
+
+- **All fingers are free.** Both the model and the slicer settings changed, so this does not tell which of them did it. Together they make the gap about 0.32 mm in front and at the sides, instead of 0.2.
+- **They grip the sockets a lot less than those of test-2,** and do almost nothing to the 15 mm socket.
+- **Suspected: in test-2 most fingers were stuck somewhere down in their slot.** Then only the part above that bends, which is stiffer. Not checked on the print, but it fits the model, for the pocket for 6 mm at 0.2 mm of push:
+
+| Finger | Force |
+|---|---|
+| Free, as designed | 0.46 N |
+| Free, with the two compensations: 0.04 mm thinner, and 0.02 mm less push | 0.38 N |
+| Stuck up to 5.5 mm above its root | 0.74 N |
+| Stuck up to 8.5 mm above its root | 1.1 N |
+
+So stuck fingers can easily have pressed two or three times as hard as these. That also means that **the design itself holds a large socket too weakly.** In test-1, with free fingers, the 14 mm socket only just stayed in upside down, and the 15 mm one is heavier.
 
 ## test-2: pockets without plugs
 
@@ -201,7 +236,7 @@ Not on trial here, but it comes along with the case, so worth a look:
 
 ## Adding a test
 
-1. Until test-3 is printed, set what is on trial in `Test3`, in `test_3.py`. After that, start a `test_4.py` like it, with its output in `case/test-4/`: printed tests stay as they were. Give the piece more `length` or `depth` if it needs room.
+1. Start a `test_4.py` like `test_3.py`, with its output in `case/test-4/`: printed tests stay as they were. Give the piece more `length` or `depth` if it needs room.
 2. Add checks for it in `main`, and a line to the list at the top of the script.
 3. Add a row to the table above, and a section with questions, how to test them and what the model expects.
 4. Leave its *Printed version* open until the results are in.

@@ -47,6 +47,8 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Most on the pressed side, at the fillet | 2.6 MPa, 0.13 % | 5.8 MPa, 0.29 % |
 | Left behind the finger | | 0.02 mm |
 
+That force turned out [too little for a large socket](TESTS.md#test-3-found-so-far) in test-3.
+
 `flexure_stress.py` calculates this by finite elements in the plane of the side view: the finger with its fillets and the case around its root, linear, with 2000 MPa for printed PETG and the socket as a force on one point. It first checks itself on a straight beam (within 0.5 % of the textbook) and with smaller triangles (within 1 %). `flexure.py` has a quicker check of the finger as a beam, without fillets: 0.49 N and the same strain.
 
 The stretched side is pulled apart across the layers. The limit of 0.5 % in the checks is an estimate, not a measurement.
