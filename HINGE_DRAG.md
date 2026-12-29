@@ -45,7 +45,7 @@ What could cause it. The hinge's axis lies flat when printed, so heights come fr
 - **Hollow too narrow:** tight inside curves tend to print small, because the plastic gets pulled inward. The compensation of test-3 works against this.
 - **Not the cause:** the files, where both are round, and shrinkage: 0.2% of 6 mm is 0.01 mm.
 
-**Being tested:** [test-5](tests/test-5/README.md) has eleven pairs to tell the causes apart, this one, the crease, a sagging underside, cones that are too tight, and damage from clicking on.
+**Being tested:** [test-5](tests/test-5/README.md) has fourteen pairs to tell the causes apart, this one, the crease, a sagging underside, cones that are too tight, and damage from clicking on.
 
 What would help, if this is it (drag far open, in the model):
 

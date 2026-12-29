@@ -20,11 +20,11 @@ from manifold3d import Manifold
 from full_case_draw import BOX, render
 from hinge_draw import LID
 from hinge_flats import Check, Hinge, check, flats_blocked, show
-from hinge_shapes import both, rod, turn
+from hinge_shapes import turn
 
 OUT = Path(__file__).parent / "tests" / "test-5"
-COLUMNS, SPACE = 6, 5.0
-DOT, PITCH, SUNK, ROW = 1.7, 2.6, 0.6, 6       # the dots: size, distance, depth, and how many go in a row
+COLUMNS, SPACE = 7, 5.0
+DOT, PITCH, SUNK, ROW = 1.7, 2.5, 0.6, 7       # the dots: size, distance, depth, and how many go in a row
 
 
 @dataclass(frozen=True)
@@ -37,14 +37,14 @@ class Pair(Hinge):
         return -10.0
 
     def marked(self, m: Manifold, number: int, z: float) -> Manifold:
-        """As many dots as the number. Beside the hinge the rear edges stay clear of each other: they are not on trial."""
+        """As many dots as the number."""
         rows = [ROW, number - ROW] if number > ROW else [number]
         for k, count in enumerate(rows):
             up = z + ((len(rows) - 1) / 2 - k) * PITCH
             for i in range(count):
                 dot = Manifold.cylinder(1 + SUNK, DOT / 2, DOT / 2, 48).rotate((-90, 0, 0))
                 m -= dot.translate(((i - (count - 1) / 2) * PITCH, self.front - 1, up))
-        return m - both(rod(0.5, self.x_end + self.end_gap, self.x_end + 9))
+        return m
 
     def halves(self, number: int) -> tuple[Manifold, Manifold]:
         return self.marked(self.bottom, number, -3.8), self.marked(self.lid, number, 4.0)
@@ -62,6 +62,9 @@ PAIRS: dict[int, Pair] = {
     9: Pair(cone_flat=0.05, hollow_wide=0.05),
     10: Pair(cone_under=0.1),
     11: Pair(cone_flat=0.1),
+    12: Pair(flats_overlap=0.4),
+    13: Pair(points_overlap=0),
+    14: Pair(flats_overlap=0.1),
 }
 
 
