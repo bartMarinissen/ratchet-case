@@ -63,7 +63,7 @@ class GridCase(flexure.FlexCase):
     finger_chamfer: float = 1.0
     finger_round: float = 2.0       # radius of the finger cutout's front and rear rims
     adapter_up: float = 6.0         # how far the adapter's void reaches above the parting plane
-    hinge: Hinge = Hinge(crease=0.125)      # set here, or the latch would get it too
+    hinge: Hinge = Hinge(crease=0.125, ear_round=0.3)      # set here, or the latch would get it too
     grid: GridPlan = GridPlan()
     shadow: ShadowLine = ShadowLine()
     latch: CatchLatch = field(default_factory=lambda: LongLatch(lid_height=13))

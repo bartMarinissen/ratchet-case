@@ -59,6 +59,7 @@ class Hinge:
     hollow_angle: float = 90
     cone_angle: float = 88          # sharper than the hollow, so the points touch first
     crease: float = 0.0             # radius of a round groove at the foot of the cone: room for the edge of the ear
+    ear_round: float = 0.0          # radius of the ear's edge around the hollow, next to that groove
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair
@@ -178,7 +179,19 @@ class Hinge:
         r, x0, x1, c = self.radius, self.x_ear, self.x_end, self.ear_chamfer
         foot = box(x0, x1, -r, r, -self.foot, 0) - self.bevel(-1)
         disc = rod(r, x0, x1 - c) + Manifold.cylinder(c, r, r - c, 128).rotate((0, 90, 0)).translate((x1 - c, 0, 0))
-        return both(foot + disc - self.cone(self.hollow_r, self.cone_gap) - self.slot())
+        return both(foot + disc - self.cone(self.hollow_r, self.cone_gap) - self.slot() - self.ear_edge)
+
+    @cached_property
+    def ear_edge(self) -> Manifold:
+        """What rounding the +X ear's edge around the hollow takes off."""
+        if not self.ear_round:
+            return Manifold()
+        r, x, at = self.ear_round, self.x_ear, self.hollow_r - self.side_gap + self.cone_gap     # radius of the edge
+        a = np.radians(90 - self.hollow_angle / 2)      # between the ear's face and the hollow, seen from the air
+        back = r * float(np.tan(a / 2))                 # from the edge to where the rounding starts, on both
+        corner = CrossSection([[(at, x), (at + back, x), (at - back * float(np.cos(a)), x + back * float(np.sin(a)))]])
+        ring = corner - CrossSection.circle(r, 48).translate((at + back, x + r))
+        return ring.revolve(360).rotate((0, 90, 0))
 
     @cached_property
     def cones(self) -> Manifold:

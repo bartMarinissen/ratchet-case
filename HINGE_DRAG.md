@@ -25,11 +25,39 @@
 - **Stronger still, not chosen:** a rounding of 0.3 mm in the crease and a chamfer of 0.15 mm on the ear's edge instead. Stress in the crease 26 to 37% lower, hold closed 1.09 mm instead of 1.14. It needs a new bottom too.
 - **How the stress was calculated:** 2D finite elements, a cut lengthwise through cone and barrel. It compares shapes, and says nothing about layers.
 
-It is off by default and set in `grid_case.py`, so the latch does not get it. `case/grid/lid.stl` is still the old one. The rear edges, suspect 1, are unchanged.
+It is off by default and set in `grid_case.py`, so the latch does not get it. `case/grid/lid.stl` and `bottom.stl` are still the old ones.
 
-## Two suspects
+The ear's edge around the hollow is rounded too, by 0.3 mm (`ear_round`). In the model the closed hold goes from 1.14 to 1.13 mm; the snap, the hold when open and the play stay the same.
 
-### 1. The rear edges of lid and bottom
+## Best fit so far: the cone is not round, and neither is the hollow
+
+![Tall cone, narrow hollow](case/hinge_drag/ellipse.png)
+
+- **Model:** a cone that printed too tall, in a hollow that printed too narrow from front to back. Closed, they miss each other. The lid turns the cone's tall direction towards the hollow's narrow one, which it reaches at 90°.
+- **Fits:** no drag up to 30 to 45°, a quarter of the most at 60°, then it flattens out. **Does not fit exactly:** at 75° it is at 60% of the most, and it is only nearly level from 90°.
+- **It takes both.** A tall cone alone starts at 30°. A wide cone drags when closed.
+- **Size needed:** about 0.1 mm per side at the wide end of the cone, and 0.07 mm at the hollow. If only the underside of the cone sticks out, it fits as well, with 0.14 mm.
+
+What could cause it. The hinge's axis lies flat when printed, so heights come from the layers, and widths from the path of the nozzle:
+
+- **Cone too tall:** its underside leans 45° and can sag. And the corners of the layers stick out by up to 0.07 mm at the top and underside, not at the sides.
+- **Cone narrower:** the X-Y contour compensation of -0.02 mm in test-3 takes 0.04 mm off its width, and nothing off its height.
+- **Hollow too narrow:** tight inside curves tend to print small, because the plastic gets pulled inward. The compensation of test-3 works against this.
+- **Not the cause:** the files, where both are round, and shrinkage: 0.2% of 6 mm is 0.01 mm.
+
+What would help, if this is it (drag far open, in the model):
+
+| | Drag | Lid gives when closed, 5 N per hinge |
+|---|---|---|
+| Cones of 87° | 90% less or more | 0.07 instead of 0.035 mm |
+| 0.125 mm off the ear, behind the slot | 5 to 45% less | about the same |
+| **Cone made flatter: 0.05 mm less per side in height only** | 90% less or more | 0.04 mm |
+
+## Two earlier suspects
+
+### 1. The rear edges of lid and bottom: ruled out
+
+On the print these edges are visibly clear of each other. So the calculation below, with its assumed layers, does not hold for this print, and option A is off.
 
 ![Where they are, and what a trim does](case/hinge_drag/edges_3d.png)
 ![The same, cut square to the edge](case/hinge_drag/edges.png)
