@@ -24,7 +24,7 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 | Diameter | 8 mm |
 | Rim (ring of ear around the cone) | 0.9 mm |
 | Ears | closed, fully round at the back |
-| Snap of the flats | 0.2 mm, both sides together |
+| Snap of the flats | 0.3 mm, both sides together |
 | Snap of the points | 0.1 mm, both together |
 | Both snaps start | 3.2 mm before home, 80% of the radius. In the printed ones the flats started at 3.3 mm and the points at 2.0 |
 | Radial clearance | 0.25 mm |
