@@ -24,7 +24,7 @@ Model in `test_3.py`, output in `case/test-3/`. **Printed** in PLA, from commit 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
 | Are the fingers loose? | Push each one before a socket goes in | 0.08 mm more room than in test-2. If the seam sticks out further than that, some still stick | Yes, all of them |
-| Does the lid turn easily? | Open and close it, without the latch | The points still press on the bottom, but at the axis, where that hardly slows it down | Better than test-2, but not as well as test-1, from the other printer. From about 60° on it drags a lot more |
+| Does the lid turn easily? | Open and close it, without the latch | The points still press on the bottom, but at the axis, where that hardly slows it down | Better than test-2, but not as well as test-1, from the other printer. Past 60° it [drags more](#test-3-found-so-far) |
 | Is there still no play? | Close the lid and try to shift it | 0.02 mm, as before, if the points print sharp | |
 
 The questions of test-2 that need loose fingers are open as well.
@@ -69,9 +69,16 @@ The old fingers could be stiffer to the touch, but that is hard to feel.
 So stuck fingers can easily have pressed two or three times as hard as these. That also means that **the design itself holds a large socket too weakly.** In test-1, with free fingers, the 14 mm socket only just stayed in upside down, and the 15 mm one is heavier.
 
 - **Upside down without the lid,** the small sockets only just stay in, and the 15 mm one drops out. That one is not even held well sideways.
-- **So the print grips less than the model says,** also in the small pockets. By the model, with the compensations and the friction assumed for test-1, four fingers hold about 40 g. The small sockets weigh about 13 g, estimated from their size, so they should stay in easily. The 15 mm one is about 58 g, too heavy in any case. Perhaps the fingers stick out less than the 0.45 mm of the model: only 0.2 of that presses. Not measured yet. Between two opposite fingers there should be 11.1 mm in the small pockets and 21.4 mm in the large one.
+- **So the print grips less than the model says,** also in the small pockets. By the model, with the compensations and the friction assumed for test-1, four fingers hold about 40 g. The small sockets weigh about 13 g, estimated from their size, so they should stay in easily. The 15 mm one is about 58 g, too heavy in any case. Why is not known.
 - **Fingers 3 mm higher make no real difference:** the 4.5 mm socket is held like the 6 mm one.
-- **The drag of the hinge from 60° on is the round of the cones,** as far as the model shows. Up to 30° a flat of the cone faces the ear behind the slot. From there on its round slides under that part of the ear: over 22° of the circle with the lid at 45°, 37° at 60° and 67° at 90°. That part of the hollow is an overhang, so it may have sagged a bit in printing. The closed lid does not touch it.
+- **The fingers stick out about as far as designed,** in the pocket for 15 mm: 21.5 mm between one pair of opposite fingers and 21.2 between the other, where the model has 21.4. That is rough, because they bend so easily. So the weak grip there does not come from fingers that stick out too little. The small pockets were not measured; there it should be 11.1 mm.
+- **The hinge drags when the lid is far open.** The barest hint of it starts at 60°, it is at its most around 75 to 80°, and then stays the same until fully open.
+- **The cause of that drag is not certain.** Suspected is the round of the cones, where it runs along the ear behind the slot. Up to about 30° a flat faces that part of the ear. In the model the round then slides under it bit by bit: over 22° of the circle with the lid at 45°, 37° at 60°, 52° at 75°, 67° at 90° and 76° fully open. So that contact starts earlier than the drag, and goes on growing after the drag has levelled off.
+
+**For the next test:**
+
+- Fingers that stick out twice as far, 0.9 mm instead of 0.45, which also allows for more variation in the size of sockets. And 0.2 mm thicker.
+- What to do about the drag of the hinge is still open.
 
 ## test-2: pockets without plugs
 
