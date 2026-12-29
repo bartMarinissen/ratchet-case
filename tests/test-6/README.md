@@ -38,7 +38,7 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 
 ## How to print it
 
-[`plate.3mf`](plate.3mf) has all three parts, 88 × 186 mm together. They are also separate: [bottom](bottom.stl), [lid](lid.stl) and [latch](latch.stl). Print them the way up they are in the files, without supports, with a 0.4 mm nozzle and 3 walls or more. With the material, printer and slicer settings of [test-3](../test-3/README.md) it compares best to that one. There the barrels of the lid had 100% infill.
+[`plate.3mf`](plate.3mf) has all three parts, 88 × 190 mm together. They are also separate: [bottom](bottom.stl), [lid](lid.stl) and [latch](latch.stl). Print them the way up they are in the files, without supports, with a 0.4 mm nozzle and 3 walls or more. With the material, printer and slicer settings of [test-3](../test-3/README.md) it compares best to that one. There the barrels of the lid had 100% infill.
 
 ## Questions
 
@@ -52,7 +52,7 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 | Is the last bit much stiffer? | Push a socket sideways until it touches the wall | Yes, about 55 times, from 0.15 mm further than stored | |
 | Do they stay in upside down? | Without the lid: turn it over, a hand below it, then shake it | All of them, the 15 mm one too | |
 | Does the lid go on and close with everything in? | Put it on the hinges, close it, latch it | Yes, nothing touches | |
-| Does anything rattle when it is closed? | Shake it | Nothing sideways. Up and down there is 0.25 mm of room | |
+| Does anything rattle when it is closed? | Shake it | Nothing sideways. Up and down there is at least 0.25 mm of room | |
 | Do the 12-points hold as well as the others? | Compare 1/4 12-point to 6 mm, then the larger ones | 1/4 the same; the larger ones a bit firmer, with wider fingers | |
 | Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn it over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | |
 | Does the 8 mm pocket feel like the others? | Compare it to 7 mm: its pairs of fingers are 80° apart instead of 90° | Hardly any difference | |
