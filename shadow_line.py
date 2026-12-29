@@ -26,7 +26,7 @@ class ShadowLine:
     """Settings in mm."""
     air: float = 2.5            # between the bottom's face and the lid's
     ledge: float = 1.2          # its width
-    rim: float = 0.8            # thickness of the rim's end
+    rim: float = 0.9            # thickness of the rim's end
     root: float = 0.2           # from here on, above the bottom's face, it widens at 45 degrees up to the lid's face
     drop: float = 1.7           # from the bottom's face to the ledge
     line: float = 0.5           # height of the shadow line, between rim and ledge
