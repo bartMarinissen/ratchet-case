@@ -1,4 +1,4 @@
-# test-6: only sockets, the adapter and their fingers
+# test-6: a small case for sockets and the adapter, with the new fingers
 
 | | |
 |---|---|
@@ -9,11 +9,13 @@
 
 ![test-6](test.png)
 
-One plain block of 88 × 58 × 30 mm, 116 cm³ if solid, with 13 pockets and 52 fingers. No lid, hinge, latch, rim or labels.
+A small case of 88 × 68 × 43 mm with 13 pockets and 52 fingers. Hinges, latch, rim and heights are those of [the 2 × 6 case](../../GRID_LAYOUT.md#the-case-in-3d), with two hinges instead of three. No labels.
+
+![The bottom](pockets.png)
 
 The layout is a table in `test_6.py`: where each pocket is, and the angles of its fingers. Nothing in it is calculated, and it does not change with the case.
 
-- **The pockets for 4 to 8 mm and the three 12-points** are as far from each other, and from the front and the right side, as in [the 2 × 6 case](../../GRID_LAYOUT.md#the-case-in-3d), with their fingers at the same angles.
+- **The pockets for 4 to 8 mm and the three 12-points** are as far from each other, and from the right side, as in the 2 × 6 case, with their fingers at the same angles.
 - **The pocket for 15 mm** has the same fingers as in the case, but stands on its own, at the left behind the adapter.
 - **The pocket for the adapter,** at the left in front. It stands on its end, stud down, as in the case. There it has no fingers yet; here it has four of 5.5 mm wide, like a socket of its size. They press on its body, 7 mm below the face.
 
@@ -36,7 +38,7 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 
 ## How to print it
 
-[`piece.stl`](piece.stl), the way up it is in the file, without supports, with a 0.4 mm nozzle and 3 walls or more. With the material, printer and slicer settings of [test-3](../test-3/README.md) it compares best to that one.
+[`plate.3mf`](plate.3mf) has all three parts, 88 × 186 mm together. They are also separate: [bottom](bottom.stl), [lid](lid.stl) and [latch](latch.stl). Print them the way up they are in the files, without supports, with a 0.4 mm nozzle and 3 walls or more. With the material, printer and slicer settings of [test-3](../test-3/README.md) it compares best to that one. There the barrels of the lid had 100% infill.
 
 ## Questions
 
@@ -48,9 +50,11 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 | And do they come out easily? | Pull them out with two fingers | About three times the grip of test-3 in the small ones, more in the 15 mm one | |
 | Are they held sideways? | Wiggle and shake each one | No play | |
 | Is the last bit much stiffer? | Push a socket sideways until it touches the wall | Yes, about 55 times, from 0.15 mm further than stored | |
-| Do they stay in upside down? | Turn it over, a hand below it, then shake it | All of them, the 15 mm one too | |
+| Do they stay in upside down? | Without the lid: turn it over, a hand below it, then shake it | All of them, the 15 mm one too | |
+| Does the lid go on and close with everything in? | Put it on the hinges, close it, latch it | Yes, nothing touches | |
+| Does anything rattle when it is closed? | Shake it | Nothing sideways. Up and down there is 0.25 mm of room | |
 | Do the 12-points hold as well as the others? | Compare 1/4 12-point to 6 mm, then the larger ones | 1/4 the same; the larger ones a bit firmer, with wider fingers | |
-| Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn the block over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | |
+| Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn it over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | |
 | Does the 8 mm pocket feel like the others? | Compare it to 7 mm: its pairs of fingers are 80° apart instead of 90° | Hardly any difference | |
 | Do the fingers last? | Each socket in and out 50 times. Look for white marks | 0.42 % strain stored, 0.84 % flush with the wall | |
 | How much grip is lost over time? | Measure between opposite fingers, leave the sockets in for two weeks, and measure again | Not known: it creeps, and that is fine as long as they still hold | |
