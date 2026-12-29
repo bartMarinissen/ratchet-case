@@ -142,7 +142,7 @@ Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behin
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
-Not printed yet. Bottom and lid will still change, after what [test-2](tests/test-2/README.md) and [test-3](tests/test-3/README.md) showed. The latch stays as it is. The files in `case/grid/` are older than the scripts: the wider gap around the fingers and their new places are not in them yet.
+Not printed yet. Bottom and lid will still change, after what [test-2](tests/test-2/README.md) and [test-3](tests/test-3/README.md) showed. The latch stays as it is. The files in `case/grid/` are those of `main`: the places of the fingers, the straight backs of their slots and the holes between them are not in them.
 
 ![Sections](case/grid/sections.png)
 
