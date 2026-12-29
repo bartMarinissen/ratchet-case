@@ -99,7 +99,7 @@ The plan view and the finger cutout are those of the negative model, `layout.py`
 - The ratchet head's top is level with the top of the shaft; the knob sits on top of it.
 - `CLR` (0.5 mm) is added to void diameters and lengths, never below a surface a tool rests on.
 - `WALL` (2.0 mm) is the minimum material between voids; labels keep `LABEL_GAP` (1.0 mm). `layout.py` reports any pair closer than this.
-- Sockets stand drive-end up on pegs: nominal across-flats, height nominal / 2. 12-point pegs are two hexes 30° apart.
+- In the cases, sockets stand hex side up on a flat floor. The negative model is older, and still has them drive-end up on pegs: nominal across-flats, height nominal / 2. 12-point pegs are two hexes 30° apart.
 - The ratchet shaft, extender, adapter and disc are true cylinders.
 
 ## Hinge
@@ -135,12 +135,6 @@ uv run latch_test.py draw                           # picture of it
 uv run latch_test.py options                        # latches with other prongs, for the same bottom and lid
 uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts
 uv run --all-groups hinge_latch_test.py draw        # picture of it
-uv run --all-groups test_1.py                       # test-1: latch, spring fingers and hinge in one print: three parts
-uv run --all-groups test_1.py draw                  # pictures of it
-uv run --all-groups test_2.py                       # test-2: pockets without plugs: three parts
-uv run --all-groups test_2.py draw                  # pictures of it
-uv run --all-groups test_3.py                       # test-3: the same with looser fingers and sharper cones in the hinges
-uv run --all-groups test_3.py draw                  # pictures of it
 ```
 
 Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, and `case/hinge_latch_test/`, and that of the numbered tests to `tests/test-1/` and so on. To keep a setting, change its default in `Hinge`.

@@ -30,7 +30,7 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Height | 21 mm, 6.65 of it above the floor |
 | Contact | 5.3 mm above the floor, 7.7 below the bottom's face |
 | Sticks out of the pocket's wall | 0.45 mm: 0.25 of room around the socket and 0.2 of push |
-| Gap | 0.28 mm: at 0.2 they got [stuck on one printer](tests/test-2/README.md#observed); 0.5 behind and above, so it can be pushed flush with the wall. Below where the finger reaches back furthest, the slot's back is one straight wall (`straight`; the tests up to test-3 still follow the finger) |
+| Gap | 0.2 mm, in which they got [stuck on one printer](tests/test-2/README.md#observed); 0.5 behind and above, so it can be pushed flush with the wall |
 | Fillets at the root | 0.8 mm. The slot is wider there, with a ceiling of 45° |
 | Slot past the pocket's wall | 1.72 mm at most |
 | Slot's roof | 5.7 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
@@ -83,9 +83,10 @@ Joining slots beside the pockets as well was tried, with windows, holes and long
 
 ## Open
 
-- **The plug in the pockets:** the fingers grip a socket before it reaches the plug, so [one that is not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) feels as if it is all the way in. Pockets without plugs are on trial in [a test print](tests/test-2/README.md).
 - **Heavy sockets:** the 14 mm one in the test, about 40 g, only just stays in upside down.
 - **The force** was not measured: stiffness of a print can differ a lot from the 2000 MPa. It felt about right.
+
+Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
 
 Answered by [the test print](tests/test-1/README.md#2-the-spring-fingers), with pockets as deep as those of 10 and 15 mm: gaps of 0.2 mm stay open, the slots' roofs come out clean, sockets do not rattle sideways, and the fingers are fine after 50 times in and out.
 
