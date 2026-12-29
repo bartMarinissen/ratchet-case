@@ -29,7 +29,7 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 
 | | |
 |---|---|
-| Width | flat, 3.5 mm in the smallest pockets and 9 mm in the 15 mm one. In between it is linear in the pocket's radius |
+| Width | flat, 3.5 mm in the smallest pockets and 8 mm in the 15 mm one. In between it is linear in the pocket's radius |
 | Thickness | 1.4 mm at the contact and at the pocket's floor, 2.8 at the root |
 | Height | 22 mm, 7.5 of it above the floor |
 | Contact | 5.2 mm above the floor, 7.8 below the bottom's face |
@@ -50,7 +50,7 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | | Socket stored, 0.65 mm | Flush with the wall, 0.9 mm |
 |---|---|---|
 | Force of one finger, smallest pockets | 1.3 N | 13 N |
-| The same, 15 mm pocket | 3.4 N | 34 N |
+| The same, 15 mm pocket | 3.0 N | 30 N |
 | Most strain on the stretched side | 0.38 %, at the fillet | 0.79 %, just below the contact |
 | Most strain on the pressed side, at the fillet | 0.42 % | 0.84 % |
 | Left behind the finger, below its contact | | 0.13 mm |
@@ -85,9 +85,9 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 `grid_case.py place` turns the fingers in steps of 2.5°. Every pocket has two opposed pairs, preferably evenly and on the diagonals. Slots never overlap, and keep 0.8 mm (two lines) to other voids, the hinges and the latch, and 1.2 mm to the outside.
 
-**Joined slots.** Where two slots would have less than 0.8 mm between them, the wall between them goes, as far as it is thinner than 1.2 mm. It goes from the root up to where the slots' roofs start, and the opening has a pointed roof that prints without support. There are nine, all between two neighbours of 9 to 14 mm, and no cavity has more than two slots. The tip needs the slot's back: at least 61 % of its width still has it.
+**Joined slots.** Where two slots would have less than 0.8 mm between them, the wall between them goes, as far as it is thinner than 1.2 mm. It goes from the root up to where the slots' roofs start, and the opening has a pointed roof that prints without support. There are five, between 9, 10 and 11 mm and between 14 and 15 mm, and no cavity has more than two slots. The tip needs the slot's back: at least 59 % of its width still has it.
 
-**Why 3.5 to 9 mm.** With 3.5 the crowded pocket for 8 mm has its pairs 80° apart, without joined slots of its own. At the other end 11 mm still fits and 12 does not. But then the pairs of the 15 mm pocket have to be closer together, and it gets weaker sideways:
+**Why 3.5 to 8 mm.** With 3.5 the crowded pocket for 8 mm has its pairs 80° apart, without joined slots of its own. At the other end 11 mm still fits and 12 does not. But then the pairs of the 15 mm pocket have to be closer together, and it gets weaker sideways:
 
 | Widest finger | 15 mm pocket, pairs apart | Its weakest direction sideways |
 |---|---|---|
@@ -98,7 +98,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **None of this finger is printed yet:** the grip, the entry and the creep are from the model or not known.
+- **None of this finger is printed yet,** [test-6](tests/test-6/README.md) is for that: the grip, the entry and the creep are from the model or not known.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
 

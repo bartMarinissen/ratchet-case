@@ -153,7 +153,7 @@ class FlexCase(Case):
     finger: Finger = Finger()
     # Width of the fingers in the smallest and in the largest pocket. In between it is linear in the pocket's radius.
     finger_min: float = 3.5
-    finger_max: float = 9.0
+    finger_max: float = 8.0
     under: float = 2.0          # below the fingers, at least
     # Where a pocket is too deep for that, the fingers are as high as in the metric ones, and tilted:
     # their lower part would be in the socket's way.
@@ -242,6 +242,8 @@ class FlexCase(Case):
         for z in np.linspace(low, high - 0.01, 60):
             one, two = (shapely.union_all([Polygon(p) for p in m.slice(z + 0.001).to_polygons()]) for m in (a, b))
             if one.is_empty or two.is_empty or one.distance(two) >= self.slot_wall:
+                if under is None:
+                    continue        # a tilted slot does not start at one height
                 break
             # The sides of both, as far as they are near the other one. A bit into the slots, so that all is one.
             points = np.vstack([shapely.get_coordinates(p.buffer(-0.02, join_style="mitre").exterior.intersection(q.buffer(self.open_to)))
@@ -272,7 +274,9 @@ class FlexCase(Case):
 
     @cached_property
     def pockets_only(self) -> Manifold:
-        return super().bottom
+        bottom: Manifold = super().bottom
+        self.__dict__.pop("bottom")     # or it would be remembered as the bottom of this case
+        return bottom
 
     @cached_property
     def slotted(self) -> Manifold:

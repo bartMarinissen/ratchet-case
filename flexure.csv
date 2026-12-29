@@ -1,10 +1,10 @@
 pocket,"degrees, counterclockwise from the right, seen from above"
-15mm socket,55,130,235,310
-14mm socket,45,135,225,315
-13mm socket,46.25,133.75,226.25,313.75
-12mm socket,41.25,128.75,221.25,308.75
-11mm socket,42.5,132.5,222.5,312.5
-10mm socket,42.5,132.5,222.5,312.5
+15mm socket,47.5,132.5,227.5,312.5
+14mm socket,52.5,142.5,232.5,322.5
+13mm socket,57.5,142.5,237.5,322.5
+12mm socket,52.5,142.5,232.5,322.5
+11mm socket,52.5,142.5,232.5,322.5
+10mm socket,52.5,142.5,232.5,322.5
 9mm socket,48.75,131.25,228.75,311.25
 5.5mm socket,37.5,127.5,217.5,307.5
 5mm socket,37.5,127.5,217.5,307.5
@@ -29,5 +29,5 @@ pocket,"degrees, counterclockwise from the right, seen from above"
 17/32 socket,45,135,225,315
 9/16 socket,45,135,225,315
 3/8 12-point,45,135,225,315
-5/16 12-point,50,140,230,320
+5/16 12-point,47.5,137.5,227.5,317.5
 1/4 12-point,47.5,137.5,227.5,317.5
