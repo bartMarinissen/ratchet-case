@@ -30,7 +30,7 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Height | 21 mm, 6.65 of it above the floor |
 | Contact | 5.3 mm above the floor, 7.7 below the bottom's face |
 | Sticks out of the pocket's wall | 0.45 mm: 0.25 of room around the socket and 0.2 of push |
-| Gap | 0.2 mm, in which they got [stuck on one printer](tests/test-2/README.md#observed); 0.5 behind and above, so it can be pushed flush with the wall |
+| Gap | 0.28 mm: at 0.2 they got [stuck on one printer](tests/test-2/README.md#observed); 0.5 behind and above, so it can be pushed flush with the wall |
 | Fillets at the root | 0.8 mm. The slot is wider there, with a ceiling of 45° |
 | Slot past the pocket's wall | 1.72 mm at most |
 | Slot's roof | 5.7 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
@@ -71,7 +71,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Places
 
-`grid_case.py place` turns the fingers in steps of 5° to where all slots keep 0.8 mm (two lines) to each other and to other voids, the hinges and the latch, and 1.2 mm to the outside. It prefers four fingers, evenly, on the diagonals, and falls back to three. In this layout all pockets have four, and most are exactly on the diagonals.
+`grid_case.py place` turns the fingers in steps of 5° to where all slots keep 0.8 mm (two lines) to each other and to other voids, the hinges and the latch, and 1.2 mm to the outside. It prefers four fingers, evenly, on the diagonals, and falls back to three. In this layout the pockets for 6, 6.5, 7 and 8 mm have three: with the gap at 0.28 mm four no longer fit there. All others have four, most of them exactly on the diagonals.
 
 ## Open
 

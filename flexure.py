@@ -40,7 +40,7 @@ class Finger:
     """Settings in mm and degrees."""
     width: float = 4.0
     root: float = -14.5         # the slot's lower end
-    gap: float = 0.2            # around the finger
+    gap: float = 0.28           # around the finger
     back: float = 0.5           # but behind and above it: it has to go there
     fillet: float = 0.8         # radius, where the finger meets the slot's lower end
     # Control points of one cubic spline: up the side of the socket, over the tip, and down the back.
