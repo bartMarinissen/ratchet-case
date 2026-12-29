@@ -43,7 +43,6 @@ class Finger:
     root: float = -14.5         # the slot's lower end
     gap: float = 0.28           # around the finger
     back: float = 0.5           # but behind and above it: it has to go there
-    straight: bool = True       # the slot's back goes straight down from where it reaches furthest, instead of along the finger
     fillet: float = 0.8         # radius, where the finger meets the slot's lower end
     # Control points of one cubic spline: up the side of the socket, over the tip, and down the back.
     spline: tuple[tuple[float, float], ...] = (
@@ -100,10 +99,10 @@ class Finger:
             return outline(p if way > 0 else p[::-1])
         out = self.body.offset(self.gap, quality=64) + (self.body.offset(self.back, quality=64) ^ behind)
         out += room(a, -1) + room(b, 1)
-        if self.straight:
-            points = np.vstack(out.to_polygons())
-            x, y = points[points[:, 0].argmax()]
-            out += outline([(mid, self.root), (x, self.root), (x, y), (mid, y)])
+        # Its back goes straight down from where it reaches furthest.
+        points = np.vstack(out.to_polygons())
+        x, y = points[points[:, 0].argmax()]
+        out += outline([(mid, self.root), (x, self.root), (x, y), (mid, y)])
         return out ^ CrossSection.square((40, 40)).translate((-20, self.root))
 
     def solid(self, section: CrossSection, wider: float = 0.0) -> Manifold:

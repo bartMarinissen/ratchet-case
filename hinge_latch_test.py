@@ -19,7 +19,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from manifold3d import Manifold
 
-from flexure import Finger
 from full_case import Tool, make
 from full_case_draw import BOX, LATCH, render
 from grid_case import GridCase
@@ -35,7 +34,6 @@ class HingeLatchTest(GridCase):
     """Settings in mm."""
     length: float = 66.0        # leaves 8 mm beside the latch, for the teeth to push against
     depth: float = 40.0         # hinge and latch take 8.4 each
-    finger: Finger = Finger(gap=0.2, straight=False)    # as test-1 and test-2 were printed
 
     @property
     def hinge_xs(self) -> list[float]:
