@@ -98,7 +98,7 @@ Sockets stick out 2 mm less than in the larger case (`grab`). How much wider the
 
 ```
 uv run --all-groups grid_case.py            # build and check
-uv run --all-groups grid_case.py draw       # case.png, sections.png, top.png and fingers.png
+uv run --all-groups grid_case.py draw       # case.png, sections.png, top.png, fingers.png and fingers_top.png
 uv run --all-groups grid_case.py place      # turn the spring fingers to where they fit, after a change of the layout
 uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, and what limits them
 ```

@@ -7,7 +7,7 @@ Every socket pocket of [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has four
 ```
 uv run --all-groups grid_case.py          # build and check the case, fingers included
 uv run --all-groups grid_case.py place    # after a change of the layout, before that: find new places for them, in flexure.csv
-uv run --all-groups grid_case.py draw     # pictures of the case, and fingers.png
+uv run --all-groups grid_case.py draw     # pictures of the case, with fingers.png and fingers_top.png
 uv run --all-groups flexure_stress.py     # stress in the fingers by finite elements, writes stress.png
 ```
 
@@ -20,7 +20,7 @@ Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without suppo
 - One finger for all pockets, four in each. Only the 15 mm pocket has it tilted.
 - The grip should not depend on a tenth of a millimetre. So the fingers stick out far, and a stored socket pushes them 0.65 mm.
 - Strain may go up to about 1 %. The worry there is creep and loss of force, not breaking. Some creep is fine.
-- A finger can be pushed flush with the wall.
+- A finger can be pushed flush with the wall. Just before that its tip meets the back of the slot, so the last bit is much stiffer.
 - The fingers are printed upright, and stay out of sight.
 
 ## The finger
@@ -35,10 +35,12 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Contact | 5.2 mm above the floor, 7.8 below the bottom's face |
 | Sticks out of the pocket's wall | 0.9 mm: 0.25 of room around the socket and 0.65 of push |
 | Entry | a straight ramp of 30° from upright. It starts at the pocket's wall, so a socket that is not in the middle lands on it too |
-| Gap | 0.28 mm: at 0.2 they got [stuck on one printer](tests/test-2/README.md#observed); 0.5 or more behind and above, as printed, so it can be pushed flush with the wall |
-| Fillets at the root | 0.8 mm. The slot is wider there, with a ceiling of 45° |
-| Slot past the pocket's wall | 1.8 mm at most |
-| Slot's roof | 4.5 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
+| Gap beside it | 0.28 mm: at 0.2 they got [stuck on one printer](tests/test-2/README.md#observed) |
+| Slot, in front | one flat wall that leans, 0.28 mm from the finger at the pocket's floor and up to 0.8 further down |
+| Slot, at the back | one flat, upright wall, 1.65 mm behind the pocket's wall, and at least 0.57 mm behind the finger as printed |
+| Tip | meets that wall when the finger is pushed 0.8 mm, `stop`. From there on it is a lever |
+| Fillets at the root | 0.8 mm. They fill the slot's lower end, front to back |
+| Slot's roof | 4.3 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
 | Case below the slot | 2.2 mm or more |
 
 ## Stress
@@ -47,18 +49,26 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 
 | | Socket stored, 0.65 mm | Flush with the wall, 0.9 mm |
 |---|---|---|
-| Force of one finger | 1.51 N | 2.09 N |
-| Most on the stretched side, at the fillet | 7.5 MPa, 0.38 % | 10.4 MPa, 0.52 % |
-| Most on the pressed side, at the fillet | 8.5 MPa, 0.43 % | 11.8 MPa, 0.59 % |
-| Left behind the finger | | 0.06 mm |
+| Force of one finger | 1.51 N | 15 N |
+| Most on the stretched side | 7.5 MPa, 0.38 %, at the fillet | 15.7 MPa, 0.79 %, just below the contact |
+| Most on the pressed side, at the fillet | 8.5 MPa, 0.42 % | 16.9 MPa, 0.84 % |
+| Left behind the finger, below its contact | | 0.13 mm |
+
+**The tip as a lever.** Up to 0.8 mm of push the finger has 2.3 N per mm. Then the tip is held, and it has about 130 N per mm. A socket is stored at 0.65 mm, so it does not get there unless it is pushed aside. Where the tip meets the wall decides the strain when flush:
+
+| Tip meets the wall at | Strain, flush with the wall |
+|---|---|
+| 0.8 mm | 0.84 % |
+| 0.75 mm | 1.2 % |
+| 0.7 mm | 1.6 % |
 
 The finger before this one had 0.46 N and 0.13 % with a socket stored, and [held too little](tests/test-3/README.md#concluded). The print gripped less than the model said, so use the force only to compare fingers.
 
-`flexure_stress.py` calculates this by finite elements in the plane of the side view: the finger with its fillets and the case around its root, linear, with 2000 MPa for printed PETG and the socket as a force on one point. It first checks itself on a straight beam (within 0.5 % of the textbook) and with smaller triangles (within 2 %). `flexure.py` has a quicker check of the finger as a beam, without fillets: 1.62 N and 0.37 %.
+`flexure_stress.py` calculates this by finite elements in the plane of the side view: the finger with its fillets and the case around its root, linear, with 2000 MPa for printed PETG and the socket as a force on one point. Once the tip meets the slot's back it is held there, but can slide up and down. It first checks itself on a straight beam (within 0.5 % of the textbook) and with smaller triangles (within 5 %). `flexure.py` has a quicker check of the finger as a beam, without fillets: 1.62 N and 0.37 % with a socket stored.
 
 The stretched side is pulled apart across the layers. The limit of 1 % in the checks is a choice, not a measurement.
 
-For another finger, give `width`, `root`, `gap`, `back` or `fillet`; this only prints the numbers:
+For another finger, give `width`, `root`, `gap`, `stop` or `fillet`; this only prints the numbers:
 
 ```
 uv run --all-groups flexure_stress.py fillet=0.4
@@ -70,9 +80,11 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Places
 
+![The fingers from above](case/grid/fingers_top.png)
+
 `grid_case.py place` turns the fingers in steps of 2.5° to where all slots keep 0.8 mm (two lines) to each other and to other voids, the hinges and the latch, and 1.2 mm to the outside. Every pocket has four, preferably evenly and on the diagonals.
 
-The pocket for 8 mm is squeezed between the one for 7 mm and the ratchet's head. Its four are not symmetric, and in the lowest 1.2 mm two of its slots have only 0.4 mm between their corners.
+The pocket for 8 mm is squeezed between the one for 7 mm and the ratchet's head. Its four are not symmetric, and at the root two of its slots have only 0.4 mm between their corners. Above the lowest 2.5 mm it is 0.8 or more.
 
 ## Open
 

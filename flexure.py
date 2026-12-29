@@ -16,7 +16,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import shapely
-from manifold3d import CrossSection, Manifold, OpType
+from manifold3d import CrossSection, Manifold
 from scipy.interpolate import BSpline
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
@@ -42,15 +42,15 @@ class Finger:
     """Settings in mm and degrees."""
     width: float = 4.0
     root: float = -14.5         # the slot's lower end
-    gap: float = 0.28           # around the finger
-    back: float = 0.5           # but behind and above it, or more where it needs that to go flush
-    spare: float = 0.07         # left around the finger when it is flush with the wall
+    gap: float = 0.28           # beside the finger, and in front of it at the pocket's floor
+    stop: float = 0.8           # pushed out this far, the tip meets the back of the slot; from there on it is a lever
+    above: float = 0.2          # from the tip up to where the slot's roof starts, at the back
     fillet: float = 0.8         # radius, where the finger meets the slot's lower end
     # Control points of one cubic spline: up the side of the socket, over the part that sticks out, along a straight
     # ramp of 30 degrees that starts at the pocket's wall, over the tip, and down the back.
     spline: tuple[tuple[float, float], ...] = (
         (-2.05, -14.8), (-1.459, -11.0), (-0.949, -7.0), (-0.603, -3.2), (-0.328, -0.3), (-0.514, 2.2), (-0.915, 4.9), (-0.915, 5.55),
-        (-0.61, 6.087), (-0.305, 6.624), (0.0, 7.161), (0.28, 7.661), (0.74, 7.261), (0.62, 5.861), (0.36, 4.4), (0.754, 2.0),
+        (-0.61, 6.087), (-0.305, 6.624), (0.0, 7.161), (0.28, 7.661), (0.79, 7.261), (0.67, 5.861), (0.36, 4.4), (0.754, 2.0),
         (1.059, -0.8), (1.107, -4.5), (0.975, -9.0), (0.85, -14.8))
 
     @cached_property
@@ -106,22 +106,17 @@ class Finger:
         return (self.body + (filled ^ near)) ^ CrossSection.square((40, 40)).translate((-20, self.root))
 
     @cached_property
-    def slot(self) -> CrossSection:
-        a, b = (float(v) for v in self.across(self.root))
-        up = np.linspace(self.root, float(self.curve[:, 1].max()), 40)
-        middle = np.column_stack([np.mean(self.across(up), axis=0), up])
-        behind = outline([(middle[0, 0], -30), (20, -30), (20, 20), (middle[-1, 0], 20), *map(tuple, middle[::-1])])
-        flush = -self.contact[0]
-        swept = CrossSection.batch_boolean([self.bent(p).offset(self.spare, quality=32) for p in np.linspace(0, flush, 7)], OpType.Add)
+    def behind(self) -> float:
+        """x of the slot's back, one flat wall."""
+        tip = self.curve[self.curve[:, 1] > self.contact[1]]
+        return float((tip[:, 0] + self.stop * self.sway(tip[:, 1])).max())
 
-        def room(x: float, way: int) -> CrossSection:
-            """For the fillet, with a ceiling of 45 degrees that runs on into the finger's place."""
-            r, up = self.fillet, self.root + self.fillet
-            p = [(x - way * r, self.root), (x + way * r, self.root), (x + way * r, up), (x - way * r, up + 2 * r)]
-            return outline(p if way > 0 else p[::-1])
-        out = self.body.offset(self.gap, quality=64) + (self.body.offset(self.back, quality=64) ^ behind) + swept
-        out += room(a, -1) + room(b, 1)
-        return out ^ CrossSection.square((40, 40)).translate((-20, self.root))
+    @cached_property
+    def slot(self) -> CrossSection:
+        """Straight on all sides, up to where the roof starts. In front it leans, from the fillet to the pocket's floor."""
+        low, high = float(self.across(self.root)[0]) - self.fillet, float(self.across(0.0)[0]) - self.gap
+        top = float(self.curve[:, 1].max()) + self.above
+        return outline([(low, self.root), (self.behind, self.root), (self.behind, top), (high, top), (high, 0)])
 
     def solid(self, section: CrossSection, wider: float = 0.0) -> Manifold:
         """x outward, y along the pocket's wall, z up."""
@@ -129,7 +124,7 @@ class Finger:
         return section.extrude(w).translate((0, 0, -w / 2)).rotate((90, 0, 0))
 
     def bend(self, push: float) -> tuple[float, float]:
-        """Force and largest strain with the contact pushed this far out, as a beam: a quick check.
+        """Force and largest strain with the contact pushed this far out, as a beam: a quick check, up to the stop.
         flexure_stress.py has the fillets and the give of the case around them too."""
         y = np.linspace(self.root, self.contact[1], 400)
         a, b = self.across(y)
@@ -183,6 +178,12 @@ class FlexCase(Case):
         side = (self.finger.sides[0] - (x, y)) @ [np.cos(np.radians(tilt)), -np.sin(np.radians(tilt))]
         out = float(side[self.finger.sides[0][:, 1] > 3].min())
         return section.translate((-x, -y)).rotate(tilt).translate((x - out, y))
+
+    def to_back(self, points: np.ndarray, tilt: float) -> np.ndarray:
+        """How far these points are in front of the back of the slot."""
+        wall = self.tilted(CrossSection.square((1, 40)).translate((self.finger.behind, -20)), tilt).to_polygons()[0]
+        a, b = wall[np.argsort(wall @ [np.cos(np.radians(tilt)), np.sin(np.radians(tilt))])[:2]]
+        return np.asarray(a[0] + (points[:, 1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]) - points[:, 0])
 
     def room(self, s: Seat) -> CrossSection:
         """The slot. Its roof goes up towards the pocket and leans bed_overhang, so it prints without support.
@@ -399,13 +400,40 @@ def check(c: FlexCase) -> list[Check]:
     out.append(Check("sockets clear of the bent fingers, 3 mm below the contact and lower", deepest < 0.01, f"{deepest:.3f} mm3"))
     proud = -f.contact[0] - CLR / 2
     out.append(Check("a socket pushes the fingers out as far as meant", abs(proud - c.push) < 0.01, f"{proud:.3f} mm"))
-    for push, what in ((c.push, "socket stored"), (-f.contact[0], "flush with the wall")):
+    out.append(Check("the fillets fit in the slot", float(f.across(f.root)[1]) + f.fillet <= f.behind + 0.02, f"{f.behind:.2f} mm behind the pocket's wall"))
+    for push, what in ((c.push, "socket stored"), (f.stop, "where the tip meets the slot's back")):
         force, strain = f.bend(push)
         out.append(Check(f"strain, {what}", strain < LIMIT, f"{100 * strain:.2f} % and {force:.2f} N at {push:.2f} mm, as a beam"))
     return out
 
 
-# ---------------------------------------------------------------- picture
+# ---------------------------------------------------------------- pictures
+def plan(c: FlexCase, path: Path) -> None:
+    """All fingers and slots from above."""
+    fig, ax = plt.subplots(figsize=(17, 6.6))
+
+    def add(s: CrossSection, color: str, edge: str, lw: float = 0.8) -> None:
+        for p in s.to_polygons():
+            ax.fill(*np.array(p).T, fc=color, ec=edge, lw=lw)
+    add(c.blocks[0].slice(-9), "#e6e9ec", INK)
+    for t in c.tools:
+        add(t.void.slice(-3), "white", "#8795a1")
+    add(c.finger_cut.slice(-3), "white", "#8795a1")
+    slots = [(name, k, slot) for name, made in c.fingers.items() for k, (slot, _) in enumerate(made)]
+    thin = {side for a, b in combinations(slots, 2) if a[2].min_gap(b[2], 1.0) < c.slot_wall - 0.01 for side in (a[:2], b[:2])}
+    for name, k, slot in slots:
+        add(slot.project(), *(("#f6b7ae", "#c0392b") if (name, k) in thin else ("#f9e3cd", "#c9782a")))
+        s = c.seats[name]
+        add(c.fingers[name][k][1].trim_by_plane((0, 0, 1), s.up + s.floor).project(), FINGER, "none")
+    for s in c.seats.values():
+        ax.text(s.x, s.y, s.name.replace(" socket", "").replace(" 12-point", "\n12-pt"), ha="center", va="center", fontsize=9, color=INK)
+    ax.set(aspect="equal", title=f"From above. Orange: finger above the pocket's floor. Pale: all of its slot. Red: less than {c.slot_wall:g} mm to the next slot")
+    ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
 def picture(c: FlexCase, path: Path) -> None:
     cut = -8.5
     fig = plt.figure(figsize=(17, 13.5))

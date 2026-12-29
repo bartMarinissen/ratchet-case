@@ -5,7 +5,8 @@
 
 The side view as a plane, 4 mm thick: the finger with its fillets, and the case around its root. Linear, with
 triangles whose sides have a node in the middle. The socket is a force on the point that sticks out most, so
-the stress right there means nothing; peaks leave out 1 mm around it.
+the stress right there means nothing; peaks leave out 1 mm around it. Once the tip meets the back of the slot it
+stays there, but can slide up and down: a second force, on the point that gets there first.
 """
 import sys
 from collections.abc import Callable
@@ -107,19 +108,32 @@ def area(p: np.ndarray, t: np.ndarray) -> np.ndarray:
 
 # ---------------------------------------------------------------- finite elements
 @dataclass(frozen=True)
-class Solved:
-    """With the contact pushed out 1 mm. Everything is in proportion to that."""
+class Bent:
+    """The finger with its contact pushed out this far."""
     points: np.ndarray
     triangles: np.ndarray
     contact: np.ndarray
-    force: float            # N
+    tip: np.ndarray | None  # where it is held, if it is
+    force: float            # N, of the socket
     moved: np.ndarray       # mm, of each point
-    most: np.ndarray        # MPa, largest principal stress: pulls if positive
-    least: np.ndarray       # and the smallest: presses if negative
+    stress: np.ndarray      # MPa, of each point: x, y and shear
+
+    @cached_property
+    def most(self) -> np.ndarray:
+        """Largest principal stress: pulls if positive."""
+        x, y, xy = self.stress.T
+        return np.asarray((x + y) / 2 + np.hypot((x - y) / 2, xy))
+
+    @cached_property
+    def least(self) -> np.ndarray:
+        """And the smallest: presses if negative."""
+        x, y, _ = self.stress.T
+        return np.asarray(x + y - self.most)
 
     @cached_property
     def away(self) -> np.ndarray:
-        return np.asarray(np.linalg.norm(self.points - self.contact, axis=1) > 1.0)
+        at = [self.contact] if self.tip is None else [self.contact, self.tip]
+        return np.asarray(np.min([np.linalg.norm(self.points - p, axis=1) for p in at], axis=0) > 1.0)
 
     @property
     def size(self) -> np.ndarray:
@@ -132,9 +146,31 @@ class Solved:
         k = int(np.where(self.away, here, -np.inf).argmax())
         return float(here[k]), float((here[k] - POISSON * other[k]) / MODULUS), float(self.points[k, 1])
 
+    @property
+    def strain(self) -> float:
+        return max(self.peak(True)[1], self.peak(False)[1])
 
-def solve(points: np.ndarray, t: np.ndarray, thick: float, fixed: Callable[[np.ndarray], np.ndarray], contact: tuple[float, float]) -> Solved:
-    """fixed says which points do not move; a force in x pushes the one nearest to contact."""
+
+@dataclass(frozen=True)
+class Solved:
+    """Two cases, each with the contact pushed out 1 mm: free, and with the tip held. Everything is in proportion to that."""
+    free: Bent
+    held: Bent | None
+    touch: float            # mm of push at which the tip meets the slot's back
+
+    def at(self, push: float) -> Bent:
+        f, h = self.free, self.held
+        first = min(push, self.touch)
+        if h is None or push <= first:
+            return replace(f, force=push * f.force, moved=push * f.moved, stress=push * f.stress)
+        then = push - first
+        return replace(h, force=first * f.force + then * h.force, moved=first * f.moved + then * h.moved, stress=first * f.stress + then * h.stress)
+
+
+def solve(points: np.ndarray, t: np.ndarray, thick: float, fixed: Callable[[np.ndarray], np.ndarray], contact: tuple[float, float],
+          to_back: Callable[[np.ndarray], np.ndarray] | None = None) -> Solved:
+    """fixed says which points do not move; a force in x pushes the one nearest to contact. to_back is how far
+    points are in front of the slot's back; the first one above the contact that gets there is held."""
     sides = np.sort(t[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1)
     pairs, which = np.unique(sides, axis=0, return_inverse=True)
     nodes = np.vstack([points, points[pairs].mean(1)])
@@ -160,20 +196,32 @@ def solve(points: np.ndarray, t: np.ndarray, thick: float, fixed: Callable[[np.n
     n = 2 * len(nodes)
     stiff = coo_matrix((np.asarray(each).ravel(), (np.repeat(dofs, 12, 1).ravel(), np.tile(dofs, (1, 12)).ravel())), shape=(n, n)).tocsc()
     free = np.flatnonzero(~np.repeat(fixed(nodes), 2))
-    at = int(np.linalg.norm(points - contact, axis=1).argmin())
-    load, u = np.zeros(n), np.zeros(n)
-    load[2 * at] = 1
-    u[free] = splu(stiff[free][:, free]).solve(load[free])
-    force = 1 / float(u[2 * at])
-    u *= force
-
-    s = np.stack([np.einsum("kl,elj,ej->ek", elastic, b, u[dofs]) for b in strains], 1)
-    s = 2 * s - s.sum(1, keepdims=True) / 3         # out to the corners
+    solver = splu(stiff[free][:, free])
     weight = np.repeat(np.abs(twice), 3)
     total = np.bincount(t.ravel(), weight, len(points))
-    x, y, xy = (np.bincount(t.ravel(), weight * s[..., k].ravel(), len(points)) / total for k in range(3))
-    centre, radius = (x + y) / 2, np.hypot((x - y) / 2, xy)
-    return Solved(points, t, points[at], force, u.reshape(-1, 2)[:len(points)], centre + radius, centre - radius)
+
+    def pushed(at: int) -> np.ndarray:
+        """How everything moves with 1 N in x on this point."""
+        load, u = np.zeros(n), np.zeros(n)
+        load[2 * at] = 1
+        u[free] = solver.solve(load[free])
+        return u
+
+    def bent(u: np.ndarray, force: float, tip: np.ndarray | None) -> Bent:
+        s = np.stack([np.einsum("kl,elj,ej->ek", elastic, b, u[dofs]) for b in strains], 1)
+        s = 2 * s - s.sum(1, keepdims=True) / 3         # out to the corners
+        stress = np.column_stack([np.bincount(t.ravel(), weight * s[..., k].ravel(), len(points)) / total for k in range(3)])
+        return Bent(points, t, points[at], tip, force, u.reshape(-1, 2)[:len(points)], stress)
+    at = int(np.linalg.norm(points - contact, axis=1).argmin())
+    one = pushed(at)
+    loose = bent(one / one[2 * at], 1 / float(one[2 * at]), None)
+    if to_back is None:
+        return Solved(loose, None, np.inf)
+    reach = np.where(points[:, 1] > contact[1], to_back(points) / np.maximum(loose.moved[:, 0], 1e-9), np.inf)
+    tip = int(reach.argmin())
+    other = pushed(tip)
+    both = one - other * one[2 * tip] / other[2 * tip]
+    return Solved(loose, bent(both / both[2 * at], 1 / float(both[2 * at]), points[tip]), float(reach[tip]))
 
 
 # ---------------------------------------------------------------- the finger
@@ -212,14 +260,14 @@ def finger(c: FlexCase, s: Seat, fine: float = 1.0) -> Solved:
         return np.asarray((np.abs(p[:, 0]) > 6 - 1e-3) | cut)
     points, t = triangles(spaced(edge, size), size)
     high = points[points[:, 1] > 3]
-    return solve(points, t, c.finger.width, fixed, tuple(high[high[:, 0].argmin()]))
+    return solve(points, t, c.finger.width, fixed, tuple(high[high[:, 0].argmin()]), lambda p: c.to_back(p, s.tilt))
 
 
-def room_behind(c: FlexCase, s: Seat, r: Solved, push: float) -> float:
-    case = shapely.union_all([Polygon(p) for p in around(c, s).to_polygons()])
-    moved = (r.points + push * r.moved)[r.points[:, 1] > 0]
-    gap = np.where(shapely.contains_xy(case, moved[:, 0], moved[:, 1]), -1, 1) * shapely.distance(shapely.points(moved), case)
-    return float(gap.min())
+def room_behind(c: FlexCase, s: Seat, b: Bent) -> float:
+    """Between finger and slot, from above the fillets up to the contact."""
+    shape = Polygon(max(drawn(c, s)[1].to_polygons(), key=len)).buffer(0.01)
+    here = (b.points[:, 1] > c.finger.root + c.finger.fillet + 0.2) & (b.points[:, 1] < b.contact[1]) & shapely.contains_xy(shape, b.points)
+    return float(c.to_back((b.points + b.moved)[here], s.tilt).min())
 
 
 def plain_beam() -> tuple[float, float]:
@@ -227,7 +275,7 @@ def plain_beam() -> tuple[float, float]:
     long, t, w = 20.0, 1.5, 4.0
     size: Size = lambda p: np.full(len(p), 0.15)
     points, tri = triangles(spaced(np.array([(0.0, 0.0), (t, 0.0), (t, long), (0.0, long)]), size), size)
-    r = solve(points, tri, w, lambda p: np.asarray(p[:, 1] < 1e-6), (0.0, long))
+    r = solve(points, tri, w, lambda p: np.asarray(p[:, 1] < 1e-6), (0.0, long)).free
     middle = np.abs(points[:, 1] - long / 2) < 0.3       # away from the ends, where the textbook is exact
     bent = r.force * (long - points[middle, 1]) * 6 / (w * t ** 2) * (1 - 2 * points[middle, 0] / t)
     k = int(np.abs(bent).argmax())
@@ -243,29 +291,31 @@ def check(c: FlexCase, seats: dict[str, Seat], pushes: tuple[float, float]) -> t
         normal = {k: pool.submit(finger, c, s) for k, s in seats.items()}
         solved, better = {k: f.result() for k, f in normal.items()}, {k: f.result() for k, f in finer.items()}
         force, stress = beam.result()
-    off = max(abs(a / b - 1) for k in seats for a, b in
-              ((solved[k].force, better[k].force), *((solved[k].peak(p)[0], better[k].peak(p)[0]) for p in (True, False))))
+    off = max(abs(a / b - 1) for k in seats for push in pushes for rough, fine in ((solved[k].at(push), better[k].at(push)),)
+              for a, b in ((rough.force, fine.force), *((rough.peak(p)[0], fine.peak(p)[0]) for p in (True, False))))
     out = [Check("a plain beam is as in the textbook", max(abs(force - 1), abs(stress - 1)) < 0.02, f"force {force:.3f} and stress {stress:.3f} times that"),
-           Check("smaller triangles give the same", off < 0.05, f"{100 * off:.1f} % apart at most, {len(better[next(iter(seats))].triangles)} triangles")]
+           Check("smaller triangles give the same", off < 0.05, f"{100 * off:.1f} % apart at most, {len(better[next(iter(seats))].free.triangles)} triangles")]
     for name, r in better.items():
+        out.append(Check(f"{name}: the tip meets the slot's back when it should", abs(r.touch - c.finger.stop) < 0.03, f"at {r.touch:.2f} mm of push"))
         for push in pushes:
-            (pull, pull_strain, at), (press, press_strain, _) = r.peak(True), r.peak(False)
-            out.append(Check(f"{name}, pushed {push:.2f} mm", push * max(pull_strain, press_strain) < LIMIT,
-                             f"{push * r.force:.2f} N; pulls {push * pull:.1f} MPa, {100 * push * pull_strain:.2f} %, at {at:.1f} mm; "
-                             f"presses {push * press:.1f} MPa, {100 * push * press_strain:.2f} %"))
-        left = room_behind(c, seats[name], r, pushes[1])
-        out.append(Check(f"{name}: room behind the finger, flush with the wall", left > 0, f"{left:.2f} mm"))
+            b = r.at(push)
+            (pull, pull_strain, at), (press, press_strain, low) = b.peak(True), b.peak(False)
+            out.append(Check(f"{name}, pushed {push:.2f} mm", b.strain < LIMIT,
+                             f"{b.force:.2f} N; pulls {pull:.1f} MPa, {100 * pull_strain:.2f} %, at {at:.1f} mm; "
+                             f"presses {press:.1f} MPa, {100 * press_strain:.2f} %, at {low:.1f} mm"))
+        left = room_behind(c, seats[name], r.at(pushes[-1]))
+        out.append(Check(f"{name}: room behind the finger below its contact, flush with the wall", left > 0.03, f"{left:.2f} mm"))
     return out, better
 
 
 def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], pushes: tuple[float, float], path: Path) -> None:
     colors = LinearSegmentedColormap.from_list("stress", ["#f3f8fe", "#b4d3f7", "#5fa3ec", "#257de0", "#1757ac", "#071f47"], 256).with_extremes(over="#f08c3e")
-    top = float(np.ceil(max(pushes[1] * max(r.peak(True)[0], r.peak(False)[0]) for r in solved.values())))
+    top = float(np.ceil(max(max(b.peak(True)[0], b.peak(False)[0]) for r in solved.values() for b in (r.at(pushes[1]),))))
     scale = Normalize(0, top)
     fig = plt.figure(figsize=(17, 16))
     grid = fig.add_gridspec(3, 4, height_ratios=(30.6, 9.4, 0.5), hspace=0.1, wspace=0.06)
 
-    def panel(ax: Axes, s: Seat, r: Solved, push: float, view: tuple[float, float, float, float], case_too: bool) -> None:
+    def panel(ax: Axes, s: Seat, r: Bent, view: tuple[float, float, float, float], case_too: bool) -> None:
         """Stress in the finger, or also in the case."""
         shape = Polygon(max(drawn(c, s)[1].to_polygons(), key=len))
         case = shapely.union_all([Polygon(p) for p in around(c, s).to_polygons()])
@@ -273,7 +323,7 @@ def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], push
         near = np.linalg.norm(r.points[None] - dense[:, None], axis=2)
         three = np.argsort(near, 1)[:, :3]
         w = 1 / (np.take_along_axis(near, three, 1) + 1e-6)
-        moved = dense + push * np.einsum("nk,nki->ni", w / w.sum(1, keepdims=True), r.moved[three])
+        moved = dense + np.einsum("nk,nki->ni", w / w.sum(1, keepdims=True), r.moved[three])
 
         def line(rest: np.ndarray, now: np.ndarray, other: Polygon) -> None:
             """Not where finger and case are one."""
@@ -284,27 +334,27 @@ def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], push
             ax.fill(*edge.T, fc=BOX, lw=0)
             line(edge, edge, shape)
         line(dense, moved, case)
-        x, y = (r.points + push * r.moved).T
+        x, y = (r.points + r.moved).T
         now = Triangulation(x, y, r.triangles)
-        for drawing in (ax.tricontourf(now, push * r.size, levels=np.linspace(0, top, 121), cmap=colors, norm=scale, extend="max"),
-                        ax.tricontour(now, push * r.size, levels=np.arange(1, top), colors="white", linewidths=0.8, alpha=0.7)):
+        for drawing in (ax.tricontourf(now, r.size, levels=np.linspace(0, top, 121), cmap=colors, norm=scale, extend="max"),
+                        ax.tricontour(now, r.size, levels=np.arange(1, top), colors="white", linewidths=0.8, alpha=0.7)):
             if not case_too:
                 drawing.set_clip_path(MplPath(moved), ax.transData)
         ax.plot([0, 0], [s.floor, -s.up], color="#c0392b", lw=2, ls=":", zorder=5)
         ax.set(xlim=view[:2], ylim=view[2:], aspect="equal", xticks=[], yticks=[])
         ax.spines[:].set_color("#c9ccd3")
     for k, (name, s, push) in enumerate((n, s, p) for n, s in seats.items() for p in pushes):
-        r = solved[name]
+        r = solved[name].at(push)
         ax = fig.add_subplot(grid[0, k])
-        panel(ax, s, r, push, (-4.6, 4.2, -17.2, 13.4), False)
-        x, y = r.contact + push * r.moved[np.linalg.norm(r.points - r.contact, axis=1).argmin()]
+        panel(ax, s, r, (-4.6, 4.2, -17.2, 13.4), False)
+        x, y = r.contact + r.moved[np.linalg.norm(r.points - r.contact, axis=1).argmin()]
         ax.annotate("", (x, y), (x - 1.6, y), arrowprops={"arrowstyle": "-|>", "color": INK, "lw": 2.2, "shrinkA": 0, "shrinkB": 0})
-        ax.text(-4.3, y + 1, f"{push * r.force:.2f} N", fontsize=17, weight="bold", color=INK)
+        ax.text(-4.3, y + 1, f"{r.force:.2f} N", fontsize=17, weight="bold", color=INK)
         ax.set_title(f"{name}\npushed {push:.2f} mm", fontsize=15, color=INK)
         ax = fig.add_subplot(grid[1, k])
         middle = float(np.mean([p[0] for p in max(drawn(c, s)[1].to_polygons(), key=len) if p[1] < c.finger.root + 0.2]))
-        panel(ax, s, r, push, (middle - 2.7, middle + 2.7, c.finger.root - 1.1, c.finger.root + 4.66), True)
-        ax.set_title(f"root: pulls {push * r.peak(True)[0]:.1f}, presses {push * r.peak(False)[0]:.1f} MPa", fontsize=13, color=INK)
+        panel(ax, s, r, (middle - 2.7, middle + 2.7, c.finger.root - 1.1, c.finger.root + 4.66), True)
+        ax.set_title(f"root; most: pulls {r.peak(True)[0]:.1f}, presses {r.peak(False)[0]:.1f} MPa", fontsize=13, color=INK)
     bar = fig.colorbar(ScalarMappable(scale, colors), cax=fig.add_subplot(grid[2, 1:3]), orientation="horizontal")
     bar.set_label("Stress in MPa, a white line at each. Movement at its true size. Dotted: the pocket's wall.", fontsize=13)
     fig.savefig(path, dpi=80, bbox_inches="tight")
@@ -315,8 +365,8 @@ def main() -> None:
     settings: dict[str, Any] = {}
     for arg in sys.argv[1:]:
         name, _, value = arg.partition("=")
-        if name not in ("width", "root", "gap", "back", "fillet"):
-            raise SystemExit(f"unknown setting {name!r}; there are: width, root, gap, back, fillet")
+        if name not in ("width", "root", "gap", "stop", "fillet"):
+            raise SystemExit(f"unknown setting {name!r}; there are: width, root, gap, stop, fillet")
         settings[name] = float(value)
     c = GridCase(finger=replace(Finger(), **settings))
     seats = {"most pockets": next(s for s in c.seats.values() if not s.tilt)}

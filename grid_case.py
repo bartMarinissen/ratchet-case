@@ -1,7 +1,7 @@
 """The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built as in full_case.py.
 
   uv run --all-groups grid_case.py              build, check and export to case/grid/, with the labels to engrave as labels.svg
-  uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png, top.png and fingers.png
+  uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png, top.png, fingers.png and fingers_top.png
   uv run --all-groups grid_case.py place        turn the spring fingers to where they fit, after a change of the layout
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
@@ -260,6 +260,7 @@ def main() -> None:
             ("Ratchet head, chamfered pockets", 56.0), ("Beside the hinges, round edges", 96.0)], OUT)
         draw_top(GridCase(), OUT / "top.png")
         flexure.picture(GridCase(), OUT / "fingers.png")
+        flexure.plan(GridCase(), OUT / "fingers_top.png")
     else:
         case = GridCase()
         make(case, OUT)
