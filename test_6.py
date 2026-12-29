@@ -1,4 +1,4 @@
-"""test-6: a plain block with only sockets' pockets and their spring fingers. See tests/test-6/.
+"""test-6: a plain block with only pockets for sockets and the adapter, and their spring fingers. See tests/test-6/.
 
   uv run --all-groups test_6.py                    build, check and export to tests/test-6/, with pictures
 
@@ -30,7 +30,8 @@ TWELVE = (47.5, 137.5, 227.5, 317.5)
 # The middle of each pocket in mm, from the block's left front corner, and where its fingers are: degrees,
 # counterclockwise from the right, seen from above.
 LAYOUT: dict[str, tuple[float, float, tuple[float, ...]]] = {
-    "15mm socket": (15.3, 29.0, (47.5, 132.5, 227.5, 312.5)),
+    "adapter": (15.3, 11.86, (45, 135, 225, 315)),
+    "15mm socket": (15.3, 42.6, (47.5, 132.5, 227.5, 312.5)),
     "5.5mm socket": (38.1, 11.86, EVEN),
     "5mm socket": (51.8, 11.86, EVEN),
     "4.5mm socket": (65.5, 11.86, EVEN),
@@ -46,7 +47,9 @@ LAYOUT: dict[str, tuple[float, float, tuple[float, ...]]] = {
 
 
 def outside(name: str) -> float:
-    """Diameter of the socket."""
+    """Diameter of the socket, or of the adapter's body."""
+    if name == "adapter":
+        return inv.REDUCER["body_dia"]
     size, kind = name.split()
     rows = inv.IMPERIAL_12PT if kind == "12-point" else inv.METRIC_6PT
     return float(next(s[3] for s in rows if s[0] == size))
@@ -60,6 +63,9 @@ class Test6(GridCase):
     def planned(self) -> tuple[list[Thing], list[Thing], tuple[float, float, float, float], float, float]:
         things = [Thing(name, Point(x, y).buffer((outside(name) + CLR) / 2, 64)) for name, (x, y, _) in LAYOUT.items()]
         return things, [], (0.0, 0.0, 0.0, 0.0), LENGTH, DEPTH
+
+    def has_fingers(self, name: str) -> bool:
+        return name in LAYOUT
 
     @cached_property
     def places(self) -> dict[str, list[float]]:

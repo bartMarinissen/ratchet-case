@@ -1,4 +1,4 @@
-# test-6: only sockets and their fingers
+# test-6: only sockets, the adapter and their fingers
 
 | | |
 |---|---|
@@ -9,12 +9,13 @@
 
 ![test-6](test.png)
 
-One plain block of 88 × 58 × 30 mm, 120 cm³ if solid, with 12 pockets and 48 fingers. No lid, hinge, latch, rim or labels.
+One plain block of 88 × 58 × 30 mm, 116 cm³ if solid, with 13 pockets and 52 fingers. No lid, hinge, latch, rim or labels.
 
 The layout is a table in `test_6.py`: where each pocket is, and the angles of its fingers. Nothing in it is calculated, and it does not change with the case.
 
 - **The pockets for 4 to 8 mm and the three 12-points** are as far from each other, and from the front and the right side, as in [the 2 × 6 case](../../GRID_LAYOUT.md#the-case-in-3d), with their fingers at the same angles.
-- **The pocket for 15 mm** has the same fingers as in the case, but stands on its own at the left.
+- **The pocket for 15 mm** has the same fingers as in the case, but stands on its own, at the left behind the adapter.
+- **The pocket for the adapter,** at the left in front. It stands on its end, stud down, as in the case. There it has no fingers yet; here it has four of 5.5 mm wide, like a socket of its size. They press on its body, 7 mm below the face.
 
 ## On trial
 
@@ -42,13 +43,14 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
 | Are the fingers loose, all the way down? | Before a socket goes in: push each one with a small screwdriver, and look into its slot | At least 0.28 mm of room in front, 0.35 beside and 0.57 behind | |
-| Do they stick out as designed? | Measure between opposite fingers | 10.2 mm in the pockets for 4 to 6 mm, 20.5 in that for 15 mm. 12-points: 10.3, 12.5 and 14.5 mm | |
+| Do they stick out as designed? | Measure between opposite fingers | 10.2 mm in the pockets for 4 to 6 mm, 20.5 in that for 15 mm. 12-points: 10.3, 12.5 and 14.5 mm. Adapter: 14.7 mm | |
 | Do sockets go in easily? | Put each one in a few times, also a bit askew | They land on the ramps, not on the tips | |
 | And do they come out easily? | Pull them out with two fingers | About three times the grip of test-3 in the small ones, more in the 15 mm one | |
 | Are they held sideways? | Wiggle and shake each one | No play | |
 | Is the last bit much stiffer? | Push a socket sideways until it touches the wall | Yes, about 55 times, from 0.15 mm further than stored | |
 | Do they stay in upside down? | Turn it over, a hand below it, then shake it | All of them, the 15 mm one too | |
 | Do the 12-points hold as well as the others? | Compare 1/4 12-point to 6 mm, then the larger ones | 1/4 the same; the larger ones a bit firmer, with wider fingers | |
+| Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn the block over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | |
 | Does the 8 mm pocket feel like the others? | Compare it to 7 mm: its pairs of fingers are 80° apart instead of 90° | Hardly any difference | |
 | Do the fingers last? | Each socket in and out 50 times. Look for white marks | 0.42 % strain stored, 0.84 % flush with the wall | |
 | How much grip is lost over time? | Measure between opposite fingers, leave the sockets in for two weeks, and measure again | Not known: it creeps, and that is fine as long as they still hold | |

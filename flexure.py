@@ -147,6 +147,17 @@ def upright(section: CrossSection, width: float) -> Manifold:
     return section.extrude(width).translate((0, 0, -width / 2)).rotate((90, 0, 0))
 
 
+def shoulder(void: Manifold) -> float:
+    """The height from which on it is as wide as it gets."""
+    x0, _, low, x1, _, _ = void.bounding_box()
+    heights = np.unique(np.round(void.to_mesh().vert_properties[:, 2], 4))
+    for z in heights[:-1]:
+        a, _, b, _ = void.slice(float(z) + 0.01).bounds()
+        if b - a > x1 - x0 - 0.01:
+            return float(z)
+    return float(low)
+
+
 @dataclass(frozen=True)
 class FlexCase(Case):
     """A case with these fingers in the bottom. They change nothing about lid and latch. Settings in mm and degrees."""
@@ -168,9 +179,14 @@ class FlexCase(Case):
     slot_side: float = 1.2      # to the outside
     push: float = 0.65          # with a socket in the pocket
 
+    def has_fingers(self, name: str) -> bool:
+        return name.endswith(("socket", "12-point"))
+
     @cached_property
     def seats(self) -> dict[str, Seat]:
-        boxes = {t.name: t.void.bounding_box() for t in self.tools if t.name.endswith(("socket", "12-point"))}
+        # The adapter stands on its shoulder, with its stud in a narrower hole below it.
+        boxes = {t.name: (t.void.trim_by_plane((0, 0, 1), shoulder(t.void)) if t.name == "adapter" else t.void).bounding_box()
+                 for t in self.tools if self.has_fingers(t.name)}
         radii = [(b[3] - b[0]) / 2 for b in boxes.values()]
         out = {}
         for name, (x0, y0, z0, x1, y1, _) in boxes.items():
