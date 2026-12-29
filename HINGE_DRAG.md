@@ -1,6 +1,27 @@
 # Hinge: why it drags when far open
 
-29 December 2026. About the drag felt on [test-3](tests/test-3/README.md): a hint from 60°, most at 75 to 80°, then the same until fully open. **Nothing is chosen or built yet, and the cause is not proven.**
+29 December 2026. About the drag felt on [test-3](tests/test-3/README.md): a hint from 60°, most at 75 to 80°, then the same until fully open. **The cause is not proven.** Chosen so far: [a lower crease](#chosen-a-lower-crease-between-cone-and-barrel). It is in the code of the 2 x 6 case, but not printed.
+
+## Chosen: a lower crease between cone and barrel
+
+![The crease](case/hinge_drag/crease.png)
+
+**The idea:** the crease where the cone meets the barrel prints a bit thick, and the edge of the ear, right next to it, rubs on that.
+
+- **Fact:** the ear's edge has 0.07 mm of room to the cone there, and 0.125 to the barrel.
+- **Model:** a clean rounding does not reach it: a radius of 0.2 mm fills only 0.016 mm of so wide a corner. A blob or a layer step of 0.07 mm does.
+- **Model, drag:** with a blob on the side that faced the bed there is little drag up to 30°, and it rises from about 45° until fully open. With one all round, the lid drags about as much closed. So it fits partly, like the two suspects below.
+
+**The change:** `crease=0.15` in `Hinge`. The cone stops widening 0.15 mm below its full radius, 0.03 mm past the ear's face.
+
+| | Before | After |
+|---|---|---|
+| Room at the ear's edge | 0.07 mm | 0.125 mm |
+| Snap of the flats, hold closed and open, play in the model | | same |
+| Cone where it joins the barrel | | 5% less area, 11% less stiff against bending, over 0.16 mm |
+| Overhang | 46° | a level strip 0.16 mm long around the cone's foot. `grid_case.py` now warns about it twice |
+
+It is off by default and set in `grid_case.py`, so the latch does not get it. `case/grid/lid.stl` is still the old one. The rear edges, suspect 1, are unchanged.
 
 ## Two suspects
 

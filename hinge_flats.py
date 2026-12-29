@@ -58,6 +58,7 @@ class Hinge:
     cone_gap: float = 0.0           # cone to hollow, along the axis
     hollow_angle: float = 90
     cone_angle: float = 88          # sharper than the hollow, so the points touch first
+    crease: float = 0.0             # the cone stops widening this much short of its base: room for a crease that prints thick
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair
@@ -186,6 +187,9 @@ class Hinge:
         lead, trail = self.half_flats(-far), self.half_flats(far)
         flats = across_slot([(-far, -lead), (far, -trail), (far, trail), (-far, lead)], -20, 20, self.way_out)
         whole = self.cone(self.cone_r).trim_by_plane((1, 0, 0), self.x_knuckle - 0.01)
+        if self.crease:
+            r = self.cone_r - self.crease
+            whole ^= Manifold.cylinder(20, r, r, 360).rotate((0, 90, 0))
         return both(turn(whole ^ flats, -self.insertion_angle))
 
     @property

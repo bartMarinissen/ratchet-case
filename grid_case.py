@@ -30,7 +30,7 @@ import parts
 from full_case import Tool, centred, make, solid, union
 from grid_layout import GridPlan, Layout, build, problems, ratchet
 from hinge_layout import Thing
-from hinge_flats import Check, show
+from hinge_flats import Check, Hinge, show
 from hinge_shapes import both, box
 from latch_catch import CatchLatch, LongLatch
 from shadow_line import ShadowLine
@@ -63,6 +63,7 @@ class GridCase(flexure.FlexCase):
     finger_chamfer: float = 1.0
     finger_round: float = 2.0       # radius of the finger cutout's front and rear rims
     adapter_up: float = 6.0         # how far the adapter's void reaches above the parting plane
+    hinge: Hinge = Hinge(crease=0.15)       # set here, or the latch would get it too
     grid: GridPlan = GridPlan()
     shadow: ShadowLine = ShadowLine()
     latch: CatchLatch = field(default_factory=lambda: LongLatch(lid_height=13))
