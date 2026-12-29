@@ -75,9 +75,10 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **The plug in the pockets:** the fingers grip a socket before it reaches the plug, so [one that is not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) feels as if it is all the way in. Pockets without plugs are on trial in [a test print](tests/test-2/README.md).
 - **Heavy sockets:** the 14 mm one in the test, about 40 g, only just stays in upside down.
 - **The force** was not measured: stiffness of a print can differ a lot from the 2000 MPa. It felt about right.
+
+Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
 
 Answered by [the test print](tests/test-1/README.md#2-the-spring-fingers), with pockets as deep as those of 10 and 15 mm: gaps of 0.2 mm stay open, the slots' roofs come out clean, sockets do not rattle sideways, and the fingers are fine after 50 times in and out.
 

@@ -95,7 +95,7 @@ class Case:
     finger_in_lid: bool = True  # the finger cutout goes on into the lid
     lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
     grab: float = GRAB          # how far the sockets' voids reach above the parting plane
-    plugs: bool = True          # hexagonal, on the floors of the sockets' pockets
+    plugs: bool = False         # hexagonal, on the floors of the sockets' pockets: sockets now go in hex side up
     text: float = TEXT          # font size of the labels
     # What check() asks for at least.
     wall: float = WALL - 0.05   # between voids in the bottom
