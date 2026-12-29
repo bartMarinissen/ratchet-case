@@ -29,7 +29,7 @@ Model in `test_3.py`, output in `case/test-3/`. Not printed yet. It is [test-2](
 
 The questions of test-2 that need loose fingers are open as well.
 
-**The 2 × 6 case has this gap already,** in its scripts and in `flexure.csv`, but its files are not built again until the test is good. All pockets keep four fingers, and [where slots come too close they run into each other](FLEXURE.md#places). That is not in this test: its pockets are too far apart.
+**The 2 × 6 case has this gap already,** in its scripts and in `flexure.csv`, but its files are not built again until the test is good. All pockets keep four fingers, [in slightly other places](FLEXURE.md#places). At the feet of eight pairs of them a hole joins the slots. That is not in this test.
 
 ## test-2: pockets without plugs
 

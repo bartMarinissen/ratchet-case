@@ -69,17 +69,15 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Places
 
-`grid_case.py place` turns the fingers in steps of 5° to where no two slots overlap, so every finger keeps its own gap all around, and where slots keep 0.8 mm (two lines) to other voids, the hinges and the latch, and 1.2 mm to the outside. It prefers four fingers, evenly, on the diagonals, and falls back to three. In this layout all pockets have four, and evenly, but for 5° at 9 mm and 15° at 8 mm.
+`grid_case.py place` turns the fingers in steps of 5° to where they fit. It prefers four fingers, evenly, on the diagonals, and falls back to three. In this layout all pockets have four, 90° apart or up to 15° off that. The slots:
 
-**Not decided: this is a draft,** and probably too complicated. The places before this one also had four fingers everywhere, with walls of 0.70 mm or more between the slots, and need none of what follows.
+- **never overlap,** so every finger keeps its own gap all around;
+- **keep 0.8 mm (two lines) to each other beside the pockets.** Between two pockets there is only a thin web, and it is held by the wall between their slots;
+- keep 0.8 mm to other voids, the hinges and the latch, and 1.2 mm to the outside.
 
-**Where slots come close they run into each other.** The walls between them carry nothing, because the fingers stand on the case below them. They only have to print, and that takes 0.8 mm. In 25 places they would be 0.30 to 0.71 mm, always at a corner of a slot, and over a part of the height. Leaving out just what is too thin would give slits of 0.2 mm that close again in print. So each gets a window (`FlexCase.join`):
+**Below the pockets' floors they may come closer.** Those walls carry nothing, because the fingers stand on the case below them, and it is solid all around. Where a wall would be thinner than 0.8 mm, a round hole of 2 mm joins the two slots (`FlexCase.holes`), with a point on top so it prints without support. That is in eight places, at the feet of fingers in the pockets for 6 to 8 mm, where the wall would be 0.40 to 0.75 mm. They are 2 mm high, out of sight, and 2 mm or more from anything else. Not printed yet: the test pieces have none.
 
-- straight, from the floor of the slots or where it gets too thin, to where the wall is 0.8 mm again;
-- 1 mm wide and high at least, and otherwise as wide as it takes for walls of 0.8 mm on both sides. That makes 1.0 to 1.8 mm;
-- with a gable on top that leans 60° at most, so it prints without support.
-
-They are below the upper 8 mm of the pockets, out of sight. None of this is printed yet, and the test pieces have no windows: their pockets are too far apart.
+Joining slots beside the pockets as well was tried, with windows, holes and longer slots. It cuts the web between the pockets loose, and is not needed.
 
 ## Open
 
