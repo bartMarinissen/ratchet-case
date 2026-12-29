@@ -2,14 +2,14 @@
 
 | | On trial | Status | Printed version |
 |---|---|---|---|
-| [test-2](#test-2-pockets-without-plugs) | Pockets without plugs, a firmer hinge, a thicker rim, higher fingers | to print now | recorded once the results are in |
+| [test-2](#test-2-pockets-without-plugs) | Pockets without plugs, a firmer hinge, a thicker rim, higher fingers | printed, first results: the fingers are stuck | [`50576e8`](https://github.com/bartMarinissen/ratchet-case/commit/50576e817758708d99c2b2554e271b1b6e812219) |
 | [test-1](#test-1) | The latch, the spring fingers, the new hinge | printed, works well | [`241576c`](https://github.com/bartMarinissen/ratchet-case/commit/241576c71534f35a9a27f9e0fc42a99dfbffc9c6) |
 
 *Printed version* is the commit with exactly what was printed: [how it is recorded](#recording-what-was-printed).
 
 ## test-2: pockets without plugs
 
-Model in `test_2.py`, output in `case/test-2/`. Not printed yet.
+Model in `test_2.py`, output in `case/test-2/`. **Printed,** from commit `50576e817758708d99c2b2554e271b1b6e812219`: [found so far](#found-so-far).
 
 ![test-2](case/test-2/test.png)
 
@@ -42,6 +42,25 @@ To build it with other values: `uv run --all-groups test_2.py snap=... rim=...`
 | Does the lid click on more firmly? | Hold it at 30° and press at the hinges | About half more force from the flats. The points press as hard as before, but from earlier on | |
 | Do the ears take it? | Take the lid off and on a few times. Look for white marks at the foot of the ears and in the slots | About half more strain from the flats than before | |
 | Does the rim clear the bottom everywhere? | Close the lid and look along the front and the sides | 0.3 mm all along. The hinges let the lid shift by 0.125 mm sideways at most | |
+
+### Found so far
+
+Printed from `plate_cylinders.3mf`, on another printer than test-1. The rest of the questions are still open.
+
+- **The fingers are stuck.** In test-1 they came loose straight off the printer, with the same gaps: 0.2 mm in front and at the sides, 0.5 mm behind. So the next version gets more room in front and at the sides. Behind them it stays 0.5 mm. In the 2 × 6 case all pockets keep four fingers up to 0.2 mm. With 0.25 or 0.3 those for 6, 6.5, 7 and 8 mm only have room for three, and with 0.35 or 0.4 those for 4 to 5.5 mm as well, if the walls between the slots stay 0.8 mm.
+- **The hinge is a bit tighter.** That can be the printer, or the changes: more snap, and a longer travel of the points.
+
+**To measure,** in PETG and in PLA, to see how much smaller this printer makes holes. Nominal sizes in mm:
+
+| | Nominal | PETG | PLA |
+|---|---|---|---|
+| Pocket for 6 mm, diameter | 12.0 | | |
+| Pocket for 4.5 mm, diameter | 12.0 | | |
+| Pocket for 15 mm, diameter | 22.3 | | |
+| Outside of the bottom, left to right | 66.0 | | |
+| Outside of the bottom, front to back, more than 5 mm below its face | 42.0 | | |
+
+Measure the pockets in the bottom, and near the top: the slots of the fingers start 5.7 mm below the face, in the pocket for 4.5 mm already at 2.7. Those in the lid are not round.
 
 - **The firmer snap adds little hold to the closed lid:** 1.15 mm instead of 1.12 in the model. The cone gets wider at its wide end, but only one corner of it catches, and the slot opens up a bit towards the outside.
 - **Without plugs the pockets for 4 to 6 mm are all the same,** because those sockets are equally wide and high. Only the labels tell them apart.
@@ -152,7 +171,7 @@ Not on trial here, but it comes along with the case, so worth a look:
 
 ## Adding a test
 
-1. Until test-2 is printed, set what is on trial in `Test2`, in `test_2.py`. After that, start a `test_3.py` like it, with its output in `case/test-3/`: test-1 and test-2 stay as they were printed. Give the piece more `length` or `depth` if it needs room.
+1. Start a `test_3.py` like `test_2.py`, with its output in `case/test-3/`, and set what is on trial there: test-1 and test-2 stay as they were printed. Give the piece more `length` or `depth` if it needs room.
 2. Add checks for it in `main`, and a line to the list at the top of the script.
 3. Add a row to the table above, and a section with questions, how to test them and what the model expects.
 4. Leave its *Printed version* open until the results are in.
