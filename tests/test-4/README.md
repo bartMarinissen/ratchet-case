@@ -4,7 +4,7 @@
 |---|---|
 | Status | printed: closed, two flats and one flat hold about the same in PLA. Not done in PETG |
 | Printed version | [`6c7c3573eeb609da6773dd13ec07c17071c885ec`](https://github.com/bartMarinissen/ratchet-case/commit/6c7c3573eeb609da6773dd13ec07c17071c885ec), where the script is still `hinge_pull_test.py` and the files are in `case/hinge_test_pull/` |
-| Printed | the four STL files, one pair of each hinge, in PLA. Ears and barrels solid. Printer not noted |
+| Printed | the four STL files, one pair of each hinge, in PLA, on an X2D. Ears and barrels solid in both; infill of the rest not noted |
 | Model | `test_4.py` |
 
 ![How it hangs](setup.png)
@@ -56,6 +56,8 @@ The model is 3D finite elements, for solid PETG: 2100 MPa, yield at 50 MPa, fric
 | 19 kg | slips out |
 | Put together again | holds 11 kg, fails at 16 |
 
+The hinge seemed to hang quite level. Not noted: which side the gaps and the lean were on, and whether the cord was in the middle.
+
 ## Concluded
 
 - **Closed, in PLA, the two hold about the same.** With one pair of each, a difference of 1 kg says nothing.
@@ -66,7 +68,7 @@ The model is 3D finite elements, for solid PETG: 2100 MPa, yield at 50 MPa, fric
 
 ## Suspected
 
-- **One ear carried more than the other:** the gaps were uneven and one piece leaned. The model loads both ears alike. What that costs was not checked.
+- **One ear carried more than the other:** the gaps were uneven and one piece leaned a little. Against it: the hinge seemed to hang quite level. The model loads both ears alike. What a difference costs was not checked.
 
 ## For the next test
 
