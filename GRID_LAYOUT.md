@@ -121,7 +121,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 | Rim | 0.8 mm thick at its end, 0.4 mm from the step in the bottom; from 0.2 mm above the bottom's face it widens at 45° up to the lid's face |
 | Shadow line | 0.5 mm high; the rim lands on the ledge when the lid is pressed down that far |
 
-Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behind. Around the rear corners the line would have to be 5 mm high, or dip, because the lid goes down there when it opens. In the lid, walls remain around the hinges, 0.5 mm above the bottom, and along the rear bevel. That one lies on the bottom, so no gap shows at the back. If it strains the hinges, `back` in `shadow_line.py` opens it.
+Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behind. Around the rear corners the line would have to be 5 mm high, or dip, because the lid goes down there when it opens. In the lid, a wall remains along the rear bevel only. It lies on the bottom, so no gap shows at the back. There is none around the hinges: they close that gap themselves. If it strains the hinges, `back` in `shadow_line.py` opens it.
 
 ![The bottom from above](case/grid/top.png)
 
