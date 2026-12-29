@@ -2,6 +2,14 @@
 
 This page is only about the procedure. What a test is for, how it went and what follows from it is in the notes of that test, and not here.
 
+## Tests are not evergreen
+
+A test print is a snapshot. Once it is printed, nobody keeps it working. The model moves on, and the script of an old test may then give another shape, or not run at all. That is fine: do not add settings, pins, checks or workarounds to the model to keep an old test the same.
+
+`main` has the current version. Old versions are in git, and the notes of a test name the commit it was printed from. To see or rebuild an old test, check out that commit.
+
+What stays valuable is the notes: what was tested, what came out, and what follows from it.
+
 ## Where things are
 
 Every test has a number N, and a folder of its own, `tests/test-N/`, with:
@@ -29,9 +37,8 @@ In this order, and only about this one test:
 1. Write a `test_N.py`, with its output in `tests/test-N/`. Set in it what is on trial, and only that.
 2. Add checks for what is on trial.
 3. Write the notes, up to and including the questions. Leave the printed version open.
-4. Add the script to the files of mypy in `pyproject.toml`, and to the list of commands in the main README.
 
-Until it is printed, a test can still change. Printed tests stay as they were.
+Until it is printed, a test can still change. After that, what comes next is a new test.
 
 ## Recording the results
 
@@ -47,8 +54,6 @@ The model goes on changing after a print, so the results only mean something tog
 
 1. **Before printing,** commit and push the scripts together with the files they made, with all checks passing. Print from those files.
 2. **When the results are in,** find the commit that was printed. Normally it is the last one that changed the print files, scripts or settings before printing: `git log -- tests/test-N/ test_N.py`. If files were rebuilt in between, or it is not clear which ones were printed, ask; do not guess.
-3. **Check that it is the full version.** Check that commit out in a separate folder (`git worktree add --detach <folder> <hash>`), run the test's script there, and compare the STL files with those that were printed. The shapes have to be the same, not the bytes: flat faces can be divided into other triangles on another computer. So where a file differs, subtract the two solids from each other, both ways: nothing may be left.
-4. **Record the full hash** in the test's notes, with a link. That is always a later commit than the one it names.
-5. **From then on the test is closed.** Its script, settings and print files stay as they are, except for renaming and moving. Its notes can still get results. What comes next is a new test.
+3. **Record the full hash** in the test's notes, with a link. That is always a later commit than the one it names.
 
 The commit has to stay in the history of `main`, or the hash leads nowhere. So merge a branch with a printed test as it is, without squashing or rebasing.

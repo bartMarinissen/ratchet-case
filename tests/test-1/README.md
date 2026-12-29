@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Status | printed, works well, apart from [the plug in the pockets](#found-the-socket-has-to-line-up-with-the-plug) |
-| Printed version | [`241576c71534f35a9a27f9e0fc42a99dfbffc9c6`](https://github.com/bartMarinissen/ratchet-case/commit/241576c71534f35a9a27f9e0fc42a99dfbffc9c6), where the script is still `next_test.py` and its output is in `case/next_test/`. Checked: lid and latch are identical to the files here, and the bottom is the same solid |
-| Model | `test_1.py`. Running it now gives a slightly different hinge, because its defaults have changed since |
+| Printed version | [`241576c71534f35a9a27f9e0fc42a99dfbffc9c6`](https://github.com/bartMarinissen/ratchet-case/commit/241576c71534f35a9a27f9e0fc42a99dfbffc9c6), where the script is still `next_test.py` and its output is in `case/next_test/`. |
+| Model | `test_1.py` |
 
 One small case that collects what is on trial, so that it all gets tested in one print. An empty result was not tested.
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | printed: all fingers are free, but hold little; the hinge is better, but drags when far open. All questions are answered |
-| Printed version | [`4658eba28c5cbab99d804f006efd155a8462d7a0`](https://github.com/bartMarinissen/ratchet-case/commit/4658eba28c5cbab99d804f006efd155a8462d7a0), where the files are in `case/test-3/`. Checked: it builds the same bottom, lid and latch |
+| Printed version | [`4658eba28c5cbab99d804f006efd155a8462d7a0`](https://github.com/bartMarinissen/ratchet-case/commit/4658eba28c5cbab99d804f006efd155a8462d7a0), where the files are in `case/test-3/`. |
 | Printed | `plate_cylinders.3mf`, in PLA, on an X2D, with 100% infill in the barrels |
 | Model | `test_3.py` |
 
