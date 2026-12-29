@@ -29,7 +29,7 @@ Model in `test_3.py`, output in `case/test-3/`. Not printed yet. It is [test-2](
 
 The questions of test-2 that need loose fingers are open as well.
 
-**In the 2 × 6 case the fingers stay where they are** with this gap. Walls between slots get 0.70 mm at least, instead of 0.8, those to other pockets 0.75 and to the outside 1.18. That is fine: the fingers stand on the case below them, so these walls carry nothing. They only have to print. The limits in the checks (`slot_wall`, `slot_side`) have to go down for it then.
+**The 2 × 6 case has this gap already,** in its scripts and in `flexure.csv`, but its files are not built again until the test is good. All pockets keep four fingers, and [where slots come too close they run into each other](FLEXURE.md#places). That is not in this test: its pockets are too far apart.
 
 ## test-2: pockets without plugs
 
@@ -71,7 +71,7 @@ To build it with other values: `uv run --all-groups test_2.py snap=... rim=...`
 
 Printed from `plate_cylinders.3mf`, on another printer than test-1. The rest of the questions are still open.
 
-- **The fingers are stuck,** more of them in PLA, but some in both PLA and PETG, and they do not seem to come loose. In test-1 they came loose straight off the printer, with the same gaps: 0.2 mm in front and at the sides, 0.5 mm behind. So the next version gets more room in front and at the sides. Behind them it stays 0.5 mm. In the 2 × 6 case all pockets keep four fingers up to 0.2 mm. With 0.25 or 0.3 those for 6, 6.5, 7 and 8 mm only have room for three, and with 0.35 or 0.4 those for 4 to 5.5 mm as well, if the walls between the slots stay 0.8 mm.
+- **The fingers are stuck,** more of them in PLA, but some in both PLA and PETG, and they do not seem to come loose. In test-1 they came loose straight off the printer, with the same gaps: 0.2 mm in front and at the sides, 0.5 mm behind. So the next version gets more room in front and at the sides. Behind them it stays 0.5 mm. In the 2 × 6 case all pockets keep four fingers up to 0.2 mm. With more, some only have room for three, if the walls between the slots stay 0.8 mm; [they do not have to](FLEXURE.md#places).
 - **The hinge turns tightly,** in PLA, in PETG and with lid and bottom of different materials. So it is not a difference in shrinkage between the two. The cones have no clearance in their hollows (`cone_gap`).
 
 - **Break test, in PETG and in PLA: it broke outside of the hinge,** along the layer lines where the 100% infill ended. In test-1, without that infill, the barrels snapped. So solid barrels are strong enough to no longer be the weakest part, and now it is where solid changes to normal infill. That was at the edge of the cylinders in `plate_cylinders.3mf`, 1 mm outside the hinge.

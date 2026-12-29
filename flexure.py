@@ -20,12 +20,13 @@ from scipy.interpolate import BSpline
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
 from shapely import affinity
-from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry import LineString, MultiPolygon, Polygon
 from shapely.geometry import box as rect
+from shapely.ops import nearest_points
 
 from full_case import Case, union
 from full_case_draw import BOX, INK, render
-from hinge_flats import Check
+from hinge_flats import Check, smallest
 from hinge_shapes import box, outline
 from latch_flex import MODULUS
 from layout import CLR
@@ -40,7 +41,7 @@ class Finger:
     """Settings in mm and degrees."""
     width: float = 4.0
     root: float = -14.5         # the slot's lower end
-    gap: float = 0.2            # around the finger
+    gap: float = 0.28           # around the finger
     back: float = 0.5           # but behind and above it: it has to go there
     fillet: float = 0.8         # radius, where the finger meets the slot's lower end
     # Control points of one cubic spline: up the side of the socket, over the tip, and down the back.
@@ -129,6 +130,25 @@ class Seat:
 
 
 @dataclass(frozen=True)
+class Window:
+    """Where two slots come so close that the wall between them would be too thin: there it is left out."""
+    a: str              # their pockets
+    b: str
+    wall: float         # how thin it was
+    wide: float         # along the wall
+    high: float
+    beside: float       # what is left of the wall around the window, at its thinnest
+    void: Manifold      # also through the slots
+    core: Manifold      # only what is between them
+
+
+def polygon(m: Manifold, z: float) -> Polygon:
+    """Slice of a slot: always one rectangle."""
+    loops = m.slice(z).to_polygons()
+    return Polygon(max(loops, key=len)) if loops else Polygon()
+
+
+@dataclass(frozen=True)
 class FlexCase(Case):
     """A case with these fingers in the bottom. They change nothing about lid and latch. Settings in mm and degrees."""
     finger: Finger = Finger()
@@ -138,6 +158,7 @@ class FlexCase(Case):
     level: float = -13.0
     tilt: float = 3.0
     slot_wall: float = 0.8      # between slots, and to other voids, hinges and latch: two lines
+    window: float = 1.0         # width and height at least, where slots are closer than that and run into each other
     slot_side: float = 1.2      # to the outside
     push: float = 0.2           # with a socket in the pocket
 
@@ -207,7 +228,66 @@ class FlexCase(Case):
     @cached_property
     def slotted(self) -> Manifold:
         """The bottom without its fingers."""
-        return self.pockets_only - union([slot for f in self.fingers.values() for slot, _ in f])
+        return self.pockets_only - union([slot for f in self.fingers.values() for slot, _ in f] + [w.void for w in self.windows])
+
+    @cached_property
+    def pairs(self) -> list[tuple[tuple[str, Manifold], tuple[str, Manifold]]]:
+        """Slots that could come close, with the names of their pockets."""
+        slots = [(self.seats[name], slot) for name, made in self.fingers.items() for slot, _ in made]
+        return [((s.name, a), (t.name, b)) for (s, a), (t, b) in combinations(slots, 2)
+                if np.hypot(s.x - t.x, s.y - t.y) < s.r + t.r + 8]
+
+    @cached_property
+    def windows(self) -> list[Window]:
+        return [w for (s, a), (t, b) in self.pairs if (w := self.join(s, a, t, b))]
+
+    def join(self, name: str, a: Manifold, other: str, b: Manifold) -> Window | None:
+        """The slots come close at a corner, over a part of their height. Leaving out just what is too thin would give slits
+        that close again in print. So it is a window: straight, wide enough, and with walls of slot_wall around it."""
+        thin = float(a.min_gap(b, 2.0))
+        if thin >= self.slot_wall - 0.005:
+            return None
+
+        def left(way: tuple[float, float, float], at: float, pair: tuple[Manifold, Manifold]) -> float:
+            """The wall's thickness past this plane."""
+            p, q = (m.trim_by_plane(way, at) for m in pair)
+            return 2.0 if p.is_empty() or q.is_empty() else float(p.min_gap(q, 2.0))
+
+        def end(way: tuple[float, float, float], middle: float, pair: tuple[Manifold, Manifold]) -> float:
+            """How far from the middle the wall is thick enough again."""
+            return max(self.window / 2, smallest(lambda d: left(way, middle + d, pair) >= self.slot_wall, 30.0))
+        ends = [m.bounding_box() for m in (a, b)]
+        floor, ceiling = max(e[2] for e in ends) + 0.001, min(e[5] for e in ends) - 0.001
+        z = min(np.linspace(floor, ceiling, 60), key=lambda v: polygon(a, v).distance(polygon(b, v)))
+        p, q = (np.array(n.coords[0]) for n in nearest_points(polygon(a, z), polygon(b, z)))
+        low, top = max(floor, z - end((0, 0, -1), -z, (a, b))), min(ceiling, z + end((0, 0, 1), z, (a, b)))
+        across = (q - p) / np.linalg.norm(q - p)
+        along, middle = np.array([-across[1], across[0]]), (p + q) / 2
+        here = a.trim_by_plane((0, 0, 1), low).trim_by_plane((0, 0, -1), -top), b.trim_by_plane((0, 0, 1), low).trim_by_plane((0, 0, -1), -top)
+        ways = [(float(s * along[0]), float(s * along[1]), 0.0) for s in (-1, 1)]
+        at = float(middle @ along)
+        back, on = (end(way, s * at, here) for way, s in zip(ways, (-1, 1)))
+        beside = min([left(way, s * at + d, here) for way, s, d in zip(ways, (-1, 1), (back, on))]
+                     + [left((0, 0, 1), top, (a, b)), left((0, 0, -1), -low, (a, b)) if low > floor else 2.0])
+
+        def layer(height: float) -> np.ndarray:
+            """What is between the slots here, within the window."""
+            strip = [middle + u * across + v * along for u, v in ((-9, -back), (9, -back), (9, on), (-9, on))]
+            loops = CrossSection.batch_hull([m.slice(height) ^ CrossSection([strip]) for m in (a, b)]).to_polygons()
+            return np.array([(x, y, height) for loop in loops for x, y in loop])
+        # The roof is a gable, leaning as much as prints without support. Its ridge goes through both slots, where they are closest.
+        p, q = (np.array(n.coords[0]) for n in nearest_points(polygon(a, top), polygon(b, top)))
+        way = (q - p) / np.linalg.norm(q - p)
+        p, q = (n + s * way * 0.95 * LineString([n, n + s * 9 * way]).intersection(polygon(m, top)).length for m, n, s in ((a, p, -1), (b, q, 1)))
+        side, layers = np.array([-way[1], way[0]]), [layer(h) for h in np.linspace(low, top, max(3, int((top - low) / 0.4)))]
+        # No face of it is further from its other edge than this, seen from above.
+        far = max(np.abs((layers[-1][:, :2] - p) @ side).max(), *(max(v + back, on - v) for v in ((e - middle) @ along for e in (p, q))))
+        rise = float(far) / float(np.tan(np.radians(self.bed_overhang)))
+        layers.append(np.array([(*p, top + rise), (*q, top + rise)]))
+        void = union([Manifold.hull_points(np.vstack(two)) for two in zip(layers, layers[1:])])
+        reach = (thin / 2 + 0.3) * across
+        core = void ^ CrossSection([[middle + s * reach + v * along for s, v in ((-1, -9), (1, -9), (1, 9), (-1, 9))]]).extrude(80).translate((0, 0, -60))
+        return Window(name, other, thin, back + on, top - low, beside, void, core)
 
     @cached_property
     def springs(self) -> Manifold:
@@ -274,7 +354,7 @@ def place(c: FlexCase) -> dict[str, list[float]]:
             return free[a]
         out = []
         for at, bad, repeats in patterns():
-            if any(footprint(s, p).distance(footprint(s, q)) < c.slot_wall for p, q in combinations(at, 2)):
+            if any(footprint(s, p).intersects(footprint(s, q)) for p, q in combinations(at, 2)):
                 continue
             for turned in range(0, repeats, STEP):
                 angles = [(a + turned) % 360 for a in at]
@@ -301,7 +381,7 @@ def place(c: FlexCase) -> dict[str, list[float]]:
             if np.hypot(seats[i].x - seats[j].x, seats[i].y - seats[j].y) > seats[i].r + seats[j].r + 8:
                 continue
             for k, (_, mine, _) in enumerate(found[i]):
-                clash = [int(start[j]) + n for n, (_, theirs, _) in enumerate(found[j]) if mine.distance(theirs) < c.slot_wall]
+                clash = [int(start[j]) + n for n, (_, theirs, _) in enumerate(found[j]) if mine.intersects(theirs)]
                 if clash:
                     at_most_one([int(start[i]) + k, *clash])    # of the others there is only one anyway
     cost = np.array([0.01 * bad - 1 for f in found for _, _, bad in f])
@@ -332,12 +412,27 @@ def check(c: FlexCase) -> list[Check]:
         gaps = dict(zip(c.places, pool.map(nearest, c.places)))
     inner, there = min((g[0], n) for n, g in gaps.items())
     outer, where = min((g[1], n) for n, g in gaps.items())
-    pairs = [(a[1].min_gap(b[1], 4.0), f"{a[0]} / {b[0]}") for a, b in combinations(slots, 2)
-             if np.hypot(seats[a[0]].x - seats[b[0]].x, seats[a[0]].y - seats[b[0]].y) < seats[a[0]].r + seats[b[0]].r + 8]
-    between, which = min(pairs)
+    joined = c.windows
+    walls = [(a.min_gap(b, 4.0), f"{s} / {t}") for (s, a), (t, b) in c.pairs]
+    between, which = min([w for w in walls if w[0] >= c.slot_wall - 0.005]
+                         + [(w.beside, f"{w.a} / {w.b}, beside their window") for w in joined])
     out += [Check("walls from slots to other voids, hinges and latch", inner >= c.slot_wall - 0.01, f"{inner:.2f} mm, {there}"),
             Check("walls from slots to the outside", outer >= c.slot_side - 0.01, f"{outer:.2f} mm, {where}"),
             Check("walls between slots", between >= c.slot_wall - 0.01, f"{between:.2f} mm, {which}")]
+    if joined:
+        def around(w: Window) -> float:
+            """From a window to all voids but its own pockets and slots, and to the outside."""
+            x0, y0, _, x1, y1, _ = w.core.bounding_box()
+            here = box(x0 - 3, x1 + 3, y0 - 3, y1 + 3, -40, 0)
+            own = [slot for pair in c.pairs for name, slot in pair if name in (w.a, w.b) and slot.min_gap(w.core, 1.0) == 0]
+            others = [t.void for t in c.tools if t.name not in (w.a, w.b)] + [c.finger_cut, c.hardware_cuts, c.outside]
+            others += [slot for _, slot in slots if not any(slot is o for o in own)] + [v.core for v in joined if v is not w]
+            return min((float((o ^ here).min_gap(w.core, 2.0)) for o in others if not (o ^ here).is_empty()), default=2.0)
+        nearest_, whose = min((around(w), f"{w.a} / {w.b}") for w in joined)
+        out += [Check("slots that run into each other", None if min(w.wide for w in joined) < c.window else True,
+                      f"{len(joined)}, where the wall would be {min(w.wall for w in joined):.2f} to {max(w.wall for w in joined):.2f} mm; windows "
+                      f"{min(w.wide for w in joined):.1f} to {max(w.wide for w in joined):.1f} mm wide"),
+                Check("walls from those windows to anything else", nearest_ >= c.slot_wall - 0.01, f"{nearest_:.2f} mm, {whose}")]
     low = min(s.bounding_box()[2] for _, s in slots) + c.latch.bottom_height
     out.append(Check("the case goes on below the slots", low >= c.under, f"{low:.2f} mm"))
 

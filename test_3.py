@@ -5,7 +5,7 @@
 
 What differs from test_2.py is on trial, and is set here:
 
-1. More room around the spring fingers, in front and at the sides. They are in the same places, with thinner walls in between.
+1. More room around the spring fingers, in front and at the sides. They are in the same places.
 2. Sharper cones in the hinges, so they rub at their points, near the axis, and not all over.
 """
 import sys
