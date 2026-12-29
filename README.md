@@ -117,7 +117,7 @@ uv run hinge_ideas.py                               # narrower slot, off-centre 
 uv run hinge_picks.py                               # versions that open to 105 degrees, checked and drawn
 uv run hinge_one_flat.py                            # study: one flat on each cone, three test pairs
 uv run hinge_one_flat_draw.py                       # picture of them next to the current hinge
-uv run hinge_pull_test.py                           # test 3: what one closed hinge holds, results in TEST_3.md
+uv run hinge_pull_test.py                           # test 4: what one closed hinge holds, results in TEST_4.md
 ```
 
 The second option sticks out behind the case and opens to 180° or more. `axis_out` is how far its axis lies behind the rear wall, in mm.

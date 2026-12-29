@@ -5,7 +5,7 @@
 The case gets a snap-in lid hinge of two printed parts, with no pins or screws. An earlier version of the flush hinge was printed and [broken on purpose](#break-test-the-slot-moved-forward); version L is the answer to that. It was printed and broken as well, and its slots held. There are two designs, and a study:
 
 - **Flush hinge, version L: the one to use.** Nothing sticks out, and the lid opens to 105°. Everything below is about this one, unless it says otherwise. Model: `hinge_flats.py`.
-- **[One flat on each cone](#study-one-flat-on-each-cone): a study** with more of the ear on top of the cone. One version was printed, for [test 3](TEST_3.md): closed, it holds about as much as version L. Model: `hinge_one_flat.py`.
+- **[One flat on each cone](#study-one-flat-on-each-cone): a study** with more of the ear on top of the cone. One version was printed, for [test 4](TEST_4.md): closed, it holds about as much as version L. Model: `hinge_one_flat.py`.
 - **[Hinge that sticks out behind](#second-option-a-hinge-that-sticks-out-behind): the second option**, for when the lid has to open to 180° or more. It sticks out 4 mm or more. Model: `hinge_behind.py`.
 
 ## How it works
@@ -44,7 +44,7 @@ Of all ways to force the hinge, opening the lid too far is the weakest. In the v
 **Result: it worked.** Version L was printed and tested:
 
 - **Opened too far on purpose,** the barrels that hold the cones snapped, the lid's knuckles, and not the slots. So the part that was made stronger is no longer the weakest. To make the hinge stronger still, the knuckle is next.
-- **Pulled straight up while closed,** it held fine. That was the open question, because this version gives up hold there. Measured since: [19 kg on one hinge](TEST_3.md).
+- **Pulled straight up while closed,** it held fine. That was the open question, because this version gives up hold there. Measured since: [19 kg on one hinge](TEST_4.md).
 - **Everything else** worked fine too.
 
 Why the corners broke, and what version L does about it:
@@ -155,12 +155,12 @@ Both pass every check and need no notches. The 0.21 mm of G is a glimpse through
 | `hinge_c_ears.py`: open C-shaped ears, nine variants from `hinge_variants.py` | yes | all snapped, but the ears printed badly and looked bad |
 | Closed 9 mm ears, slot straight up, lid in at 45° (`six_pairs.stl`) | no result yet | replaced by the 8 mm version |
 | `hinge_flats.py` with the slot 10° backward and uneven bevels | yes | forced past its stop, the slots' rear corners broke |
-| `hinge_flats.py`, version L: slot 15° forward, the current design | yes | forced past its stop, the barrels that hold the cones snapped; the slots held. Fine otherwise, also when pulled straight up while closed. On its own, closed: [held 19 kg, an ear broke at 20.5](TEST_3.md) |
-| `hinge_one_flat.py`: slot 42° forward, lid in at 30°, opens 115° | yes, one hinge on its own | closed: [held 18 kg, slipped out whole at 19](TEST_3.md) |
+| `hinge_flats.py`, version L: slot 15° forward, the current design | yes | forced past its stop, the barrels that hold the cones snapped; the slots held. Fine otherwise, also when pulled straight up while closed. On its own, closed: [held 19 kg, an ear broke at 20.5](TEST_4.md) |
+| `hinge_one_flat.py`: slot 42° forward, lid in at 30°, opens 115° | yes, one hinge on its own | closed: [held 18 kg, slipped out whole at 19](TEST_4.md) |
 
 ## Study: one flat on each cone
 
-Model in `hinge_one_flat.py`, output in `case/hinge_test_one_flat/`. **The versions below are not printed.** One that goes in at 30° was, for [test 3](TEST_3.md). Version L above is still what the cases have.
+Model in `hinge_one_flat.py`, output in `case/hinge_test_one_flat/`. **The versions below are not printed.** One that goes in at 30° was, for [test 4](TEST_4.md). Version L above is still what the cases have.
 
 The aim is as much of the ear on top of the cone as possible, against pulling the lid up or opening it too far. The slot runs from the cone's one flat, low and in front, to where it touches the hollow, high and at the rear.
 

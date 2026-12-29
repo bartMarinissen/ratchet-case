@@ -1,4 +1,4 @@
-# Test 3: how much one closed hinge holds
+# Test 4: how much one closed hinge holds
 
 Pulled straight up, on one hinge with nothing else holding the lid. Model in `hinge_pull_test.py`, output in `case/hinge_test_pull/`.
 
