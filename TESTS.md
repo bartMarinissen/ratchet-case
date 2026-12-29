@@ -2,10 +2,34 @@
 
 | | On trial | Status | Printed version |
 |---|---|---|---|
+| [test-3](#test-3-looser-fingers-and-sharper-cones) | More room around the fingers, sharper cones in the hinges | to print now | recorded once the results are in |
 | [test-2](#test-2-pockets-without-plugs) | Pockets without plugs, a firmer hinge, a thicker rim, higher fingers | printed, first results: the fingers are stuck | [`50576e8`](https://github.com/bartMarinissen/ratchet-case/commit/50576e817758708d99c2b2554e271b1b6e812219) |
 | [test-1](#test-1) | The latch, the spring fingers, the new hinge | printed, works well | [`241576c`](https://github.com/bartMarinissen/ratchet-case/commit/241576c71534f35a9a27f9e0fc42a99dfbffc9c6) |
 
 *Printed version* is the commit with exactly what was printed: [how it is recorded](#recording-what-was-printed).
+
+## test-3: looser fingers and sharper cones
+
+Model in `test_3.py`, output in `case/test-3/`. Not printed yet. It is [test-2](#test-2-pockets-without-plugs) again, on the same latch, with two changes:
+
+| | Was | Now | Set by |
+|---|---|---|---|
+| Room in front of the fingers and at their sides | 0.2 mm | 0.28 mm; still 0.5 behind | `gap` in `Finger` |
+| Cones of the hinges, in hollows of 90° | 89° | 88°, so 0.07 mm of room at their wide end instead of 0.04 | `cone_angle` in `Hinge` |
+
+![Pockets and rim](case/test-3/pockets.png)
+
+**Print** [`plate.3mf`](case/test-3/plate.3mf), or [`plate_cylinders.3mf`](case/test-3/plate_cylinders.3mf) for barrels of solid plastic. In that one, **make both cylinders modifiers first**, as [for test-2](#test-2-pockets-without-plugs), or they fill the hinges. The latch of test-2 fits, and so does its lid or bottom, to compare.
+
+| Question | How to test | Expected from the model | Result |
+|---|---|---|---|
+| Are the fingers loose? | Push each one before a socket goes in | 0.08 mm more room than in test-2. If the seam sticks out further than that, some still stick | |
+| Does the lid turn easily? | Open and close it, without the latch | The points still press on the bottom, but at the axis, where that hardly slows it down | |
+| Is there still no play? | Close the lid and try to shift it | 0.02 mm, as before, if the points print sharp | |
+
+The questions of test-2 that need loose fingers are open as well.
+
+**In the 2 × 6 case the fingers stay where they are** with this gap. Walls between slots get 0.70 mm at least, instead of 0.8, those to other pockets 0.75 and to the outside 1.18. That is fine: the fingers stand on the case below them, so these walls carry nothing. They only have to print. The limits in the checks (`slot_wall`, `slot_side`) have to go down for it then.
 
 ## test-2: pockets without plugs
 
@@ -175,7 +199,7 @@ Not on trial here, but it comes along with the case, so worth a look:
 
 ## Adding a test
 
-1. Start a `test_3.py` like `test_2.py`, with its output in `case/test-3/`, and set what is on trial there: test-1 and test-2 stay as they were printed. Give the piece more `length` or `depth` if it needs room.
+1. Until test-3 is printed, set what is on trial in `Test3`, in `test_3.py`. After that, start a `test_4.py` like it, with its output in `case/test-4/`: printed tests stay as they were. Give the piece more `length` or `depth` if it needs room.
 2. Add checks for it in `main`, and a line to the list at the top of the script.
 3. Add a row to the table above, and a section with questions, how to test them and what the model expects.
 4. Leave its *Printed version* open until the results are in.

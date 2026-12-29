@@ -138,6 +138,8 @@ uv run --all-groups test_1.py                       # test-1: latch, spring fing
 uv run --all-groups test_1.py draw                  # pictures of it
 uv run --all-groups test_2.py                       # test-2: test print of pockets without plugs, see TESTS.md: three parts
 uv run --all-groups test_2.py draw                  # pictures of it
+uv run --all-groups test_3.py                       # test-3: the same with looser fingers and sharper cones in the hinges
+uv run --all-groups test_3.py draw                  # pictures of it
 ```
 
 Output goes to `case/hinge_test_flats/`, `case/hinge_test_behind/`, `case/latch_slot-less/`, `case/latch_flex/`, `case/latch_catch/`, `case/latch_test/`, `case/hinge_latch_test/`, `case/test-1/` and `case/test-2/`. To keep a setting, change its default in `Hinge`.
