@@ -65,13 +65,14 @@ Your theory: not the whole upper side of the cone is too high, but only its lowe
 - **Only the corner is not enough.** Then the closed lid would have no drag at all. And pair 3 would get lighter again towards fully open, which was not felt.
 - **Damage from clicking on:** the two upper edges are the widest part of the cone, so they are squeezed most. On its own that fits badly: 14, with a third of the snap, would then turn freely. Next to the corner it does not improve the fit, but a little of it is possible. That 12 is stiffer when almost closed fits with it.
 
-**D. Pair 3 with a chamfer** of 1.2 mm wide and 0.3 mm deep at the barrel, running out to nothing at the tip. Most drag from 30° up, in %, middle case and 9 out of 10:
+**D. Pair 3 with a chamfer** of 1.2 mm wide and 0.3 mm deep at the barrel, running out to nothing at the tip. It only helps if the cone is what is off. Most drag from 30° up, in %, middle case and 9 out of 10:
 
 | If this is off | Pair 3 | With the chamfer | A, 0.15 mm |
 |---|---|---|---|
 | Only the corner, and size | 62 (65) | 19 (22) | 2 (9) |
 | Corner and whole face | 55 (63) | 40 (42) | 1 (1) |
 | Only the whole face | 60 (67) | 47 (61) | 1 (5) |
+| Only the ears, see below | 61 (65) | 61 (65) | 0 (2) |
 
 - **Good:** no play, closed or open (0.01 mm at 1 N). Closed it feels like pair 3. The snaps stay the same, and the ear gets no more stress.
 - **Price:** the foot of the cone loses 5% bending strength at most. The chamfer leans almost 50° in the print, where the cone has 46.5.
@@ -79,6 +80,16 @@ Your theory: not the whole upper side of the cone is too high, but only its lowe
 - It is not in the code yet.
 
 **To see on a print:** take a lid that comes off. The edge that faced the bed and the one opposite, turned by half a turn, should look alike. If the corner droops, that edge has a ridge or loose strands, most at the barrel: 0.15 to 0.35 mm in the model.
+
+## Or is it the ears?
+
+- **Model:** errors in the ears alone fit the seven pairs just as well, with a perfect cone. The ceiling of the hollow is then about 0.13 mm too low, and another 0.1 mm at the two edges of the slot.
+- **The chamfer then does nothing:** 61 stays 61. B, room in the ear, gives 34 (38), or 10 (29) if the cone is also a bit too big. A gives 0 (2).
+- **Test-5 did not test this.** 5 made the hollow wider only at the front and rear, and 4 and 7 only rounded the edge at the ear's face. No pair raised the ceiling or the edges of the slot.
+- **Guess:** the cone is more likely to droop. Its lowest edge starts in mid-air and overhangs 46.5°. The ceiling beside the slot overhangs 20 to 40°, and only 45° right at the top, where the slot is. But the lips end at the slot, and there the nozzle starts, stops or turns in every layer. That can leave a ridge.
+- **Not calculated:** ears that stand slightly tilted, or lips that stay bent after clicking on. Ears that stand too close together act like a cone that is too big. Ear faces rubbing on the barrel would drag the same at every angle, and that was not felt.
+
+**To see on a print:** what rubs is shiny. What sticks out has a shiny spot or line, and what it rubs against a wide shiny band. So a line on the cone's edge and a band under the rear lip means the cone. A line beside the slot and a band on the cone means the ear.
 
 ## A check on pair 3
 
