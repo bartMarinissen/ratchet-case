@@ -19,6 +19,12 @@ The cone has two flats, so it touches the ear with two round sides. The lower on
 - **Not explained:** why less snap felt a bit lighter, in 6 and 14. The model expects no difference.
 - **Guess:** the crunch past 90° is an edge of the cone that goes under the rear lip. At the wide end that happens at 92°.
 
+**The seam?** Sliced, one end of the barrel gets seam dots on its rim, facing the ear. There is about 0.1 mm of room for them.
+
+- **They do not explain the V:** that room is the same from closed to 90°. If they rubbed hard, 30° would be stiff too, and there the lid turns almost freely.
+- **They may add a little,** or a crunch, if a blob is higher than 0.1 mm. That can be avoided by painting the seam off the ends of the barrel.
+- **The dots in the crease along the flat** have 0.3 mm of room or more, except where that crease ends at the edge of the ear: there it can be 0.07.
+
 ## Ideas
 
 **What only touches when the lid is open can be taken off without the closed lid noticing.** That is the upper side of the cone where it lies in the slot, and the ear where it looks at the flat of the closed cone.
