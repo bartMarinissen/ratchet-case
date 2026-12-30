@@ -54,6 +54,32 @@ All from the model. The middle one of 40 cases, and in brackets what 9 out of 10
 - **Settings of `Hinge`:** `cone_angle=87 ear_room=0.15 cone_room=0.15`. The last two are new, and 0 by default. The latch has its own cones and does not change.
 - **Two checks need a new limit,** because of the 87° and not of the room. Pair 3 had the same: the snap of the flats lets go in the last 0.30 mm (limit 0.25), and the cones lean 46.5° (limit 46).
 
+## Or does only the corner droop?
+
+Your theory: not the whole upper side of the cone is too high, but only its lowest edge in the print, between the round side and the rear flat. Against that: a chamfer there, deeper at the barrel than at the tip.
+
+![A chamfer on the corner](case/hinge_drag/chamfer.png)
+
+- **Fact, from the drawing:** with the lid closed that edge lies in the open slot. From about 26° it goes under the rear lip.
+- **Model:** together with a cone that is 0.03 to 0.05 mm too big all round, it fits the seven pairs about as well as the whole face does. Corner and whole face together fit as well too, so the feel cannot tell them apart.
+- **Only the corner is not enough.** Then the closed lid would have no drag at all. And pair 3 would get lighter again towards fully open, which was not felt.
+- **Damage from clicking on:** the two upper edges are the widest part of the cone, so they are squeezed most. On its own that fits badly: 14, with a third of the snap, would then turn freely. Next to the corner it does not improve the fit, but a little of it is possible. That 12 is stiffer when almost closed fits with it.
+
+**D. Pair 3 with a chamfer** of 1.2 mm wide and 0.3 mm deep at the barrel, running out to nothing at the tip. Most drag from 30° up, in %, middle case and 9 out of 10:
+
+| If this is off | Pair 3 | With the chamfer | A, 0.15 mm |
+|---|---|---|---|
+| Only the corner, and size | 62 (65) | 19 (22) | 2 (9) |
+| Corner and whole face | 55 (63) | 40 (42) | 1 (1) |
+| Only the whole face | 60 (67) | 47 (61) | 1 (5) |
+
+- **Good:** no play, closed or open (0.01 mm at 1 N). Closed it feels like pair 3. The snaps stay the same, and the ear gets no more stress.
+- **Price:** the foot of the cone loses 5% bending strength at most. The chamfer leans almost 50° in the print, where the cone has 46.5.
+- **Weaker at the tip is needed:** equally deep everywhere, it takes the tip off too. Then the points lose their snap, and the lid gets up to 0.2 mm of play.
+- It is not in the code yet.
+
+**To see on a print:** take a lid that comes off. The edge that faced the bed and the one opposite, turned by half a turn, should look alike. If the corner droops, that edge has a ridge or loose strands, most at the barrel: 0.15 to 0.35 mm in the model.
+
 ## A check on pair 3
 
 Hold the bottom, and pull the lid straight up at the hinge, with about 300 g. Do that at 30°, at 60° and closed.
