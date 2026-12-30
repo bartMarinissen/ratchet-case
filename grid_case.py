@@ -54,10 +54,9 @@ class GridCase(flexure.FlexCase):
     relief: float = 0.0
     finger_in_lid: bool = False
     lead_in: float = 1.0
-    # The sockets' pockets are this much wider all around in the top layer. It is an upright step and not a slope: of a
-    # slope a layer only prints half.
+    # A steep chamfer around the mouths of the sockets' pockets: how wide, and how deep.
     mouth: float = 0.4
-    layer: float = 0.2
+    mouth_deep: float = 0.8
     grab: float = 8.0               # lower than in Case: the pockets in the lid need less room to turn
     disk_up: float = GRAB           # how far the driver disk's void reaches above the parting plane
     text: float = GridPlan.text
@@ -139,8 +138,13 @@ class GridCase(flexure.FlexCase):
     def mouths(self) -> dict[str, Manifold]:
         if not self.mouth:
             return {}
-        return {t.name: t.void.slice(-0.01).offset(self.mouth, quality=128).extrude(self.layer + 1).translate((0, 0, -self.layer))
-                for t in self.tools if self.has_fingers(t.name)}
+        out = {}
+        for t in self.tools:
+            if self.has_fingers(t.name):
+                hole = t.void.slice(-0.01)
+                wide = hole.offset(self.mouth, quality=128).extrude(1)
+                out[t.name] = Manifold.batch_hull([wide, hole.extrude(0.001).translate((0, 0, -self.mouth_deep))])
+        return out
 
     @cached_property
     def slotted(self) -> Manifold:
@@ -213,17 +217,17 @@ def check_rims(c: GridCase) -> list[Check]:
 
 
 def check_mouths(c: GridCase) -> list[Check]:
-    """What the steps around the pockets leave of the top layer."""
+    """What the chamfers around the pockets leave of the bottom's face."""
     if not c.mouths:
         return []
     x0, y0, _, x1, y1, _ = c.blocks[0].bounding_box()
     others = {t.name: t.void for t in c.tools if t.name not in c.mouths} | {"finger cutout": c.finger_cut}
-    others["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -c.layer, 0) - c.fitted[0]
+    others["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -c.mouth_deep, 0) - c.fitted[0]
     wall, where = min([(a.min_gap(b, 6.0), f"{n} / {m}") for (n, a), (m, b) in combinations(c.mouths.items(), 2)]
                       + [(a.min_gap(b, 6.0), f"{n} / {m}") for n, a in c.mouths.items() for m, b in others.items()])
     text, there = min((m.min_gap(c.labels, 6.0), n) for n, m in c.mouths.items())
-    return [Check("top layer: walls between the steps around the pockets", wall >= 0.65, f"{wall:.2f} mm, {where}"),
-            Check("top layer: from those steps to the labels", text >= 0.05, f"{text:.2f} mm, {there}")]
+    return [Check("bottom: from the chamfers to each other and all else", wall >= 0.65, f"{wall:.2f} mm, {where}"),
+            Check("bottom: from the chamfers to the labels", text >= 0.05, f"{text:.2f} mm, {there}")]
 
 
 def write_labels(c: GridCase, path: Path) -> None:
