@@ -98,7 +98,8 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **None of this finger is printed yet,** [test-6](tests/test-6/README.md) is for that: the grip, the entry and the creep are from the model or not known.
+- **The entry:** [test-6](tests/test-6/README.md) holds everything firmly, but the resistance builds up on the straight ramp and then vanishes, which feels uncomfortable. The finger needs another top.
+- **Creep** is not known yet.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
 

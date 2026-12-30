@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | sent to the printer, no results yet |
+| Status | printed: every finger is free, and everything is held firmly. But pushing a socket in does not feel nice |
 | Printed version | [`d72377ac7cd9e3e01f549992eace46df13e61cbf`](https://github.com/bartMarinissen/ratchet-case/commit/d72377ac7cd9e3e01f549992eace46df13e61cbf) |
 | Printed | material, printer and settings not noted yet |
 | Model | `test_6.py` |
@@ -44,15 +44,15 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 
 | Question | How to test | Expected from the model | Result |
 |---|---|---|---|
-| Are the fingers loose, all the way down? | Before a socket goes in: push each one with a small screwdriver, and look into its slot | At least 0.28 mm of room in front, 0.35 beside and 0.57 behind | |
+| Are the fingers loose, all the way down? | Before a socket goes in: push each one with a small screwdriver, and look into its slot | At least 0.28 mm of room in front, 0.35 beside and 0.57 behind | Yes, all of them |
 | Do they stick out as designed? | Measure between opposite fingers | 10.2 mm in the pockets for 4 to 6 mm, 20.5 in that for 15 mm. 12-points: 10.3, 12.5 and 14.5 mm. Adapter: 14.7 mm | |
-| Do sockets go in easily? | Put each one in a few times, also a bit askew | They land on the ramps, not on the tips | |
+| Do sockets go in easily? | Put each one in a few times, also a bit askew | They land on the ramps, not on the tips | They go in, but it is uncomfortable, see below |
 | And do they come out easily? | Pull them out with two fingers | About three times the grip of test-3 in the small ones, more in the 15 mm one | |
-| Are they held sideways? | Wiggle and shake each one | No play | |
+| Are they held sideways? | Wiggle and shake each one | No play | Yes, firmly |
 | Is the last bit much stiffer? | Push a socket sideways until it touches the wall | Yes, about 55 times, from 0.15 mm further than stored | |
 | Do they stay in upside down? | Without the lid: turn it over, a hand below it, then shake it | All of them, the 15 mm one too | |
 | Does the lid go on and close with everything in? | Put it on the hinges, close it, latch it | Yes, nothing touches | |
-| Does anything rattle when it is closed? | Shake it | Nothing sideways. Up and down there is at least 0.25 mm of room | |
+| Does anything rattle when it is closed? | Shake it | Nothing sideways. Up and down there is at least 0.25 mm of room | No, not up and down either |
 | Do the 12-points hold as well as the others? | Compare 1/4 12-point to 6 mm, then the larger ones | 1/4 the same; the larger ones a bit firmer, with wider fingers | |
 | Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn it over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | |
 | Does the 8 mm pocket feel like the others? | Compare it to 7 mm: its pairs of fingers are 80° apart instead of 90° | Hardly any difference | |
@@ -61,8 +61,14 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 
 ## Observed
 
+- Things work as expected, and everything is held firmly.
+- **Pushing a socket in is uncomfortable.** The resistance builds up to a point where it just vanishes. Most noticeable with the 15 mm socket, which goes in further.
+- A few fingers may be a little looser than others. Not worth fixing.
+
 ## Concluded
 
 ## Suspected
 
 ## For the next test
+
+- Another shape for the top of the finger, so that the resistance does not drop away.
