@@ -12,6 +12,7 @@ import sys
 from dataclasses import dataclass, field
 from functools import cached_property
 from html import escape
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +54,10 @@ class GridCase(flexure.FlexCase):
     relief: float = 0.0
     finger_in_lid: bool = False
     lead_in: float = 1.0
+    # The sockets' pockets are this much wider all around in the top layer. It is an upright step and not a slope: of a
+    # slope a layer only prints half.
+    mouth: float = 0.4
+    layer: float = 0.2
     grab: float = 8.0               # lower than in Case: the pockets in the lid need less room to turn
     disk_up: float = GRAB           # how far the driver disk's void reaches above the parting plane
     text: float = GridPlan.text
@@ -129,6 +134,18 @@ class GridCase(flexure.FlexCase):
         halves = [up] if step is None else [up.trim_by_plane((1, 0, 0), step), up.trim_by_plane((-1, 0, 0), -step)]
         return Tool(t.name, void, real, [p.hull() for p in halves])
 
+    # ------------------------------------------------ the mouths of the pockets
+    @cached_property
+    def mouths(self) -> dict[str, Manifold]:
+        if not self.mouth:
+            return {}
+        return {t.name: t.void.slice(-0.01).offset(self.mouth, quality=128).extrude(self.layer + 1).translate((0, 0, -self.layer))
+                for t in self.tools if self.has_fingers(t.name)}
+
+    @cached_property
+    def slotted(self) -> Manifold:
+        return super().slotted - union(list(self.mouths.values()))
+
     # ------------------------------------------------ air between the halves
     @property
     def air(self) -> float:
@@ -195,6 +212,20 @@ def check_rims(c: GridCase) -> list[Check]:
     return out
 
 
+def check_mouths(c: GridCase) -> list[Check]:
+    """What the steps around the pockets leave of the top layer."""
+    if not c.mouths:
+        return []
+    x0, y0, _, x1, y1, _ = c.blocks[0].bounding_box()
+    others = {t.name: t.void for t in c.tools if t.name not in c.mouths} | {"finger cutout": c.finger_cut}
+    others["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -c.layer, 0) - c.fitted[0]
+    wall, where = min([(a.min_gap(b, 6.0), f"{n} / {m}") for (n, a), (m, b) in combinations(c.mouths.items(), 2)]
+                      + [(a.min_gap(b, 6.0), f"{n} / {m}") for n, a in c.mouths.items() for m, b in others.items()])
+    text, there = min((m.min_gap(c.labels, 6.0), n) for n, m in c.mouths.items())
+    return [Check("top layer: walls between the steps around the pockets", wall >= 0.65, f"{wall:.2f} mm, {where}"),
+            Check("top layer: from those steps to the labels", text >= 0.05, f"{text:.2f} mm, {there}")]
+
+
 def write_labels(c: GridCase, path: Path) -> None:
     """The labels as filled outlines in mm, seen from above, on a page as large as the case. The outline of the
     case is there to line them up, in a layer and a colour of its own; it is not to be engraved."""
@@ -230,6 +261,8 @@ def draw_top(c: GridCase, path: Path) -> None:
     add(c.fitted[0].slice(-0.01) ^ c.blocks[0].slice(-0.01), "#eceff1", lw=0.6)
     add(c.finger_cut.slice(-0.001), "#cfd8dd", lw=0.6)
     add(c.finger_cut.slice(-c.finger_round - 0.01), "#b9c5cc", lw=0.6)
+    for m in c.mouths.values():
+        add(m.slice(-0.01), "#cfe0f3", lw=0.4)
     for t in c.tools:
         add(t.void.slice(-0.01), "#4a7fc1", "#1f4a80")
     pockets = union([t.void for t in c.tools]).slice(-0.01)
@@ -265,7 +298,7 @@ def main() -> None:
         case = GridCase()
         make(case, OUT)
         write_labels(case, OUT / "labels.svg")
-        if not show([*check_air(case), *flexure.check(case)]):
+        if not show([*check_air(case), *check_mouths(case), *flexure.check(case)]):
             raise SystemExit("some checks failed")
 
 

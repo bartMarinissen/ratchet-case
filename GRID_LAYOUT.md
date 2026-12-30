@@ -109,6 +109,8 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **Spring fingers** in every socket pocket keep the sockets from rattling, four in each: [FLEXURE.md](FLEXURE.md). The present ones are not printed yet. Sockets go in hex side up, on a flat floor, so they drop in however they are turned. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.28 mm.
 
+**The sockets' pockets are 0.4 mm wider all around in the top layer,** `mouth` and `layer` in `grid_case.py`, to find them more easily. It is an upright step of 0.2 mm, one layer, and not a slope: a layer only prints half of that. The labels leave no room for more. In that layer 0.70 mm is left between the closest pockets, and 0.07 mm between the step and the closest label (7/16), so the laser has to be lined up well. Print the bottom with layers of 0.2 mm. Not printed yet.
+
 **All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit on the upright edges, 8.1 mm (the outer hinges), and around the top, 6.4 (the extender). Around the underside 4.1 is the most: the slot of a finger in the 1/4 12-point pocket.
 
 **The labels are laser engraved,** so the bottom is printed with a smooth face and the lid has no relief over them. `labels.svg` has them as filled outlines in mm, seen from above, on a page of 251.5 × 83.5 mm. The red outline of the case is only there to line them up; do not engrave it. The ears of the hinges stand 4 mm above the face that is engraved. Not tried yet.
