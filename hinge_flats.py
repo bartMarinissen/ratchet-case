@@ -67,6 +67,10 @@ class Hinge:
     # Room for the open lid, only where the closed one touches nothing. In mm, square to the surface
     ear_room: float = 0.0           # in the ears, where they look at the rear flats of the closed cones
     cone_room: float = 0.0          # on the cones, where the closed ones look into the slots; not at their foot
+    # Chamfer on the edge of the cone that hangs lowest in the print: its upper round, where the rear flat starts.
+    # In mm where the ear begins; it runs out to nothing at the point
+    edge_width: float = 0.0         # along the round
+    edge_depth: float = 0.0         # at the edge
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair
@@ -231,7 +235,27 @@ class Hinge:
             if off:     # high and low are those of the closed lid, as it is printed
                 low = whole.scale((1, 1, 1 - off / self.cone_r))
                 whole = low.trim_by_plane((0, 0, z), 0) + whole.trim_by_plane((0, 0, -z), 0)
+        if self.edge_width and self.edge_depth:
+            whole = self.edge_off(whole)
         return both(turn(flats, -self.insertion_angle) ^ whole)
+
+    def edge_off(self, cone: Manifold) -> Manifold:
+        """The +X cone without its rear upper edge, cut by a plane through its point."""
+        tip = self.x_knuckle + self.depth
+        r = self.cone_r * (tip - self.x_ear) / self.depth
+        u = r
+        for _ in range(20):     # where the flat meets the round
+            u = float(np.sqrt(r ** 2 - self.half_flats(u) ** 2))
+        edge = np.radians(self.way_out + self.insertion_angle) - np.arctan2(self.half_flats(u), u)
+        start = edge + self.edge_width / r
+        a = r * np.array([np.cos(start), np.sin(start)])
+        b = (r - self.edge_depth) * np.array([np.cos(edge), np.sin(edge)])
+        along = (b - a) / np.linalg.norm(b - a)
+        out = np.array([along[1], -along[0]])
+        out *= np.sign(out @ a)
+        slope = float(out @ a) / (tip - self.x_ear)
+        size = float(np.hypot(slope, 1))
+        return cone.trim_by_plane((-slope / size, float(-out[0]) / size, float(-out[1]) / size), -slope * tip / size)
 
     @property
     def foot(self) -> float:

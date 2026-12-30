@@ -418,7 +418,7 @@ About the test pieces:
 ## Next
 
 1. Done: [the test print](tests/test-1/README.md) with these hinges, the latch and the spring fingers in one small case. It works well.
-2. Done: [test-2](tests/test-2/README.md), with 0.3 mm of snap at the flats instead of 0.2, and [test-3](tests/test-3/README.md), with cones of 88°. In test-3 the hinge turns more easily, but drags when the lid is far open. [test-5](tests/test-5/README.md) compared fourteen versions: smaller cones turn better, but all are still too stiff when far open. Why, and ideas against it: [HINGE_DRAG.md](HINGE_DRAG.md). None is chosen yet.
+2. Done: [test-2](tests/test-2/README.md), with 0.3 mm of snap at the flats instead of 0.2, and [test-3](tests/test-3/README.md), with cones of 88°. In test-3 the hinge turns more easily, but drags when the lid is far open. [test-5](tests/test-5/README.md) compared fourteen versions: smaller cones turn better, but all are still too stiff when far open. Why, and ideas against it: [HINGE_DRAG.md](HINGE_DRAG.md). To print: [test-8](tests/test-8/README.md), with three of those.
 3. Done: [test-4](tests/test-4/README.md), one closed hinge pulled straight up, in PLA. Two flats and one flat held about the same. In PETG it is still to be done.
 4. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch and the spring fingers, but its bottom and lid will still change after that test. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
 

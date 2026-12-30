@@ -1,6 +1,6 @@
 # Hinge: why it drags when far open, and ideas against it
 
-30 December 2026, after [test-5](tests/test-5/README.md). None of the ideas has been printed, and no case has them.
+30 December 2026, after [test-5](tests/test-5/README.md). None of the ideas has been printed, and no case has them. [test-8](tests/test-8/README.md) has A, B and the chamfer, ready to print.
 
 - **Cause:** the cone rubs under the two lips of the ear, beside the slot. Around 30° it hardly touches them.
 - **Best idea, A:** take 0.15 mm off the cone and off the ear, only where they touch with the lid open and not with it closed. In the model almost no drag is left from 30° to fully open. The closed lid stays as in pair 3.
@@ -77,7 +77,7 @@ Your theory: not the whole upper side of the cone is too high, but only its lowe
 - **Good:** no play, closed or open (0.01 mm at 1 N). Closed it feels like pair 3. The snaps stay the same, and the ear gets no more stress.
 - **Price:** the foot of the cone loses 5% bending strength at most. The chamfer leans almost 50° in the print, where the cone has 46.5.
 - **Weaker at the tip is needed:** equally deep everywhere, it takes the tip off too. Then the points lose their snap, and the lid gets up to 0.2 mm of play.
-- It is not in the code yet.
+- **Settings of `Hinge`:** `cone_angle=87 edge_width=1.2 edge_depth=0.3`, the last two 0 by default. Sliced in layers of 0.2 mm, the chamfer comes out as one layer: 0.2 mm deep up to 1.5 mm from the barrel, and less from there on.
 
 **To see on a print:** take a lid that comes off. The edge that faced the bed and the one opposite, turned by half a turn, should look alike. If the corner droops, that edge has a ridge or loose strands, most at the barrel: 0.15 to 0.35 mm in the model.
 
