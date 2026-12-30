@@ -1,6 +1,6 @@
 """The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built as in full_case.py.
 
-  uv run --all-groups grid_case.py              build, check and export to case/grid/, with the labels to engrave as labels.svg
+  uv run --all-groups grid_case.py              build, check and export to case/grid/: STLs, plate.3mf with solid hinge barrels, labels.svg to engrave
   uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png, top.png, fingers.png and fingers_top.png
   uv run --all-groups grid_case.py place        turn the spring fingers to where they fit, after a change of the layout
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
@@ -8,13 +8,16 @@
 Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels, and the
 spring fingers of flexure.py in the pockets.
 """
+import re
 import sys
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from html import escape
 from pathlib import Path
 from typing import Any
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+import lib3mf
 import matplotlib.pyplot as plt
 import numpy as np
 from build123d import Rot
@@ -27,11 +30,11 @@ import full_case_draw
 import full_case_rounding
 import inventory as inv
 import parts
-from full_case import Tool, centred, make, solid, union
+from full_case import Tool, as_printed, centred, make, solid, union
 from grid_layout import GridPlan, Layout, build, problems, ratchet
 from hinge_layout import Thing
 from hinge_flats import Check, show
-from hinge_shapes import both, box
+from hinge_shapes import both, box, rod
 from latch_catch import CatchLatch, LongLatch
 from shadow_line import ShadowLine
 from layout import CLR, FINGER_DOWN, GRAB
@@ -208,6 +211,63 @@ def check_rims(c: GridCase) -> list[Check]:
     return out
 
 
+def barrels(c: GridCase) -> list[Manifold]:
+    """Cylinders that are exactly the barrels of the lid, between the cones, for the lid as it is printed."""
+    h = c.hinge
+    return [c.from_hinge(rod(h.knuckle_r, -h.x_knuckle, h.x_knuckle), x).rotate((180, 0, 0)).translate((0, c.depth, c.latch.lid_height))
+            for x in c.hinge_xs]
+
+
+def write_plate(c: GridCase, path: Path, gap: float = 8.0, middle: float = 128.0) -> None:
+    """All parts on one plate, the latch in front, around the middle of a bed of 256 mm. The barrels are parts of the lid that
+    are modifiers with 100% infill. A 3MF has no such thing, so that is in the file that OrcaSlicer and Bambu Studio have for it."""
+    wrapper = lib3mf.get_wrapper()
+    model, here, parts_ = wrapper.CreateModel(), wrapper.GetIdentityTransform(), as_printed(c)
+    model.SetUnit(lib3mf.ModelUnit.MilliMeter)
+
+    def add(name: str, m: Manifold) -> Any:
+        whole, part = m.to_mesh(), model.AddMeshObject()
+        part.SetName(name)
+        part.SetGeometry([lib3mf.Position(tuple(p)) for p in whole.vert_properties[:, :3].tolist()],
+                         [lib3mf.Triangle(tuple(t)) for t in whole.tri_verts.tolist()])
+        return part
+    boxes = {name: parts_[name].bounding_box() for name in ("latch", "lid", "bottom")}
+    y = middle - (sum(b[4] - b[1] for b in boxes.values()) + gap * (len(boxes) - 1)) / 2
+    settings = ""
+    for name, b in boxes.items():
+        way = (middle - (b[0] + b[3]) / 2, y - b[1], 0.0)
+        y += b[4] - b[1] + gap
+        item = add(name, parts_[name].translate(way))
+        if name == "lid":
+            whole = model.AddComponentsObject()
+            whole.SetName(name)
+            inside = [(item, "normal_part", ""), *((add(f"hinge barrel {i}", m.translate(way)), "modifier_part",
+                      '      <metadata key="sparse_infill_density" value="100%"/>\n') for i, m in enumerate(barrels(c), 1))]
+            for part, kind, more in inside:
+                whole.AddComponent(part, here)
+                settings += (f'    <part id="{part.GetModelResourceID()}" subtype="{kind}">\n'
+                             f'      <metadata key="name" value="{part.GetName()}"/>\n{more}    </part>\n')
+            item = whole
+            settings = f'  <object id="{whole.GetModelResourceID()}">\n    <metadata key="name" value="{name}"/>\n{settings}  </object>\n'
+        model.AddBuildItem(item, here)
+    model.QueryWriter("3mf").WriteToFile(str(path))
+    with ZipFile(path) as old:
+        files = {n: old.read(n) for n in old.namelist()}
+    kinds = "[Content_Types].xml"
+    files[kinds] = files[kinds].replace(b"</Types>", b'<Default Extension="config" ContentType="text/xml"/></Types>')
+    files["Metadata/model_settings.config"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<config>\n{settings}</config>\n'.encode()
+    # Without random numbers and the time, the same case gives the same file.
+    files["3D/3dmodel.model"] = re.sub(rb' p:UUID="[^"]*"', b"", files["3D/3dmodel.model"])
+    with ZipFile(path, "w") as new:
+        for n, data in files.items():
+            new.writestr(ZipInfo(n), data, ZIP_DEFLATED, 9)
+
+
+def check_barrels(c: GridCase) -> list[Check]:
+    out = sum((b - as_printed(c)["lid"]).volume() for b in barrels(c))
+    return [Check("the barrels in plate.3mf are inside the lid", out < 0.01, f"{out:.3f} mm3 sticks out")]
+
+
 def write_labels(c: GridCase, path: Path) -> None:
     """The labels as filled outlines in mm, seen from above, on a page as large as the case. The outline of the
     case is there to line them up, in a layer and a colour of its own; it is not to be engraved."""
@@ -278,7 +338,8 @@ def main() -> None:
         case = GridCase()
         make(case, OUT)
         write_labels(case, OUT / "labels.svg")
-        if not show([*check_air(case), *flexure.check(case)]):
+        write_plate(case, OUT / "plate.3mf")
+        if not show([*check_air(case), *check_barrels(case), *flexure.check(case)]):
             raise SystemExit("some checks failed")
 
 

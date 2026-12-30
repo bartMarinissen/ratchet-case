@@ -94,7 +94,12 @@ Sockets stick out 2 mm less than in the larger case (`grab`). How much wider the
 
 ![The case](case/grid/case.png)
 
-`grid_case.py` builds it with the hinges, latch and checks of `full_case.py`, and writes `bottom.stl`, `lid.stl`, `latch.stl` and `labels.svg` to `case/grid/`. Print them as those of [the larger case](README.md#the-whole-case).
+`grid_case.py` builds it with the hinges, latch and checks of `full_case.py`, and writes `bottom.stl`, `lid.stl`, `latch.stl`, `plate.3mf` and `labels.svg` to `case/grid/`. Print them as those of [the larger case](README.md#the-whole-case).
+
+**`plate.3mf`** has all three parts on one plate, and the barrels of the lid's hinges as modifiers with 100% infill, as in [test-3](tests/test-3/README.md). They are set already: nothing to do by hand. Everything else, like walls, infill and material, is up to the slicer.
+
+- OrcaSlicer 2.3.2 opens it that way and fills the barrels. Bambu Studio's source reads the same settings, but the file was not opened in it.
+- The parts take 251.5 × 217 mm of a bed of 256 × 256. On the X2D only the main nozzle gets everywhere; the other one misses 20.5 mm at the side.
 
 ```
 uv run --all-groups grid_case.py            # build and check
