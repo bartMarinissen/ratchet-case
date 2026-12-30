@@ -51,10 +51,10 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 | Are they held sideways? | Wiggle and shake each one | No play | Yes, firmly |
 | Is the last bit much stiffer? | Push a socket sideways until it touches the wall | Yes, about 55 times, from 0.15 mm further than stored | |
 | Do they stay in upside down? | Without the lid: turn it over, a hand below it, then shake it | All of them, the 15 mm one too | |
-| Does the lid go on and close with everything in? | Put it on the hinges, close it, latch it | Yes, nothing touches | |
+| Does the lid go on and close with everything in? | Put it on the hinges, close it, latch it | Yes, nothing touches | Yes |
 | Does anything rattle when it is closed? | Shake it | Nothing sideways. Up and down there is at least 0.25 mm of room | No, not up and down either |
 | Do the 12-points hold as well as the others? | Compare 1/4 12-point to 6 mm, then the larger ones | 1/4 the same; the larger ones a bit firmer, with wider fingers | |
-| Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn it over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | |
+| Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn it over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | Yes, firmly, like everything else |
 | Does the 8 mm pocket feel like the others? | Compare it to 7 mm: its pairs of fingers are 80° apart instead of 90° | Hardly any difference | |
 | Do the fingers last? | Each socket in and out 50 times. Look for white marks | 0.42 % strain stored, 0.84 % flush with the wall | |
 | How much grip is lost over time? | Measure between opposite fingers, leave the sockets in for two weeks, and measure again | Not known: it creeps, and that is fine as long as they still hold | |
@@ -64,10 +64,16 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 - Things work as expected, and everything is held firmly.
 - **Pushing a socket in is uncomfortable.** The resistance builds up to a point where it just vanishes. Most noticeable with the 15 mm socket, which goes in further.
 - A few fingers may be a little looser than others. Not worth fixing.
+- The lower edge of the sockets is not round. A curve goes smoothly from the end face to 45° at the outside, and stops there with a sharp corner. It is 0.1 mm wide, and 0.2 mm on the 15 mm socket.
 
 ## Concluded
 
+- **The grip is right:** 0.9 mm out of the wall, two opposed pairs, and 3.5 to 8 mm wide.
+- **The straight ramp is what feels bad.** On it a socket bends the fingers and rubs, after it it only rubs. With a straight ramp the bending takes the most force right at its end, so there the resistance falls away at once. As a simple spring, with friction of 0.25 (assumed) and that sharp corner, the 15 mm socket takes 7.2 N at most and then 3.0 N, within less than a millimetre. The 4 mm one takes 3.3 N and then 1.4 N.
+
 ## Suspected
+
+- The 15 mm socket is the worst because its force is about twice as high, and because it slides on for 10 mm after that, against 5 mm for the small ones.
 
 ## For the next test
 
