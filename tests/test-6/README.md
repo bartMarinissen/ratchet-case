@@ -4,7 +4,7 @@
 |---|---|
 | Status | printed: every finger is free, and everything is held firmly. But pushing a socket in does not feel nice |
 | Printed version | [`d72377ac7cd9e3e01f549992eace46df13e61cbf`](https://github.com/bartMarinissen/ratchet-case/commit/d72377ac7cd9e3e01f549992eace46df13e61cbf) |
-| Printed | material, printer and settings not noted yet |
+| Printed | in PLA, on an X2D. Slicer settings not noted |
 | Model | `test_6.py` |
 
 ![test-6](test.png)
