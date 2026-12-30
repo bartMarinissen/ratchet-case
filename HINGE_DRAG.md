@@ -1,6 +1,28 @@
 # Hinge: why it drags when far open, and ideas against it
 
-30 December 2026, after [test-5](tests/test-5/README.md). No case has the ideas yet. [test-8](tests/test-8/README.md) has A, B and the chamfer, and is printed: past 30° A is the loosest, then B, then the chamfer. B may already have play there. All are still tight from closed to 30°. What follows was written before that print.
+**Chosen, after [test-8](tests/test-8/README.md): D, cones of 87° with a chamfer** on the edge that hangs lowest in the print. That goes into the first case that is printed whole. It turns clearly lighter past 30° than the same cones without it. From closed to 30° it is still a bit tight.
+
+## Further ideas
+
+For after that case. None has been printed. Calculated with the 49 print errors that fit both test-5 and test-8: the middle case, and in brackets what 9 out of 10 stay below. Drag is in % of the most in test-3.
+
+| | Drag closed | Drag from 45° up, on average | Closed lid gives at 100 g, mm | Open lid gives at 100 g, mm |
+|---|---|---|---|---|
+| **D, chosen** | 20 (38) | 36 (43) | 0.00 (0.01) | 0.00 |
+| D with cones of 86.75° | 13 (29) | 30 (38) | 0.00 (0.03) | 0.00 |
+| D with cones of 86.5° | 7 (20) | 24 (33) | 0.00 (0.06) | 0.00 |
+| D with 0.05 mm of room in the ears | 20 (38) | 12 (23) | 0.00 (0.01) | 0.00 (0.01) |
+| Both: 86.5°, and 0.05 mm in the ears | 7 (20) | 5 (15) | 0.00 (0.06) | 0.00 (0.06) |
+
+- **Too tight before 30°:** smaller cones, `cone_angle` 86.75 or 86.5. The ear, the part that broke in [test-4](tests/test-4/README.md), gets no more stress. The foot of the cone loses 1%. Not below 86.5: at 86° the closed lid may give 0.11 mm.
+- **Too tight past 30°:** 0.05 mm of room in the ears, `ear_room`. With 0.15 mm the lid was too loose in test-8. In layers of 0.2 mm it is not sure that 0.05 mm comes out.
+- **Too much difference between equal prints:** the hinge of pair 3 of test-5 was the best one there, and bad in test-8. Painting the seam off the ends of the barrel, and thinner layers at the height of the hinge, may help. Those are guesses.
+- **Still stiff on some hinges:** a drop of silicone or PTFE grease. Also a guess.
+- **Dropped: a second chamfer,** on the front edge of the cone. It helps before 30°, but that edge holds the closed lid down. The ear gets 7% more stress with a small one, and 30% with one as large as the first.
+
+## What was known before test-8
+
+30 December 2026, after [test-5](tests/test-5/README.md), and before any of these ideas was printed.
 
 - **Cause:** the cone rubs under the two lips of the ear, beside the slot. Around 30° it hardly touches them.
 - **Best idea, A:** take 0.15 mm off the cone and off the ear, only where they touch with the lid open and not with it closed. In the model almost no drag is left from 30° to fully open. The closed lid stays as in pair 3.
