@@ -227,7 +227,7 @@ def solve(points: np.ndarray, t: np.ndarray, thick: float, fixed: Callable[[np.n
 # ---------------------------------------------------------------- the finger
 def drawn(c: FlexCase, s: Seat) -> tuple[CrossSection, CrossSection]:
     """The slot and its finger, with all points of their curves."""
-    return c.room(s), c.tilted(c.finger.shape, s.tilt)
+    return c.room(s), c.tilted(c.finger.shape, s.tilt).translate((s.out, 0))
 
 
 def around(c: FlexCase, s: Seat, top: float | None = None) -> CrossSection:
@@ -284,33 +284,41 @@ def plain_beam() -> tuple[float, float]:
 
 
 # ---------------------------------------------------------------- output
-def check(c: FlexCase, seats: dict[str, Seat], pushes: tuple[float, float]) -> tuple[list[Check], dict[str, Solved]]:
+def pushes(c: FlexCase, s: Seat) -> tuple[float, float]:
+    """With a socket stored, and flush with the pocket's wall."""
+    return c.push - s.out, -c.finger.contact[0] - s.out
+
+
+def check(c: FlexCase, seats: dict[str, Seat]) -> tuple[list[Check], dict[str, Solved]]:
     with ThreadPoolExecutor(3) as pool:
         beam = pool.submit(plain_beam)
         finer = {k: pool.submit(finger, c, s, 0.45) for k, s in seats.items()}
         normal = {k: pool.submit(finger, c, s, 0.8) for k, s in seats.items()}
         solved, better = {k: f.result() for k, f in normal.items()}, {k: f.result() for k, f in finer.items()}
         force, stress = beam.result()
-    off = max(abs(a / b - 1) for k in seats for push in pushes for rough, fine in ((solved[k].at(push), better[k].at(push)),)
+    off = max(abs(a / b - 1) for k, s in seats.items() for push in pushes(c, s) for rough, fine in ((solved[k].at(push), better[k].at(push)),)
               for a, b in ((rough.force, fine.force), *((rough.peak(p)[0], fine.peak(p)[0]) for p in (True, False))))
     out = [Check("a plain beam is as in the textbook", max(abs(force - 1), abs(stress - 1)) < 0.02, f"force {force:.3f} and stress {stress:.3f} times that"),
            Check("smaller triangles give the same", off < 0.05, f"{100 * off:.1f} % apart at most, {len(better[next(iter(seats))].free.triangles)} triangles")]
     for name, r in better.items():
-        out.append(Check(f"{name}: the tip meets the slot's back when it should", abs(r.touch - c.finger.stop) < 0.03, f"at {r.touch:.2f} mm of push"))
-        for push in pushes:
+        # The tip moves further than the contact, so with less room behind it, it needs less than that less push.
+        meant, flush = c.finger.stop - seats[name].out / float(c.finger.sway(np.array([c.finger.tip]))[0]), pushes(c, seats[name])[1]
+        out.append(Check(f"{name}: the tip meets the slot's back when it should", abs(r.touch - meant) < 0.03 and r.touch < flush,
+                         f"at {r.touch:.2f} mm of push, meant {meant:.2f}, flush at {flush:.2f}"))
+        for push in pushes(c, seats[name]):
             b = r.at(push)
             (pull, pull_strain, at), (press, press_strain, low) = b.peak(True), b.peak(False)
             out.append(Check(f"{name}, pushed {push:.2f} mm", b.strain < LIMIT,
                              f"{b.force:.2f} N; pulls {pull:.1f} MPa, {100 * pull_strain:.2f} %, at {at:.1f} mm; "
                              f"presses {press:.1f} MPa, {100 * press_strain:.2f} %, at {low:.1f} mm"))
-        left = room_behind(c, seats[name], r.at(pushes[-1]))
+        left = room_behind(c, seats[name], r.at(pushes(c, seats[name])[-1]))
         out.append(Check(f"{name}: room behind the finger below its contact, flush with the wall", left > 0.03, f"{left:.2f} mm"))
     return out, better
 
 
-def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], pushes: tuple[float, float], path: Path) -> None:
+def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], path: Path) -> None:
     colors = LinearSegmentedColormap.from_list("strain", ["#f3f8fe", "#b4d3f7", "#5fa3ec", "#257de0", "#1757ac", "#071f47"], 256).with_extremes(over="#f08c3e")
-    top = float(np.ceil(1000 * max(r.at(pushes[1]).strain for r in solved.values()))) / 10
+    top = float(np.ceil(1000 * max(r.at(pushes(c, seats[n])[1]).strain for n, r in solved.items()))) / 10
     scale = Normalize(0, top)
     fig = plt.figure(figsize=(17, 16))
     grid = fig.add_gridspec(3, 4, height_ratios=(30.6, 9.4, 0.5), hspace=0.1, wspace=0.06)
@@ -343,7 +351,7 @@ def picture(c: FlexCase, seats: dict[str, Seat], solved: dict[str, Solved], push
         ax.plot([0, 0], [s.floor, -s.up], color="#c0392b", lw=2, ls=":", zorder=5)
         ax.set(xlim=view[:2], ylim=view[2:], aspect="equal", xticks=[], yticks=[])
         ax.spines[:].set_color("#c9ccd3")
-    for k, (name, s, push) in enumerate((n, s, p) for n, s in seats.items() for p in pushes):
+    for k, (name, s, push) in enumerate((n, s, p) for n, s in seats.items() for p in pushes(c, s)):
         r = solved[name].at(push)
         ax = fig.add_subplot(grid[0, k])
         panel(ax, s, r, (-4.6, 4.2, -17.2, 13.4), False)
@@ -371,11 +379,10 @@ def main() -> None:
     c = GridCase(finger=replace(Finger(), **settings))
     seats = {"smallest pockets": min((s for s in c.seats.values() if not s.tilt), key=lambda s: s.width)}
     seats |= {name.replace("mm socket", " mm pocket"): s for name, s in c.seats.items() if s.tilt}
-    pushes = (c.push, -c.finger.contact[0])
-    checks, solved = check(c, seats, pushes)
+    checks, solved = check(c, seats)
     if not settings:
         OUT.mkdir(parents=True, exist_ok=True)
-        picture(c, seats, solved, pushes, OUT / "strain.png")
+        picture(c, seats, solved, OUT / "strain.png")
     if not show(checks):
         raise SystemExit("some checks failed")
 

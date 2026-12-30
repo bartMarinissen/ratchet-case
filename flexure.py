@@ -108,6 +108,12 @@ class Finger:
         return (self.body + (filled ^ near)) ^ CrossSection.square((40, 40)).translate((-20, self.root))
 
     @cached_property
+    def tip(self) -> float:
+        """The height where it meets the slot's back."""
+        tip = self.curve[self.curve[:, 1] > self.contact[1]]
+        return float(tip[(tip[:, 0] + self.stop * self.sway(tip[:, 1])).argmax(), 1])
+
+    @cached_property
     def behind(self) -> float:
         """x of the slot's back, one flat wall."""
         tip = self.curve[self.curve[:, 1] > self.contact[1]]
@@ -141,6 +147,7 @@ class Seat:
     up: float           # height of the finger's y = 0
     floor: float        # height of the pocket's floor above that
     tilt: float         # outward, around the contact
+    out: float          # how much further outward the finger stands, so how much less it sticks out
     width: float        # of the finger
 
 
@@ -172,6 +179,9 @@ class FlexCase(Case):
     # their lower part would be in the socket's way.
     level: float = -13.0
     tilt: float = 3.0
+    # They also stand this much further outward, so that this heavy socket goes in more easily. The back of the slot stays
+    # where it is: the tip still meets it just before the finger is flush with the pocket's wall.
+    deep_out: float = 0.2
     slot_wall: float = 0.8      # between slots, and to other voids, hinges and latch: two lines
     # Slots that are closer than that to each other are joined: the wall goes as far as it is thinner than open_to.
     # They never overlap.
@@ -195,7 +205,7 @@ class FlexCase(Case):
             deep = z0 + self.finger.root < self.under - self.latch.bottom_height
             up, r = self.level if deep else z0, (x1 - x0) / 2
             width = float(np.interp(r, [min(radii), max(radii)], [self.finger_min, self.finger_max]))
-            out[name] = Seat(name, (x0 + x1) / 2, (y0 + y1) / 2, r, up, z0 - up, self.tilt if deep else 0.0, width)
+            out[name] = Seat(name, (x0 + x1) / 2, (y0 + y1) / 2, r, up, z0 - up, self.tilt if deep else 0.0, self.deep_out if deep else 0.0, width)
         return out
 
     def tilted(self, section: CrossSection, tilt: float) -> CrossSection:
@@ -215,6 +225,7 @@ class FlexCase(Case):
         """The slot. Its roof goes up towards the pocket and leans bed_overhang, so it prints without support.
         The finger is flat and the pocket round, so above the floor the slot is open to the pocket."""
         slot, lean = self.tilted(self.finger.slot, s.tilt), np.radians(self.bed_overhang)
+        slot ^= slot.translate((s.out, 0))      # its front goes along with the finger
         points = np.vstack(slot.to_polygons())
         x, y = points[(points @ [np.cos(lean), np.sin(lean)]).argmax()]     # from here on it would lean more
         half = s.width / 2 + self.finger.side
@@ -226,7 +237,7 @@ class FlexCase(Case):
         # The finger runs on a bit into the case below it. If they only touched, rounding could leave it loose.
         x0, y0, x1, _ = self.finger.shape.bounds()
         foot = CrossSection.square((x1 - x0, 0.05)).translate((x0, y0 - 0.05))
-        finger = self.tilted(self.finger.shape + foot, s.tilt)
+        finger = self.tilted(self.finger.shape + foot, s.tilt).translate((s.out, 0))
         return self.room(s).simplify(0.004), finger.simplify(0.004)     # the offsets have far more points than it takes
 
     @cached_property
@@ -434,8 +445,7 @@ def groups(c: FlexCase) -> list[list[str]]:
 def backed(c: FlexCase, name: str, angle: float) -> float:
     """How much of a finger's tip still has the slot's back behind it, where they meet."""
     s, f = c.seats[name], c.finger
-    tip = f.curve[f.curve[:, 1] > f.contact[1]]
-    high = float(tip[(tip[:, 0] + f.stop * f.sway(tip[:, 1])).argmax(), 1])
+    high = f.tip
     x = float(c.to_back(np.array([[0.0, high]]), s.tilt)[0])
     strip = CrossSection.square((0.1, s.width)).translate((s.r + x + 0.05, -s.width / 2)).rotate(angle).translate((s.x, s.y))
     gone = [m.slice(s.up + high) ^ strip for a, b, m in c.joints if name in (a, b)]
@@ -496,7 +506,7 @@ def check(c: FlexCase) -> list[Check]:
     real = {t.name: t.real for t in c.tools}
     deepest = 0.0
     for name, s in seats.items():
-        bent = upright(c.tilted(f.bent(c.push), s.tilt), s.width).translate((s.r, 0, s.up)).trim_by_plane((0, 0, -1), -(s.up + f.contact[1] - 3.0))
+        bent = upright(c.tilted(f.bent(c.push - s.out), s.tilt), s.width).translate((s.r + s.out, 0, s.up)).trim_by_plane((0, 0, -1), -(s.up + f.contact[1] - 3.0))
         for a in c.places[name]:
             deepest = max(deepest, (real[name] ^ bent.rotate((0, 0, a)).translate((s.x, s.y, 0))).volume())
     out.append(Check("sockets clear of the bent fingers, 3 mm below the contact and lower", deepest < 0.01, f"{deepest:.3f} mm3"))

@@ -11,14 +11,14 @@ uv run --all-groups grid_case.py draw     # pictures of the case, with fingers.p
 uv run --all-groups flexure_stress.py     # stress in the fingers by finite elements, writes strain.png
 ```
 
-Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. This finger is not printed yet. The one before it stuck out half as far, and [held too little in test-3](tests/test-3/README.md#observed).
+Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. [Test-7](tests/test-7/README.md) has this finger, but in its 15 mm pocket it sticks out 0.2 mm more than now.
 
 ## Intent
 
 - Only the outside of the sockets is touched.
 - Every socket is held firmly in the plane, with the lid open or closed. As firm as the strain allows.
-- One side view for all pockets, four fingers in each, as two opposed pairs. Only the 15 mm pocket has it tilted. A larger pocket has wider ones: more force for the same strain.
-- The grip should not depend on a tenth of a millimetre. So the fingers stick out far, and a stored socket pushes them 0.65 mm.
+- One side view for all pockets, four fingers in each, as two opposed pairs. Only the 15 mm pocket has it tilted, and further outward. A larger pocket has wider ones: more force for the same strain.
+- The grip should not depend on a tenth of a millimetre. So the fingers stick out far, and a stored socket pushes them 0.65 mm, or 0.45 in the 15 mm pocket.
 - Strain may go up to about 1 %. The worry there is creep and loss of force, not breaking. Some creep is fine.
 - A finger can be pushed flush with the wall. Just before that its tip meets the back of the slot, so the last bit is much stiffer.
 - The fingers are printed upright, and stay out of sight.
@@ -33,7 +33,7 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Thickness | 1.4 mm at the contact and at the pocket's floor, 2.8 at the root |
 | Height | 22 mm, 7.5 of it above the floor |
 | Contact | 5.2 mm above the floor, 7.8 below the bottom's face |
-| Sticks out of the pocket's wall | 0.9 mm: 0.25 of room around the socket and 0.65 of push |
+| Sticks out of the pocket's wall | 0.9 mm: 0.25 of room around the socket and 0.65 of push. In the 15 mm pocket [0.7 mm](#the-15-mm-pocket) |
 | Entry | leans at most 30° from upright, and rounds off slowly to where it sticks out most: [see below](#pushing-a-socket-in). It starts behind the pocket's wall, so a socket that is not in the middle lands on it too |
 | Gap beside it | 0.35 mm: at 0.2 they got [stuck on one printer](tests/test-2/README.md#observed) |
 | Slot, in front | one flat wall that leans, 0.28 mm from the finger at the pocket's floor and up to 0.8 further down |
@@ -52,7 +52,8 @@ While a socket's edge is on the entry, it bends the fingers and rubs. After that
 | All four fingers | Peak | Then slides at | Steepest fall |
 |---|---|---|---|
 | 15 mm, finger of test-6 | 7.2 N | 3.0 N | 10.1 N per mm |
-| 15 mm, now | 4.8 N | 3.0 N | 1.7 N per mm |
+| 15 mm, finger of test-7 | 4.8 N | 3.0 N | 1.7 N per mm |
+| 15 mm, now | 3.0 N | 2.0 N | 1.2 N per mm |
 | 4 mm, finger of test-6 | 3.3 N | 1.4 N | 4.2 N per mm |
 | 4 mm, now | 2.1 N | 1.4 N | 0.6 N per mm |
 
@@ -62,13 +63,17 @@ This takes the finger for a spring, with friction 0.25 (assumed) and the leverag
 
 ![Strain](case/grid/strain.png)
 
-| | Socket stored, 0.65 mm | Flush with the wall, 0.9 mm |
+| | Socket stored | Flush with the wall |
 |---|---|---|
-| Force of one finger, smallest pockets | 1.3 N | 13 N |
-| The same, 15 mm pocket | 2.8 N | 30 N |
+| **Smallest pockets:** push | 0.65 mm | 0.9 mm |
+| Force of one finger | 1.3 N | 13 N |
 | Most strain on the stretched side | 0.37 %, at the fillet | 0.79 %, just below the contact |
 | Most strain on the pressed side, at the fillet | 0.42 % | 0.85 % |
 | Left behind the finger, below its contact | | 0.12 mm |
+| **15 mm pocket:** push | 0.45 mm | 0.7 mm |
+| Force of one finger | 1.9 N | 23 N |
+| Most strain, at the fillet | 0.28 % | 0.60 % |
+| Left behind the finger, below its contact | | 0.07 mm |
 
 **The tip as a lever.** Up to 0.8 mm of push it bends freely. Then the tip is held, and it is about 60 times as stiff. A socket is stored at 0.65 mm, so it does not get there unless it is pushed aside. Where the tip meets the wall decides the strain when flush (calculated for the finger of test-6):
 
@@ -92,7 +97,11 @@ uv run --all-groups flexure_stress.py fillet=0.4
 
 ## The 15 mm pocket
 
-It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the case as those of the other metric sockets, 10.8 mm above their own floor, and tilted outward by 3°. Otherwise their lower part would be 0.47 mm inside the socket. They have the same strain.
+It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the case as those of the other metric sockets, 10.8 mm above their own floor, and tilted outward by 3°. Otherwise their lower part would be 0.47 mm inside the socket.
+
+They stick out 0.7 mm instead of 0.9, `deep_out`, because in [test-7](tests/test-7/README.md) the socket still went in too stiffly. That takes a third off the grip and more off the peak. Only the fingers and the front of their slots are 0.2 mm further outward. The back of the slots stays, as there is no wall to spare: so there is 0.37 mm behind the finger as printed, and the tip meets the back at 0.65 mm of push.
+
+Without the tilt they would have to stand at least 0.5 mm further outward, and then only a fifth of the grip is left.
 
 ## Places
 
@@ -113,7 +122,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **The 15 mm pocket:** in [test-7](tests/test-7/README.md) the new finger feels nice on a 4 mm socket, but is still too stiff on the 15 mm one. There it should stick out a bit less.
+- **The 15 mm pocket** with fingers that stick out 0.7 mm is not printed yet.
 - **Creep** is not known yet.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
