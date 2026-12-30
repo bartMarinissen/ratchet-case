@@ -1,8 +1,10 @@
 # Hinge: why it drags when far open
 
-29 December 2026. About the drag felt on [test-3](tests/test-3/README.md): a hint from 60°, most at 75 to 80°, then the same until fully open. **Printed since: [test-5](tests/test-5/README.md#concluded). The cones are too high, mostly on the side that faced the bed; the crease, the edge of the ear and the snap are not the main cause.** What is below was written before that. Chosen so far: [a lower crease](#chosen-a-lower-crease-between-cone-and-barrel). It is in the code of the 2 x 6 case, but not printed.
+29 December 2026. About the drag felt on [test-3](tests/test-3/README.md): a hint from 60°, most at 75 to 80°, then the same until fully open.
 
-## Chosen: a lower crease between cone and barrel
+**This was written before [test-5](tests/test-5/README.md#concluded), which tried most of it.** That one shows that the cones are too high, mostly on the side that faced the bed. The crease, the edge of the ear and the snap are not the main cause. What to change is still open.
+
+## A lower crease between cone and barrel: did not help
 
 ![The crease](case/hinge_drag/crease.png)
 
@@ -12,22 +14,22 @@
 - **Model:** a clean rounding does not reach it: a radius of 0.2 mm fills only 0.016 mm of so wide a corner. A blob or a layer step of 0.07 mm does.
 - **Model, drag:** with a blob on the side that faced the bed there is little drag up to 30°, and it rises from about 45° until fully open. With one all round, the lid drags about as much closed. So it fits partly, like the two suspects below.
 
-**The change:** `crease=0.125` in `Hinge`: a round groove at the foot of the cone, around the ear's edge.
+**The change that was tried:** `crease=0.125` in `Hinge`: a round groove at the foot of the cone, around the ear's edge.
 
 | | Before | After |
 |---|---|---|
 | Room at the ear's edge | 0.07 mm | 0.125 mm |
 | Snap of the flats, hold closed and open, play in the model | | same |
 | Highest stress in the crease, for the same push on the cone | | 4 to 18% lower, if the old crease prints with a radius of 0.1 or 0.05 mm |
-| Overhang | 46° | up to level in a strip of about 0.15 mm around the cone's foot. `grid_case.py` warns about 0.9 mm² |
+| Overhang | 46° | up to level in a strip of about 0.15 mm around the cone's foot. `grid_case.py` then warns about 0.9 mm² |
 
 - **Why round:** a first version cut a square step there. That sharp corner raised the highest stress by 6 to 11%, just where the barrels snapped in test-1.
 - **Stronger still, not chosen:** a rounding of 0.3 mm in the crease and a chamfer of 0.15 mm on the ear's edge instead. Stress in the crease 26 to 37% lower, hold closed 1.09 mm instead of 1.14. It needs a new bottom too.
 - **How the stress was calculated:** 2D finite elements, a cut lengthwise through cone and barrel. It compares shapes, and says nothing about layers.
 
-It is off by default and set in `grid_case.py`, so the latch does not get it. `case/grid/lid.stl` and `bottom.stl` are still the old ones.
+The ear's edge around the hollow was rounded too, by 0.3 mm (`ear_round`). In the model the closed hold goes from 1.14 to 1.13 mm; the snap, the hold when open and the play stay the same.
 
-The ear's edge around the hollow is rounded too, by 0.3 mm (`ear_round`). In the model the closed hold goes from 1.14 to 1.13 mm; the snap, the hold when open and the play stay the same.
+Both settings are off by default, and no case has them.
 
 ## Best fit so far: the cone is not round, and neither is the hollow
 
@@ -44,8 +46,6 @@ What could cause it. The hinge's axis lies flat when printed, so heights come fr
 - **Cone narrower:** the X-Y contour compensation of -0.02 mm in test-3 takes 0.04 mm off its width, and nothing off its height.
 - **Hollow too narrow:** tight inside curves tend to print small, because the plastic gets pulled inward. The compensation of test-3 works against this.
 - **Not the cause:** the files, where both are round, and shrinkage: 0.2% of 6 mm is 0.01 mm.
-
-**Being tested:** [test-5](tests/test-5/README.md) has fourteen pairs to tell the causes apart, this one, the crease, a sagging underside, cones that are too tight, and damage from clicking on.
 
 What would help, if this is it (drag far open, in the model):
 
