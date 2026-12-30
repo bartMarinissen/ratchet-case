@@ -113,7 +113,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **The new top of the finger** is not printed yet. In [test-6](tests/test-6/README.md) the resistance built up on a straight ramp and then vanished, which felt uncomfortable.
+- **The 15 mm pocket:** in [test-7](tests/test-7/README.md) the new finger feels nice on a 4 mm socket, but is still too stiff on the 15 mm one. There it should stick out a bit less.
 - **Creep** is not known yet.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
