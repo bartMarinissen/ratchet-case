@@ -54,7 +54,13 @@ All went together, some more easily than others; which ones was not noted. Every
 | 13 | Gentle changes, not very stiff, but crunchy at open and closed, and quite stiff when open. Like 4, less stiff when closed |
 | 14 | A slightly less stiff version of 13 |
 
-Not noted: play when closed, and how firmly each clicks on.
+Asked afterwards:
+
+- **Play:** none, in any pair.
+- **Of 3, 9 and 10, 3 is preferred,** though it is not perfect: a more constant stiffness might be nicer. 10 is too stiff towards closed, and 9 crunches unpleasantly towards open.
+- **3 and 8 cannot be taken apart** by hand, so their lids were not swapped.
+
+Not noted: how firmly each clicks on.
 
 ## Concluded
 
@@ -70,6 +76,7 @@ This gives away the key.
 ## Suspected
 
 - **The bed side of the cones sags by about 0.1 mm.** With the stiffness model, every good fit to these results needs 0.08 to 0.12 mm of it; without any, the best fit is much worse. The model does not explain all: it expects 1 and 5 to turn far better than they do.
+- **A more constant stiffness may be possible** with blunter cones that press on the hollow near their points all the time. In the model the stiffness then varies by a factor of 1.2 to 1.6 over the whole turn, with cones of 86°, 0.1 mm less high on the bed side, and 0.11 mm tighter along the axis. For the unchanged hinge that is more than 40. Not tried in print. The ears then stay bent, which may slacken over time.
 - **What crunches is not known.** It is in pairs with little and with much snap (6, 8, 9, 12, 13).
 
 ## Key
