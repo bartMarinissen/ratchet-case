@@ -326,7 +326,7 @@ class CatchLatch(FlexLatch):
 @dataclass(frozen=True)
 class LongLatch(CatchLatch):
     """The latch of the 2 x 6 case: printed (latch_test.py), and it works well. It needs a higher bottom half
-    than CatchLatch, which the larger case keeps. Besides being longer it has a finger scallop, a firmer
+    than CatchLatch. Besides being longer it has a finger scallop, a firmer
     click, a post that springs it open, and room at the teeth instead of a pull on the lid."""
     bottom_height: float = 30
     leg: float = 7.0                # as thick as the ears, so the slits are straight

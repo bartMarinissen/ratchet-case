@@ -1,6 +1,6 @@
 # Layout for 2 × 6 gridfinity cells
 
-251.5 × 83.5 mm outside, with the same three hinges as [the layout of 97.2 mm deep](HINGE_LAYOUT.md), and a longer latch. Nothing is stacked. `grid_case.py` [builds the case](#the-case-in-3d) from it.
+251.5 × 83.5 mm outside, with three flush hinges and one latch. Nothing is stacked. `grid_case.py` [builds the case](#the-case-in-3d) from it.
 
 ![layout](grid_layout.png)
 
@@ -88,13 +88,13 @@ The lid is 13 mm and the bottom 30 mm, 43 mm together. In mm:
 
 The parting plane is the bottom's face; the lid's face is 2.5 mm above it, so the pockets in the lid are 2.5 mm less deep than the first column says.
 
-Sockets stick out 2 mm less than in the larger case (`grab`). How much wider their pockets in the lid have to be, for the lid to turn, goes with the square of that: 1.9 mm instead of 2.9 for 13/32, the worst one.
+Sockets stick out 8 mm (`grab`). How much wider their pockets in the lid have to be, for the lid to turn, goes with the square of that: 1.9 mm for 13/32, the worst one. With 10 mm it would be 2.9.
 
 ## The case in 3D
 
 ![The case](case/grid/case.png)
 
-`grid_case.py` builds it with the hinges, latch and checks of `full_case.py`, and writes `bottom.stl`, `lid.stl`, `latch.stl` and `labels.svg` to `case/grid/`. Print them as those of [the larger case](README.md#the-whole-case).
+`grid_case.py` builds it with the hinges, latch and checks in `case_base.py`, and writes `bottom.stl`, `lid.stl`, `latch.stl` and `labels.svg` to `case/grid/`. [How to print them](README.md#the-case) is in the README.
 
 ```
 uv run --all-groups grid_case.py            # build and check
@@ -105,7 +105,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 251.5 × 83.5 × 43 mm. The bottom is flat, without gridfinity feet.
 
-**The latch** is the long one, `LongLatch` in `latch_catch.py`. [Its test print](HINGE.md#test-print-of-the-latch-alone) works well; `latch.stl` is the same file. The larger case is too low for it and has a shorter one.
+**The latch** is the long one, `LongLatch` in `latch_catch.py`. [Its test print](HINGE.md#test-print-of-the-latch-alone) works well; `latch.stl` is the same file.
 
 **Spring fingers** in every socket pocket keep the sockets from rattling, four in most and three in four of them: [FLEXURE.md](FLEXURE.md). They work well in [a test print](tests/test-1/README.md#2-the-spring-fingers). Sockets go in hex side up, on a flat floor, so they drop in however they are turned. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.28 mm.
 
@@ -140,7 +140,7 @@ Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behin
 | Walls in the lid, to the outside, hinges and latch | 2.6 mm |
 | Walls in the lid, between pockets | 1.1 mm or more, the least between 13/32 and 7/16 |
 
-Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
+Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets (`lead_in`) are 1.0 mm, for tools that stand a bit off. Extender, adapter and the ratchet's shaft have none. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
 Not printed yet. Bottom and lid will still change, after what [test-2](tests/test-2/README.md) and [test-3](tests/test-3/README.md) showed. The latch stays as it is.
 

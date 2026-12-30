@@ -2,45 +2,34 @@
 
 3D-printed case for a 1/4" + 3/8" socket set, modelled in [build123d](https://github.com/gumyr/build123d).
 
-![The case](case/full/case.png)
+![The case](case/grid/case.png)
 
-## The whole case
+## The case
 
-246.9 × 97.2 × 36 mm. `full_case.py` puts the layout, the flush hinge and the latch together, checks the result and writes `case/full/`:
+251.5 × 83.5 × 43 mm: a footprint of 2 × 6 gridfinity cells. `grid_case.py` puts the layout, the flush hinge, the latch and the spring fingers together, checks the result and writes `case/grid/`:
 
-| File | Print it |
+| File | What to do with it |
 |---|---|
-| `bottom.stl` | upright, as it is |
-| `labels.stl` | together with the bottom, in a second colour: load both as parts of one object, they line up. Leave it out and the labels are engraved 0.6 mm |
-| `lid.stl` | upside down, as it is |
-| `latch.stl` | on its front, as it is; PETG |
+| `bottom.stl` | print upright, as it is; PETG, 0.4 mm nozzle |
+| `lid.stl` | print upside down, as it is |
+| `latch.stl` | print on its front, as it is; PETG |
+| `labels.svg` | the labels, to laser engrave on the bottom |
 
 ```
-uv run --all-groups full_case.py
-uv run --all-groups full_case_draw.py       # the pictures, case.png and sections.png
-uv run --all-groups full_case_rounding.py   # how far the edges can be rounded, and what limits them
+uv run --all-groups grid_case.py            # build and check
+uv run --all-groups grid_case.py draw       # the pictures
+uv run --all-groups grid_case.py place      # turn the spring fingers to where they fit, after a change of the layout
+uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, and what limits them
 ```
 
-- 24 mm below the parting plane and 12 mm above it. That leaves 2.15 mm under the ratchet's stud and 1.85 mm above its knob.
-- **The pockets in the lid are wider than the tools.** Sockets stick up to 10 mm out of the bottom, so while the lid turns they would hit the front of a straight pocket. Each pocket is swept along the lid's way: up to about 2.5 mm wider at the front, at the parting plane.
-- **Those pockets have a chamfer** of 1.5 mm around their mouths (`lead_in`), for tools that stand a bit off. With the 0.25 mm of room around a tool that catches 1.75 mm. Between neighbours the chamfers run into each other, and 0.5 mm of the lid's face is left where a pocket is 2 mm from the outside. Extender, adapter and the ratchet's shaft have none: lying flat, they are round where they go in.
-- The lid has a relief of 0.3 mm over the labels, which stand 0.2 mm proud.
-- **Round edges**, as large as they go without thinning anything that matters. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support.
+- [GRID_LAYOUT.md](GRID_LAYOUT.md) describes the layout and the case, and why they are as they are.
+- [FLEXURE.md](FLEXURE.md) describes the spring fingers in the pockets, which keep the sockets from rattling.
+- [HINGE.md](HINGE.md) describes the hinge and the latch.
+- Sizes are settings of `GridPlan`, `GridCase`, `Finger`, `Hinge`, `LongLatch` and `ShadowLine`, in their own scripts.
+- **Put the lid on while the case is empty.** It goes on at 30°, and 15° forward of straight down: the 13/32 socket would be in its way.
+- Not printed as a whole yet. [HINGE.md](HINGE.md#next) has what was printed so far, and what comes next.
 
-  | Edge | Radius | Limit |
-  |---|---|---|
-  | Upright | 8 mm | 8.0: the outer hinges, flush with the rear wall |
-  | Underside | 5 mm | 5.2: the latch's teeth (without them 9.1, the 15 mm socket) |
-  | Top | 2.9 mm | 2.96: the pockets 2 mm from the side walls. Beyond that, the wall at their top corner gets thinner than the 1.85 mm above the ratchet's knob |
-
-  **Across the corners** these arcs are larger, 13 mm at the underside and 7.5 mm at the top, so the corners are soft like a pillow's. The upright edge is 8 mm where lid and bottom meet and gets rounder from there. It still leans 60° at most. The lid could go to 7.6 mm (the 5/32 socket's pocket) and the underside to 23 (the hinges), but that looks like a boat's hull.
-
-  The latch itself is not rounded, so its lower edge stands up to 0.9 mm proud of the round underside: something to pull on.
-- Sizes are those of `Plan`, `Hinge` and `CatchLatch` in their own scripts; the radii are settings of `Case`.
-- **Put the lid on while the case is empty.** It goes on at 30°, and 15° forward of straight down: one or two sockets at the back would be in its way.
-- Not printed yet, and neither are the test pieces of this latch. The hinge is, and it did well when [broken on purpose](HINGE.md#break-test-the-slot-moved-forward). Print the tests first: [HINGE.md](HINGE.md#next) has the order.
-
-![Sections](case/full/sections.png)
+![Sections](case/grid/sections.png)
 
 ## The negative model
 
@@ -54,12 +43,11 @@ An earlier stage: only the voids of the tools, for a plain rectangular case.
 - `parts.py` has one function per tool, each returning that tool's void in its own local frame.
 - `layout.py` places the voids, checks spacing, and exports the negative (`negative.step`, `negative.stl`), the label text (`labels.step`, `labels.stl`) and both combined (`negative_labels.stl`).
 - `preview.py` renders `negative_preview.png` from the STL.
-- `HINGE_LAYOUT.md` describes the layout of the case with hinges and a clasp.
-- `full_case.py` builds the whole case, `full_case_draw.py` draws it.
-- `grid_layout.py` plans a smaller layout, 2 × 6 gridfinity cells; `grid_case.py` builds the case from it; [GRID_LAYOUT.md](GRID_LAYOUT.md) describes both.
-- `flexure.py` has the spring fingers in the pockets of that case, which keep the sockets from rattling; [FLEXURE.md](FLEXURE.md) describes them. `flexure.csv` has their places, and `flexure_stress.py` calculates the stress in them.
+- `grid_layout.py` plans the layout of the case in 2D, and writes `grid_layout.png` and `grid_layout.csv` (positions).
+- `grid_case.py` builds the case from it. `case_base.py` has what it is made of, and the checks; `case_draw.py` draws it, and `case_rounding.py` finds how far its edges can be rounded.
+- `shadow_line.py` has the air between the halves, and the rim and ledge that hide it.
+- `flexure.py` has the spring fingers in the pockets, which keep the sockets from rattling; [FLEXURE.md](FLEXURE.md) describes them. `flexure.csv` has their places, and `flexure_stress.py` calculates the stress in them.
 - `tests/` has a folder for every numbered test print, with its notes and the files to print. [tests/README.md](tests/README.md) describes the procedure.
-- `hinge_layout.py` plans that layout in 2D for any hinge and clasp size, and writes `hinge_layout.png` and `hinge_layout.csv` (positions).
 
 ## Run
 
@@ -83,7 +71,7 @@ uv run mypy
 
 ## Conventions
 
-The plan view and the finger cutout are those of the negative model, `layout.py`; for the case see [HINGE_LAYOUT.md](HINGE_LAYOUT.md).
+These are the conventions of the negative model, `layout.py`. The case has the same clearance (`CLR`) and parting plane, but its own arrangement, heights, spacing and labels: see [GRID_LAYOUT.md](GRID_LAYOUT.md).
 
 - Plan view: the ratchet runs along X at y = 0, head at +X. The case is centred on x = 0 and as long as the metric row.
   - Top: imperial 6-points, spread over the full length.
@@ -99,7 +87,7 @@ The plan view and the finger cutout are those of the negative model, `layout.py`
 - The ratchet head's top is level with the top of the shaft; the knob sits on top of it.
 - `CLR` (0.5 mm) is added to void diameters and lengths, never below a surface a tool rests on.
 - `WALL` (2.0 mm) is the minimum material between voids; labels keep `LABEL_GAP` (1.0 mm). `layout.py` reports any pair closer than this.
-- In the cases, sockets stand hex side up on a flat floor. The negative model is older, and still has them drive-end up on pegs: nominal across-flats, height nominal / 2. 12-point pegs are two hexes 30° apart.
+- In the case, sockets stand hex side up on a flat floor. The negative model is older, and still has them drive-end up on pegs: nominal across-flats, height nominal / 2. 12-point pegs are two hexes 30° apart.
 - The ratchet shaft, extender, adapter and disc are true cylinders.
 
 ## Hinge
@@ -132,7 +120,7 @@ uv run latch_flex.py                                # latch with flexing ears: t
 uv run latch_flex_draw.py                           # drawings of it
 uv run latch_catch.py                               # the same latch with what holds the case shut: three test pieces
 uv run latch_catch_draw.py                          # drawing of it
-uv run latch_test.py                                # test print of the 2 x 6 case's latch alone: three parts
+uv run latch_test.py                                # test print of the case's latch alone: three parts
 uv run latch_test.py draw                           # picture of it
 uv run latch_test.py options                        # latches with other prongs, for the same bottom and lid
 uv run --all-groups hinge_latch_test.py             # hinge and latch together on a small case: three parts

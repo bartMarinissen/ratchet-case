@@ -6,20 +6,24 @@
 Writes OUT.png and OUT.csv (all positions), and prints how much room is left and anything
 that is too close. Every field of GridPlan is an option. GRID_LAYOUT.md explains the choices.
 
-Unlike in hinge_layout.py the size is given, and what counts is the room that is left.
+The size is given, and what counts is the room that is left.
 X to the right, Y to the back, from the front left outside corner of the case.
 """
 import argparse
+import csv
 from collections.abc import Sequence
 from dataclasses import dataclass, fields, replace
+from functools import lru_cache
 from math import sqrt
 from pathlib import Path
+from typing import Any
 
+from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 import inventory as inv
-from hinge_layout import Plan, Thing, stepped, text_size, write_csv, write_png
+import parts
 from layout import CLR, SHAFT_EXTRA, TEXT, socket_text
 
 TOL = 6e-3
@@ -28,7 +32,7 @@ CELL = 42.0     # gridfinity
 
 @dataclass(frozen=True)
 class GridPlan:
-    """Settings in mm. Those of hinges and clasp are the same as in Plan."""
+    """Settings in mm."""
     cells_x: int = 6
     cells_y: int = 2
     wall: float = 1.5           # least material between voids
@@ -45,11 +49,11 @@ class GridPlan:
     back_room: float = 0.5      # to the bevels
     hinge_room: float = 1.1     # to the hinges
     chamfer_room: float = 0.5   # extra to both for the four largest, so that their chamfers in the lid stay whole
-    hinge_width: float = Plan.hinge_width
-    hinge_depth: float = Plan.hinge_depth
-    hinge_offset: float = Plan.hinge_offset
-    clasp_width: float = Plan.clasp_width
-    clasp_depth: float = Plan.clasp_depth
+    hinge_width: float = 16.55  # of the room for the ears in the lid
+    hinge_depth: float = 8.25   # from the back of the case
+    hinge_offset: float = 8.0   # side hinges, from the ends of the case
+    clasp_width: float = 58.0   # of the recess, 50, and 4 mm of solid wall on each side of it
+    clasp_depth: float = 7.0    # of the recess where labels are, at the top of the bottom half
     ratchet_x: float = 2.8      # left end of the ratchet
     metric_big: int = 7         # this many metric sockets lie along the ratchet's shaft, the others in a block
     columns: int = 4            # of that block
@@ -69,6 +73,39 @@ class GridPlan:
     @property
     def depth(self) -> float:
         return self.cells_y * CELL - 0.5
+
+
+@dataclass(frozen=True)
+class Thing:
+    """A void, hinge or clasp, or a label on its own (then void is None)."""
+    name: str
+    void: Polygon | None
+    text: str = ""
+    label: Polygon | None = None
+    turned: bool = False
+
+    def at(self, dx: float, dy: float) -> "Thing":
+        return replace(self, void=self.void and affinity.translate(self.void, dx, dy),
+                       label=self.label and affinity.translate(self.label, dx, dy))
+
+    @property
+    def bounds(self) -> tuple[float, float, float, float]:
+        b = [s.bounds for s in (self.void, self.label) if s is not None]
+        return (min(x[0] for x in b), min(x[1] for x in b),
+                max(x[2] for x in b), max(x[3] for x in b))
+
+
+# ---------------------------------------------------------------- shapes
+@lru_cache(None)
+def text_size(text: str) -> tuple[float, float]:
+    size = parts.label(text, size=TEXT, depth=0.8).bounding_box().size
+    return size.X, size.Y
+
+
+def stepped(x: float, len1: float, dia1: float, len2: float, dia2: float) -> Polygon:
+    """Two cylinders end to end along X, from x."""
+    return unary_union([box(x, -dia1 / 2, x + len1, dia1 / 2),
+                        box(x + len1 - 0.01, -dia2 / 2, x + len1 + len2, dia2 / 2)])
 
 
 # ---------------------------------------------------------------- spacing
@@ -315,6 +352,63 @@ def problems(p: GridPlan, l: Layout) -> list[str]:
             if not room(p.edge).covers(t.void) or (t.label and not room(p.label_edge).covers(t.label))]
     return bad + [f"{t.name} <-> {c.name}: {-gap:.2f} mm too close" for t in every for c in l.cuts
                   if t.name != "ratchet" and (gap := s.slack(t, c)) < -TOL]
+
+
+# ---------------------------------------------------------------- output
+def write_csv(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cuts: Sequence[Thing]) -> None:
+    with path.open("w", newline="") as f:
+        out = csv.writer(f, lineterminator="\n")
+        out.writerow(["name", "x_min", "x_max", "y_min", "y_max", "label", "label_x", "label_y"])
+        for t in [*things, *hardware, *cuts]:
+            assert t.void is not None
+            b = t.void.bounds
+            row = [t.name, *(f"{v:.2f}" for v in (b[0], b[2], b[1], b[3])), t.text]
+            if t.label is not None:
+                q = t.label.bounds
+                row += [f"{(q[0] + q[2]) / 2:.2f}", f"{(q[1] + q[3]) / 2:.2f}"]
+            out.writerow(row + [""] * (8 - len(row)))
+
+
+def write_png(path: Path, things: Sequence[Thing], hardware: Sequence[Thing], cuts: Sequence[Thing],
+              length: float, depth: float) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.patches import PathPatch, Polygon as Patch
+    from matplotlib.textpath import TextPath
+    from matplotlib.transforms import Affine2D
+
+    have = set(font_manager.get_font_names())
+    font = FontProperties(family=next(
+        (f for f in ("Arial", "Liberation Sans") if f in have), "DejaVu Sans"), weight="bold")
+    fig, ax = plt.subplots(figsize=(14, 14 * (depth + 8) / (length + 6)))
+
+    def draw(s: Polygon, fill: str, line: str, **more: Any) -> None:
+        ax.add_patch(Patch(list(s.exterior.coords), fc=fill, ec=line, **more))
+    draw(box(0, 0, length, depth), "#eceff1", "#37474f", lw=1.6)
+    for t in cuts:
+        assert t.void is not None
+        draw(t.void, "#cfd8dc", "#78909c", ls="--")
+    for t in [*hardware, *things]:
+        draw(t.void, *(("#ef8a3c", "#a34f0c") if t in hardware else ("#4a7fc1", "#1f4a80")))
+        if t.label is not None:
+            path_ = TextPath((0, 0), t.text, size=6, prop=font)
+            move = Affine2D().rotate_deg(90 if t.turned else 0)
+            b, q = path_.transformed(move).get_extents(), t.label.bounds
+            move = (move.translate(-b.x0, -b.y0)
+                    .scale((q[2] - q[0]) / b.width, (q[3] - q[1]) / b.height).translate(q[0], q[1]))
+            ax.add_patch(PathPatch(path_, transform=move + ax.transData, fc="#111", lw=0))
+    if cuts:
+        assert cuts[0].void is not None
+        ax.text(cuts[0].void.centroid.x, cuts[0].void.bounds[3] - 3, "finger cutout", ha="center", va="center",
+                fontsize=9, color="#455a64")
+    ax.set_title(f"{length:.1f} × {depth:.1f} mm outside", loc="left", x=0.02, fontsize=14)
+    ax.set(xlim=(-3, length + 3), ylim=(-2, depth + 1), aspect="equal")
+    ax.axis("off")
+    fig.tight_layout(pad=0.6)
+    fig.savefig(path, dpi=150)
 
 
 def main() -> None:

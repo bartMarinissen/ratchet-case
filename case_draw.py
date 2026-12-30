@@ -1,7 +1,4 @@
-"""Pictures of the whole case, from the parts in case/full/: case.png and sections.png.
-
-  uv run --all-groups full_case.py && uv run --all-groups full_case_draw.py
-"""
+"""Pictures of a case: case.png and sections.png. "grid_case.py draw" makes them."""
 from pathlib import Path
 
 import matplotlib
@@ -12,7 +9,7 @@ import numpy as np
 from matplotlib.axes import Axes
 from manifold3d import Manifold
 
-from full_case import OUT, Case
+from case_base import Case
 from hinge_behind import cut
 from hinge_draw import LID, draw
 from hinge_shapes import mesh, turn
@@ -70,7 +67,7 @@ def pictures(c: Case, places: list[tuple[str, float]], out: Path) -> None:
     fig, axes = plt.subplots(2, 2, figsize=(22, 17))
     render(axes[0, 0], "Closed", [(c.bottom, BOX), (c.lid, LID), (c.latch_part, LATCH)], 15, 28)
     render(axes[0, 1], "Open, with the tools in", [(c.bottom, BOX), (opened, LID), (swung, LATCH), (labels, INK), *tools], 38, 20)
-    render(axes[1, 0], "Bottom, with its labels engraved" if c.engraved else "Bottom and labels, as printed", [(c.bottom, BOX), (labels, INK)], 65, 0)
+    render(axes[1, 0], "Bottom, with its labels engraved", [(c.bottom, BOX), (labels, INK)], 65, 0)
     render(axes[1, 1], "Lid, as printed", [(c.lid.rotate((180, 0, 0)), LID)], 65, 0)
     fig.tight_layout()
     fig.savefig(out / "case.png", dpi=80)
@@ -88,12 +85,3 @@ def pictures(c: Case, places: list[tuple[str, float]], out: Path) -> None:
         ax.autoscale_view()
     fig.tight_layout()
     fig.savefig(out / "sections.png", dpi=80)
-
-
-def main() -> None:
-    pictures(Case(), [("Middle hinge, latch", 4.5), ("3/8\" 12-point, 13 mm", -58.0),
-                      ("Ratchet head, chamfered pockets", 58.0), ("Beside the hinges, round edges", 80.0)], OUT)
-
-
-if __name__ == "__main__":
-    main()

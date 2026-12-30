@@ -19,8 +19,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from manifold3d import Manifold
 
-from full_case import Tool, make
-from full_case_draw import BOX, LATCH, render
+from case_base import Tool, make
+from case_draw import BOX, LATCH, render
 from grid_case import GridCase
 from hinge_behind import cut
 from hinge_draw import LID, draw

@@ -23,8 +23,8 @@ from shapely import affinity
 from shapely.geometry import MultiPolygon, Polygon
 from shapely.geometry import box as rect
 
-from full_case import Case, union
-from full_case_draw import BOX, INK, render
+from case_base import Case, union
+from case_draw import BOX, INK, render
 from hinge_flats import Check
 from hinge_shapes import box, outline
 from latch_flex import MODULUS

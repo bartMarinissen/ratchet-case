@@ -365,13 +365,13 @@ Model in `latch_test.py`, output in `case/latch_test/`. **Printed, and it works 
 
 ![The new latch](case/latch_test/test.png)
 
-It is `LongLatch` in `latch_catch.py`, and [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has it. The larger case is too low for it, only 24 mm under the lid, and keeps `CatchLatch`. The differences:
+It is `LongLatch` in `latch_catch.py`, and [the 2 × 6 case](GRID_LAYOUT.md#the-case-in-3d) has it. It is based on `CatchLatch`, the shorter one above, for a case of 24 mm under the lid. The differences:
 
 | | `CatchLatch` | `LongLatch` |
 |---|---|---|
 | Legs of the ears (`leg`) | 5.0 mm | 7.0 mm, as thick as the ears: the slits are straight |
 | How far the ears snap in (`flex`) | 0.8 mm | 0.6 mm. With 2D finite elements: 22 N per ear instead of 21, strain about 1.5% |
-| Length below the axis (`length`) | 25.5 mm | 29.5 mm, to where the rounding below the front of the 2 × 6 case starts. Sticks 2.5 mm out below the case that is 24 mm high under the lid |
+| Length below the axis (`length`) | 25.5 mm | 29.5 mm, to where the rounding below the front of the 2 × 6 case starts. Needs a case of 30 mm under the lid |
 | Scallop in the lower edge, seen from the front (`scallop`) | none | 2 mm deep, 20 mm wide |
 | Lower edge, all along the scallop too (`nail`) | bevel of 1.2 mm at the rear | bevel of 2.2 mm; the 2.5 mm that is left is rounded off. A larger bevel would thin the wall between scallop and post, now 1.0 mm |
 | How far each prong bends (`click`), and with it the depth of the dimples in the post | 0.25 mm | 0.4 mm |
@@ -420,6 +420,6 @@ About the test pieces:
 1. Done: [the test print](tests/test-1/README.md) with these hinges, the latch and the spring fingers in one small case. It works well.
 2. Done: [test-2](tests/test-2/README.md), with 0.3 mm of snap at the flats instead of 0.2, and [test-3](tests/test-3/README.md), with cones of 88°. In test-3 the hinge turns more easily, but drags when the lid is far open. What to do about that is still open.
 3. Done: [test-4](tests/test-4/README.md), one closed hinge pulled straight up, in PLA. Two flats and one flat held about the same. In PETG it is still to be done.
-4. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch and the spring fingers, but its bottom and lid will still change after that test. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
+4. Then print the whole case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)): three of these hinges and one latch. It has the printed latch and the spring fingers, but its bottom and lid will still change after that test.
 
 The commands are in the [README](README.md#hinge).

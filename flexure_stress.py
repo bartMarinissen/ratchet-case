@@ -29,8 +29,8 @@ from scipy.sparse.linalg import splu
 from scipy.spatial import Delaunay
 from shapely.geometry import MultiPoint, Polygon
 
+from case_draw import BOX, INK
 from flexure import Finger, FlexCase, Seat
-from full_case_draw import BOX, INK
 from grid_case import OUT, GridCase
 from hinge_flats import Check, show
 from hinge_shapes import outline

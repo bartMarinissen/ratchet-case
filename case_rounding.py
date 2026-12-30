@@ -1,6 +1,6 @@
 """How far the outside edges of the case can be rounded, and what limits them.
 
-  uv run --all-groups full_case_rounding.py
+  uv run --all-groups grid_case.py rounding
 
 Compared with a case with sharp edges, rounding may not make a half's thinnest wall any
 thinner, come closer to a label than Case.label_gap or to what is in Case.thin, or take anything off the latch's teeth or
@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from manifold3d import Manifold
 
-from full_case import Case
+from case_base import Case
 from hinge_shapes import box
 
 Limit = tuple[str, Callable[[Manifold], bool]]
@@ -88,11 +88,3 @@ def study(c: Case) -> None:
         most = 0.99 * (c.latch.lid_height if up > 0 else c.latch.bottom_height) / float(np.sin(np.radians(c.bed_overhang)))
         report(f"{name}, across the corners (at most {most:.1f}, the height)",
                largest(tests, lambda r, up=up, edge=edge: c.slab(up, edge, c.corner, r), most))     # type: ignore[misc]
-
-
-def main() -> None:
-    study(Case())
-
-
-if __name__ == "__main__":
-    main()

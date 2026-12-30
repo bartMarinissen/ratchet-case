@@ -1,12 +1,11 @@
-"""The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built as in full_case.py.
+"""The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built with case_base.py.
 
   uv run --all-groups grid_case.py              build, check and export to case/grid/, with the labels to engrave as labels.svg
   uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png, top.png and fingers.png
   uv run --all-groups grid_case.py place        turn the spring fingers to where they fit, after a change of the layout
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
-Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels, and the
-spring fingers of flexure.py in the pockets.
+Three flush hinges, the long latch, a shadow line, and the spring fingers of flexure.py in the pockets.
 """
 import sys
 from dataclasses import dataclass, field
@@ -22,14 +21,13 @@ from manifold3d import CrossSection, Manifold
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path as MplPath
 
+import case_draw
+import case_rounding
 import flexure
-import full_case_draw
-import full_case_rounding
 import inventory as inv
 import parts
-from full_case import Tool, centred, make, solid, union
-from grid_layout import GridPlan, Layout, build, problems, ratchet
-from hinge_layout import Thing
+from case_base import Tool, centred, make, solid, union
+from grid_layout import GridPlan, Layout, Thing, build, problems, ratchet
 from hinge_flats import Check, show
 from hinge_shapes import both, box
 from latch_catch import CatchLatch, LongLatch
@@ -48,14 +46,10 @@ class GridCase(flexure.FlexCase):
     pillow_bottom: float = 4.0
     round_lid: float = 4.0
     pillow_lid: float = 4.0
-    engraved: bool = True           # with a laser; they still have their place in the layout and the checks
-    text_proud: float = 0.0
-    relief: float = 0.0
-    finger_in_lid: bool = False
     lead_in: float = 1.0
-    grab: float = 8.0               # lower than in Case: the pockets in the lid need less room to turn
+    grab: float = 8.0               # not more: the pockets in the lid would need more room to turn
     disk_up: float = GRAB           # how far the driver disk's void reaches above the parting plane
-    text: float = GridPlan.text
+    text: float = GridPlan.text     # engraved with a laser: the labels are in the layout and the checks, but not in the parts
     wall: float = GridPlan.wall - 0.05
     lid_wall: float = 1.1           # only at the lid's face, where the pockets are widest
     side_wall: float = GridPlan.wall - 0.05
@@ -107,7 +101,7 @@ class GridCase(flexure.FlexCase):
         b = t.void.bounds
         x, y = (b[0] + b[2]) / 2 - self.length / 2, (b[1] + b[3]) / 2
         step: float | None = None       # in x: the upper part is convex on both sides of it
-        shift = 0.0                     # as in Case.tool
+        shift = 0.0                     # at its shoulder there is CLR / 2 in all, not on each side; it lies in the middle of that
         if t.name == "driver disk":
             void, real = (solid(Rot(90, 0, 0) * parts.disc(inv.DISC, clr=c)) for c in (CLR, 0.0))
             void = void.translate((0, 0, self.disk_up - void.bounding_box()[5]))
@@ -251,11 +245,11 @@ def draw_top(c: GridCase, path: Path) -> None:
 
 def main() -> None:
     if sys.argv[1:] == ["rounding"]:
-        full_case_rounding.study(GridCase())
+        case_rounding.study(GridCase())
     elif sys.argv[1:] == ["place"]:
         flexure.write_places(flexure.place(GridCase()), flexure.PLACES)
     elif sys.argv[1:] == ["draw"]:
-        full_case_draw.pictures(GridCase(), [
+        case_draw.pictures(GridCase(), [
             ("Middle hinge, latch", 4.5), ("Driver disk, 1/2\"", -14.0),
             ("Ratchet head, chamfered pockets", 56.0), ("Beside the hinges, round edges", 96.0)], OUT)
         draw_top(GridCase(), OUT / "top.png")

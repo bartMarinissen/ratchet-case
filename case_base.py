@@ -1,25 +1,23 @@
-"""The whole case: two halves with three flush hinges, the latch, and the tools' voids.
+"""What a case is made of: two halves with flush hinges, the latch, and the tools' voids; and its checks.
 
-  uv run --all-groups full_case.py            build, check and export to case/full/
-
-Puts together what the other scripts define: positions from hinge_layout.py, voids from
-parts.py, the hinge of hinge_flats.py and the latch of latch_catch.py.
+Case puts together the voids of parts.py, the hinge of hinge_flats.py and a latch of latch_catch.py. It is
+not complete: grid_case.py adds the layout, the sizes and the rest of the tools.
 
 Frame: X to the right from the middle of the case, Y to the back from its front, Z up from
 the parting plane. The lid is modelled closed, in place.
 
-The tools stick up to 10 mm out of the bottom, so while the lid turns they would hit the
-front of their pockets in it. Those pockets are therefore swept along the lid's way: they
-get up to 2.5 mm wider at the parting plane, most for what lies close to the hinges.
+The tools stick out of the bottom, so while the lid turns they would hit the front of their
+pockets in it. Those pockets are therefore swept along the lid's way: they get wider at the
+parting plane, most for what lies close to the hinges.
 """
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 
 import numpy as np
-from build123d import Part, Pos, Rot
+from build123d import Part, Pos
 from manifold3d import CrossSection, Manifold, Mesh, OpType
 from scipy.sparse import coo_array
 from scipy.sparse.csgraph import connected_components
@@ -27,16 +25,11 @@ from scipy.spatial import cKDTree
 
 import inventory as inv
 import parts
+from grid_layout import Thing
 from hinge_flats import Check, Hinge, overhang, show
-from hinge_layout import Plan, Thing, build
 from hinge_shapes import both, box, go, mesh, rod, turn
 from latch_catch import CatchLatch
-from layout import (
-    CLR, FINGER_CHAMFER, FINGER_DOWN, FINGER_UP, GRAB, LABEL_GAP, PART_Z, SHAFT_EXTRA, TEXT,
-    TEXT_DEPTH, TEXT_PROUD, WALL,
-)
-
-OUT = Path(__file__).parent / "case" / "full"
+from layout import CLR, PART_Z, SHAFT_EXTRA, TEXT_DEPTH
 
 
 def union(ms: Sequence[Manifold]) -> Manifold:
@@ -79,38 +72,31 @@ class Tool:
 
 @dataclass(frozen=True)
 class Case:
-    """Settings in mm."""
-    # Radii of the outside edges, as large as full_case_rounding.py finds possible.
-    corner: float = 8.0         # upright edges; more would cut into the hinges
-    round_bottom: float = 5.0   # around the underside; more would cut into the latch's teeth
-    round_lid: float = 2.9      # around the top; more would make the walls beside the pockets thinnest
-    # The same across the corners, seen along the diagonal: larger, so they are soft like a pillow's.
-    pillow_bottom: float = 13.0 # up to 23 fits, but looks like a boat's hull
-    pillow_lid: float = 7.5     # more would thin the wall at the 5/32 socket's pocket
-    bed_overhang: float = 60    # both of these start on the bed at this overhang, not level with it
-    engraved: bool = False      # the labels come later, on the finished bottom: no room for them in it
-    text_proud: float = TEXT_PROUD  # how far the labels stick out of the bottom
-    relief: float = 0.3         # depth of the lid's relief over them, 0 for none
-    relief_margin: float = 0.4  # around them
-    finger_in_lid: bool = True  # the finger cutout goes on into the lid
-    lead_in: float = 1.5        # chamfer around the lid's pockets, for tools that stand a bit off
-    grab: float = GRAB          # how far the sockets' voids reach above the parting plane
-    plugs: bool = False         # hexagonal, on the floors of the sockets' pockets: sockets now go in hex side up
-    text: float = TEXT          # font size of the labels
+    """Settings in mm. Those without a value are set in grid_case.py."""
+    # Radii of the outside edges. case_rounding.py finds how large they can be.
+    corner: float               # upright edges
+    round_bottom: float         # around the underside
+    round_lid: float            # around the top
+    # The same across the corners, seen along the diagonal: when larger, they are soft like a pillow's.
+    pillow_bottom: float
+    pillow_lid: float
+    lead_in: float              # chamfer around the lid's pockets, for tools that stand a bit off
+    grab: float                 # how far the sockets' voids reach above the parting plane
+    text: float                 # font size of the labels
     # What check() asks for at least.
-    wall: float = WALL - 0.05   # between voids in the bottom
-    lid_wall: float = 1.2       # and in the lid
-    side_wall: float = 1.8      # from voids to the outside, hinges and latch
-    label_gap: float = LABEL_GAP - 0.1
-    plan: Plan = Plan()
+    wall: float                 # between voids in the bottom
+    lid_wall: float             # and in the lid
+    side_wall: float            # from voids to the outside, hinges and latch
+    label_gap: float
+    latch: CatchLatch
+    bed_overhang: float = 60    # the round edges start on the bed at this overhang, not level with it
     hinge: Hinge = Hinge()
-    latch: CatchLatch = field(default_factory=CatchLatch)
 
     # ------------------------------------------------ places
     @cached_property
     def planned(self) -> tuple[list[Thing], list[Thing], tuple[float, float, float, float], float, float]:
-        things, hardware, cut, length, depth, _ = build(self.plan)
-        return things, hardware, cut.bounds, length, depth
+        """Things, hardware, bounds of the finger cutout, length and depth."""
+        raise NotImplementedError
 
     @property
     def length(self) -> float:
@@ -154,16 +140,10 @@ class Case:
     # ------------------------------------------------ tools
     @cached_property
     def finger_cut(self) -> Manifold:
-        x0, y0, x1, y1 = self.planned[2]
-        c, half = FINGER_CHAMFER, self.length / 2
-        size = np.array([[x0 - half, y0, -FINGER_DOWN], [x1 - half, y1, FINGER_UP]])
-
-        def within(dx: float, dy: float, dz: float) -> Manifold:
-            (a, b, d), (e, f, g) = size + np.outer([1, -1], [dx, dy, dz])
-            return box(a, e, b, f, d, g)
-        return Manifold.batch_hull([within(0, c, c), within(c, 0, c), within(c, c, 0)])
+        raise NotImplementedError
 
     def tool(self, t: Thing) -> Tool:
+        """A socket or the ratchet."""
         assert t.void is not None
         b = t.void.bounds
         x, y = (b[0] + b[2]) / 2 - self.length / 2, (b[1] + b[3]) / 2
@@ -175,8 +155,9 @@ class Case:
             _, nominal, high, od = next(s for s in rows if s[0] == t.name.split()[0])
             low = max(-PART_Z, self.grab - high - CLR)
             void, real = (solid(parts.socket(od, nominal, points, high, clr=c, plug=plug)).translate((0, 0, low))
-                          for c, plug in ((CLR, self.plugs), (0.0, True)))     # the socket itself always has its hole
-        elif t.name == "ratchet":
+                          for c, plug in ((CLR, False), (0.0, True)))    # the floor is flat, but the socket itself has its hole
+        else:
+            assert t.name == "ratchet", t.name
             r = inv.RATCHET
             x0, _, x1, _ = self.planned[2]
             wide = (x0 + x1) / 2 - self.length / 2
@@ -186,22 +167,7 @@ class Case:
             void, real = ratchet(CLR, SHAFT_EXTRA), ratchet(0.0, 0.0)
             head = x + r["length"] / 2 - r["head_dia"] / 2
             cuts, level = [wide, x1 - self.length / 2, head - 0.35 * r["head_dia"]], (r["shaft_dia"] + CLR) / 2 + 0.3
-        elif t.name == "driver disk":
-            void, real = (solid(parts.disc(inv.DISC, clr=c)) for c in (CLR, 0.0))
-            void, real = (m.translate((0, 0, -m.bounding_box()[5] / 2)) for m in (void, real))
-        elif t.name == "extender":
-            e = inv.EXTENSION
-            void, real = (solid(Rot(0, 0, 180) * parts.extension(e, clr=c)) for c in (CLR, 0.0))
-            void, real = (m.translate((0, 0, -m.bounding_box()[5] / 2)) for m in (void, real))
-            cuts = [x - e["length"] / 2 + e["female_len"]]
-        else:
-            assert t.name == "adapter", t.name
-            void, real = (solid(parts.reducer(inv.REDUCER, clr=c)) for c in (CLR, 0.0))
-            void, real = (m.translate((0, 0, -m.bounding_box()[5] / 2)) for m in (void, real))
-            cuts = [x + inv.REDUCER["length"] / 2 - inv.REDUCER["body_len"]]
-        # At their shoulders there is CLR / 2 in all, not on each side; they lie in the middle of that.
-        shift = {"extender": -CLR / 4, "adapter": CLR / 4}.get(t.name, 0.0)
-        void, real = centred(void, x, y), centred(real, x + shift, y)
+        void, real = centred(void, x, y), centred(real, x, y)
         up = void.trim_by_plane((0, 0, 1), 0)
         ends = [-999.0, *cuts, 999.0]
         layers = [up.trim_by_plane((0, 0, -1), -level), up.trim_by_plane((0, 0, 1), level)] if level else [up]
@@ -238,7 +204,7 @@ class Case:
         for text, x0, y0, x1, y1 in self.label_boxes:
             m = solid(parts.label(text, size=self.text, depth=TEXT_DEPTH), 0.02, 0.4)
             m = m.rotate((0, 0, 90)) if y1 - y0 > x1 - x0 else m
-            out.append(centred(m, (x0 + x1) / 2, (y0 + y1) / 2).translate((0, 0, self.text_proud)))
+            out.append(centred(m, (x0 + x1) / 2, (y0 + y1) / 2))
         return union(out)
 
     # ------------------------------------------------ the two halves
@@ -299,8 +265,7 @@ class Case:
 
     @cached_property
     def lid_voids(self) -> dict[str, Manifold]:
-        out = {t.name: self.swept(t) for t in self.tools}
-        return out | {"finger cutout": self.finger_cut} if self.finger_in_lid else out
+        return {t.name: self.swept(t) for t in self.tools}
 
     @cached_property
     def lead_ins(self) -> dict[str, Manifold]:
@@ -312,7 +277,7 @@ class Case:
         c = self.lead_in
         out = {}
         for name, v in self.lid_voids.items():
-            if name in ("extender", "adapter", "finger cutout"):
+            if name in ("extender", "adapter"):
                 continue
             mouth = v.slice(0.001)
             if name == "ratchet":
@@ -326,7 +291,7 @@ class Case:
 
     @cached_property
     def bottom(self) -> Manifold:
-        return self.fitted[0] - union([t.void for t in self.tools] + [self.finger_cut] + ([] if self.engraved else [self.labels]))
+        return self.fitted[0] - union([t.void for t in self.tools] + [self.finger_cut])
 
     @cached_property
     def thin(self) -> list[tuple[str, Manifold, float]]:
@@ -340,9 +305,7 @@ class Case:
 
     @cached_property
     def lid(self) -> Manifold:
-        m = self.relief_margin
-        relief = [box(x0 - m, x1 + m, y0 - m, y1 + m, -1, self.relief) for _, x0, y0, x1, y1 in self.label_boxes if self.relief]
-        m = self.fitted[1] - union([*self.lid_voids.values(), *self.lead_ins.values(), *relief])
+        m = self.fitted[1] - union([*self.lid_voids.values(), *self.lead_ins.values()])
         # Where chamfers meet, facets without any volume can be left over.
         return union([p for p in m.decompose() if p.volume() > 1e-3])
 
@@ -505,12 +468,10 @@ def check(c: Case) -> list[Check]:
 
 # ---------------------------------------------------------------- output
 def as_printed(c: Case) -> dict[str, Manifold]:
-    """The parts, each the way it lies on the bed. Bottom and labels line up."""
+    """The parts, each the way it lies on the bed."""
     up = (0, 0, c.latch.bottom_height)
     latch = c.latch.latch.rotate((90, 0, 0))
     out = {"bottom": c.bottom.translate(up)}
-    if not c.engraved:
-        out["labels"] = c.labels.translate(up)
     out["lid"] = c.lid.rotate((180, 0, 0)).translate((0, c.depth, c.latch.lid_height))
     out["latch"] = latch.translate((0, 0, -latch.bounding_box()[2]))
     return out
@@ -524,11 +485,3 @@ def make(c: Case, out: Path) -> None:
     print(f"outside {c.length:.1f} x {c.depth:.1f} x {c.latch.bottom_height + c.latch.lid_height:g} mm")
     if not show(check(c)):
         raise SystemExit("some checks failed")
-
-
-def main() -> None:
-    make(Case(), OUT)
-
-
-if __name__ == "__main__":
-    main()

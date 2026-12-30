@@ -8,7 +8,7 @@ they close that gap themselves.
 Rim and ledge end just before that wall, so that their ends do not show from behind either. They could not go past the
 hinges' axis: what is behind it goes down when the lid opens.
 
-Coordinates as in full_case.py.
+Coordinates as in case_base.py.
 """
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -18,7 +18,7 @@ from manifold3d import CrossSection, Manifold, OpType
 from hinge_shapes import both, box
 
 if TYPE_CHECKING:
-    from full_case import Case
+    from case_base import Case
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-# hinge_*.py, latch*.py, full_case.py
+# hinge_*.py, latch*.py, grid_case.py
 case = [
     "manifold3d>=4.0.0",
     "numpy>=2.5.3",
@@ -20,7 +20,7 @@ case = [
 dev = [
     "mypy",
 ]
-# hinge_layout.py and full_case.py
+# grid_layout.py and grid_case.py
 plan = [
     "shapely",
     "matplotlib",
@@ -44,7 +44,7 @@ files = [
     "hinge_escape.py", "hinge_sweep.py", "hinge_ideas.py", "hinge_picks.py",
     "hinge_behind.py", "hinge_behind_draw.py", "hinge_one_flat.py", "hinge_one_flat_draw.py",
     "latch.py", "latch_draw.py", "latch_flex.py", "latch_catch.py", "latch_catch_draw.py", "latch_flex_draw.py",
-    "hinge_layout.py", "grid_layout.py", "full_case.py", "full_case_draw.py", "full_case_rounding.py",
+    "grid_layout.py", "case_base.py", "case_draw.py", "case_rounding.py",
     "grid_case.py", "shadow_line.py", "hinge_latch_test.py", "latch_test.py",
     "flexure.py", "flexure_stress.py",
 ]
