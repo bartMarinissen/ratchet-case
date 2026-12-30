@@ -4,7 +4,7 @@
 |---|---|
 | Status | printed: the new finger feels nice on the 4 mm socket. On the 15 mm one it is better, but still too stiff. The lower one is worse than that of test-6 |
 | Printed version | [`31eddc8908235f5d87da9c9b93f830ef1512ee3d`](https://github.com/bartMarinissen/ratchet-case/commit/31eddc8908235f5d87da9c9b93f830ef1512ee3d) |
-| Printed | `piece.stl`, with the slicer settings of [test-3](../test-3/README.md) but without X-Y compensations. Material and printer not confirmed; planned as test-6: PLA, on an X2D |
+| Printed | `piece.stl`, in PLA, on an X2D, with the slicer settings of [test-3](../test-3/README.md) but without X-Y compensations |
 | Model | `test_7.py` |
 
 ![test-7](test.png)

@@ -4,7 +4,7 @@
 |---|---|
 | Status | printed: the socket goes in better, so these fingers stay. The chamfer goes |
 | Printed version | [`a44dc640d76ea8b5e196e0b188321bfed4900795`](https://github.com/bartMarinissen/ratchet-case/commit/a44dc640d76ea8b5e196e0b188321bfed4900795) |
-| Printed | `piece.stl`. Not noted: material, printer and slicer settings. Asked for: the same as test-7 |
+| Printed | `piece.stl`, in PLA, on an X2D, with the slicer settings of [test-3](../test-3/README.md) but without X-Y compensations |
 | Model | `test_9.py` |
 
 ![test-9](test.png)
