@@ -64,6 +64,9 @@ class Hinge:
     cone_flat: float = 0.0          # cones less high, both above and below
     cone_under: float = 0.0         # the same only on the side that faces the bed, the upper one when closed
     hollow_wide: float = 0.0        # hollows wider to the front and the rear
+    # Room for the open lid, only where the closed one touches nothing. In mm, square to the surface
+    ear_room: float = 0.0           # in the ears, where they look at the rear flats of the closed cones
+    cone_room: float = 0.0          # on the cones, where the closed ones look into the slots; not at their foot
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair
@@ -168,6 +171,10 @@ class Hinge:
         return Manifold.cylinder(self.depth + k, r * (self.depth + k) / self.depth, 0, 360).rotate(
             (0, 90, 0)).translate((self.x_knuckle - k + shift, 0, 0))
 
+    def back(self, room: float, angle: float) -> float:
+        """Shift along the axis that moves the surface of a cone by room, square to it."""
+        return room / float(np.sin(np.radians(angle / 2)))
+
     def slot(self) -> Manifold:
         """The +X slot; its bottom is a groove for the point of the cone."""
         far, near = self.half_slot(self.diameter + 1), self.half_slot(0)
@@ -184,6 +191,12 @@ class Hinge:
         foot = box(x0, x1, -r, r, -self.foot, 0) - self.bevel(-1)
         disc = rod(r, x0, x1 - c) + Manifold.cylinder(c, r, r - c, 128).rotate((0, 90, 0)).translate((x1 - c, 0, 0))
         hollow = self.cone(self.hollow_r, self.cone_gap).scale((1, 1 + self.hollow_wide / self.hollow_r, 1))
+        if self.ear_room:
+            far = self.diameter + 1
+            lead, trail = self.half_flats(-far) + 0.1, self.half_flats(far) + 0.1   # just clear of where the cone rests
+            behind = across_slot([(-far, -far), (far, -far), (far, -trail), (-far, -lead)], 0, 20,
+                                 self.way_out + self.insertion_angle)
+            hollow += behind ^ self.cone(self.hollow_r, self.cone_gap + self.back(self.ear_room, self.hollow_angle))
         return both(foot + disc - hollow - self.slot() - self.ear_edge)
 
     @cached_property
@@ -208,6 +221,12 @@ class Hinge:
         if self.crease:     # around the edge of the ear; round, because a sharp corner there would weaken the cone
             edge = (self.hollow_r - self.side_gap + self.cone_gap, self.x_ear)
             whole -= CrossSection.circle(self.crease, 64).translate(edge).revolve(360).rotate((0, 90, 0))
+        if self.cone_room:
+            near, wide = self.half_slot(0) - 0.1, self.half_slot(far) - 0.1     # just clear of the edges of the slot
+            # Nearer the axis than 0.2 the closed cone still rests, and its foot, where it is loaded most, stays whole.
+            top = across_slot([(0.2, -near), (far, -wide), (far, wide), (0.2, near)], 0, 20, self.way_out)
+            top ^= rod(self.hollow_r - 0.6, 0, 20)
+            whole = whole - top + (whole ^ self.cone(self.cone_r, -self.back(self.cone_room, self.cone_angle)))
         for z, off in ((1, self.cone_flat + self.cone_under), (-1, self.cone_flat)):
             if off:     # high and low are those of the closed lid, as it is printed
                 low = whole.scale((1, 1, 1 - off / self.cone_r))
