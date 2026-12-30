@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | not printed yet |
-| Printed version | |
-| Printed | |
+| Status | sent to the printer, no results yet |
+| Printed version | [`d72377ac7cd9e3e01f549992eace46df13e61cbf`](https://github.com/bartMarinissen/ratchet-case/commit/d72377ac7cd9e3e01f549992eace46df13e61cbf) |
+| Printed | material, printer and settings not noted yet |
 | Model | `test_6.py` |
 
 ![test-6](test.png)
