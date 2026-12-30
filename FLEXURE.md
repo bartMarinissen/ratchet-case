@@ -105,7 +105,7 @@ Without the tilt they would have to stand at least 0.5 mm further outward, and t
 
 ## The adapter
 
-It has the same fingers, 4.8 mm wide: a wider one does not fit beside the latch. They stand on the shoulder in its pocket, and press 5.4 mm above that. In [test-6](tests/test-6/README.md) they barely grip. The model takes the adapter for a plain cylinder of 16 mm with a stud, and its real shape is more complex, so it probably stands on its stud and is thinner where the fingers press. It has to be measured first.
+It has the same fingers, 4.8 mm wide: a wider one does not fit beside the latch. Its whole pocket, with the floor of the hole for the stud, and the fingers stand 1.75 mm higher than in [test-6](tests/test-6/README.md), so that it sticks out as far as the sockets. They have to move together: there the fingers hold it tightly, but only touch it over the last 2 mm or so. That is on the high side: at the pocket's edge only 0.5 mm of plastic is left above their slots, 1.8 mm at the back.
 
 ## Places
 
@@ -127,7 +127,7 @@ It has the same fingers, 4.8 mm wide: a wider one does not fit beside the latch.
 ## Open
 
 - **The 15 mm pocket** with fingers that stick out 0.7 mm is on trial in [test-9](tests/test-9/README.md).
-- **The adapter** has to be measured, and its pocket and fingers fitted to that.
+- **The adapter:** 0.5 mm above its slots is too thin. 1 mm higher than in test-6 instead of 1.75 leaves 1.26 mm.
 - **Creep** is not known yet.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
