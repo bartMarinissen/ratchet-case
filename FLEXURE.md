@@ -122,7 +122,7 @@ Without the tilt they would have to stand at least 0.5 mm further outward, and t
 
 ## Open
 
-- **The 15 mm pocket** with fingers that stick out 0.7 mm is not printed yet.
+- **The 15 mm pocket** with fingers that stick out 0.7 mm is on trial in [test-9](tests/test-9/README.md).
 - **Creep** is not known yet.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
