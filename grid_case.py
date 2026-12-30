@@ -9,7 +9,7 @@ Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner wal
 spring fingers of flexure.py in the pockets.
 """
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from html import escape
 from itertools import combinations
@@ -66,7 +66,8 @@ class GridCase(flexure.FlexCase):
     label_gap: float = GridPlan.label_gap - 0.05
     finger_chamfer: float = 1.0
     finger_round: float = 2.0       # radius of the finger cutout's front and rear rims
-    adapter_up: float = 6.0         # how far the adapter's void reaches above the parting plane
+    adapter_up: float = 7.75        # how far the adapter's void reaches above the parting plane; then it stands as high as the sockets
+    adapter_finger: float = 4.8     # width of its fingers: a wider one does not fit beside the latch
     grid: GridPlan = GridPlan()
     shadow: ShadowLine = ShadowLine()
     latch: CatchLatch = field(default_factory=lambda: LongLatch(lid_height=13))
@@ -80,6 +81,13 @@ class GridCase(flexure.FlexCase):
         # From the middle of these bounds the ratchet's shaft is wider; the cutout itself is finger_cut.
         neck = ratchet(self.grid)[1]
         return self.drawn.things, self.drawn.hardware, (neck - 6, 0.0, neck, 1.0), self.grid.length, self.grid.depth
+
+    def has_fingers(self, name: str) -> bool:
+        return name == "adapter" or super().has_fingers(name)
+
+    @cached_property
+    def seats(self) -> dict[str, flexure.Seat]:
+        return {name: replace(s, width=self.adapter_finger) if name == "adapter" else s for name, s in super().seats.items()}
 
     @cached_property
     def finger_cut(self) -> Manifold:
@@ -140,7 +148,7 @@ class GridCase(flexure.FlexCase):
             return {}
         out = {}
         for t in self.tools:
-            if self.has_fingers(t.name):
+            if self.has_fingers(t.name) and t.name != "adapter":
                 hole = t.void.slice(-0.01)
                 wide = hole.offset(self.mouth, quality=128).extrude(1)
                 out[t.name] = Manifold.batch_hull([wide, hole.extrude(0.001).translate((0, 0, -self.mouth_deep))])

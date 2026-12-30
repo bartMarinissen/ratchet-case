@@ -103,6 +103,10 @@ They stick out 0.7 mm instead of 0.9, `deep_out`, because in [test-7](tests/test
 
 Without the tilt they would have to stand at least 0.5 mm further outward, and then only a fifth of the grip is left.
 
+## The adapter
+
+It has the same fingers, 4.8 mm wide: a wider one does not fit beside the latch. They stand on the shoulder in its pocket, and press 5.4 mm above that. In [test-6](tests/test-6/README.md) they barely grip. The model takes the adapter for a plain cylinder of 16 mm with a stud, and its real shape is more complex, so it probably stands on its stud and is thinner where the fingers press. It has to be measured first.
+
 ## Places
 
 ![The fingers from above](case/grid/fingers_top.png)
@@ -123,6 +127,7 @@ Without the tilt they would have to stand at least 0.5 mm further outward, and t
 ## Open
 
 - **The 15 mm pocket** with fingers that stick out 0.7 mm is on trial in [test-9](tests/test-9/README.md).
+- **The adapter** has to be measured, and its pocket and fingers fitted to that.
 - **Creep** is not known yet.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
