@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
-from manifold3d import Manifold
+from manifold3d import CrossSection, Manifold
 
 from hinge_shapes import across_slot, along_x, both, box, export, go, mesh, rod, turn
 
@@ -58,6 +58,12 @@ class Hinge:
     cone_gap: float = 0.0           # cone to hollow, along the axis
     hollow_angle: float = 90
     cone_angle: float = 88          # sharper than the hollow, so the points touch first
+    crease: float = 0.0             # radius of a round groove at the foot of the cone: room for the edge of the ear
+    ear_round: float = 0.0          # radius of the ear's edge around the hollow, next to that groove
+    # Against cones and hollows that do not print round. In mm at the wide end, per side; nothing at the points
+    cone_flat: float = 0.0          # cones less high, both above and below
+    cone_under: float = 0.0         # the same only on the side that faces the bed, the upper one when closed
+    hollow_wide: float = 0.0        # hollows wider to the front and the rear
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair
@@ -177,7 +183,20 @@ class Hinge:
         r, x0, x1, c = self.radius, self.x_ear, self.x_end, self.ear_chamfer
         foot = box(x0, x1, -r, r, -self.foot, 0) - self.bevel(-1)
         disc = rod(r, x0, x1 - c) + Manifold.cylinder(c, r, r - c, 128).rotate((0, 90, 0)).translate((x1 - c, 0, 0))
-        return both(foot + disc - self.cone(self.hollow_r, self.cone_gap) - self.slot())
+        hollow = self.cone(self.hollow_r, self.cone_gap).scale((1, 1 + self.hollow_wide / self.hollow_r, 1))
+        return both(foot + disc - hollow - self.slot() - self.ear_edge)
+
+    @cached_property
+    def ear_edge(self) -> Manifold:
+        """What rounding the +X ear's edge around the hollow takes off."""
+        if not self.ear_round:
+            return Manifold()
+        r, x, at = self.ear_round, self.x_ear, self.hollow_r - self.side_gap + self.cone_gap     # radius of the edge
+        a = np.radians(90 - self.hollow_angle / 2)      # between the ear's face and the hollow, seen from the air
+        back = r * float(np.tan(a / 2))                 # from the edge to where the rounding starts, on both
+        corner = CrossSection([[(at, x), (at + back, x), (at - back * float(np.cos(a)), x + back * float(np.sin(a)))]])
+        ring = corner - CrossSection.circle(r, 48).translate((at + back, x + r))
+        return ring.revolve(360).rotate((0, 90, 0))
 
     @cached_property
     def cones(self) -> Manifold:
@@ -186,7 +205,14 @@ class Hinge:
         lead, trail = self.half_flats(-far), self.half_flats(far)
         flats = across_slot([(-far, -lead), (far, -trail), (far, trail), (-far, lead)], -20, 20, self.way_out)
         whole = self.cone(self.cone_r).trim_by_plane((1, 0, 0), self.x_knuckle - 0.01)
-        return both(turn(whole ^ flats, -self.insertion_angle))
+        if self.crease:     # around the edge of the ear; round, because a sharp corner there would weaken the cone
+            edge = (self.hollow_r - self.side_gap + self.cone_gap, self.x_ear)
+            whole -= CrossSection.circle(self.crease, 64).translate(edge).revolve(360).rotate((0, 90, 0))
+        for z, off in ((1, self.cone_flat + self.cone_under), (-1, self.cone_flat)):
+            if off:     # high and low are those of the closed lid, as it is printed
+                low = whole.scale((1, 1, 1 - off / self.cone_r))
+                whole = low.trim_by_plane((0, 0, z), 0) + whole.trim_by_plane((0, 0, -z), 0)
+        return both(turn(flats, -self.insertion_angle) ^ whole)
 
     @property
     def foot(self) -> float:
