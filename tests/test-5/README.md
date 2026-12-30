@@ -60,7 +60,7 @@ Not noted: play when closed, and how firmly each clicks on.
 
 This gives away the key.
 
-- **The cones are too high.** All five lids with cones that are less high turn better than the unchanged 2 and 8: 1, 3, 9, 10 and 11.
+- **The cones are too high.** All six lids with cones that are less high turn better than the unchanged 2 and 8: 1, 3, 7, 9, 10 and 11.
 - **It is mostly the side that faced the bed.** 10 loses 0.1 mm only there, 11 loses it on both sides, and they feel the same.
 - **A wider hollow alone is not enough.** 5 is nice towards closed, and still stiff when open.
 - **The groove and the rounded edge of the ear do not help.** 4 has only those and is among the stiffest.
