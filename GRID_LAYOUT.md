@@ -142,7 +142,7 @@ Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behin
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
-Not printed yet. Bottom and lid will still change, after what [test-2](tests/test-2/README.md) and [test-3](tests/test-3/README.md) showed. The latch stays as it is.
+Not printed yet. The hinges are those chosen after [test-8](tests/test-8/README.md). The latch stays as it is.
 
 ![Sections](case/grid/sections.png)
 

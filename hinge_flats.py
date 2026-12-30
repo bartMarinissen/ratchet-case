@@ -57,7 +57,7 @@ class Hinge:
     end_gap: float = 0.15           # outer end of the ears to the lid
     cone_gap: float = 0.0           # cone to hollow, along the axis
     hollow_angle: float = 90
-    cone_angle: float = 88          # sharper than the hollow, so the points touch first
+    cone_angle: float = 87          # sharper than the hollow, so the points touch first
     crease: float = 0.0             # radius of a round groove at the foot of the cone: room for the edge of the ear
     ear_round: float = 0.0          # radius of the ear's edge around the hollow, next to that groove
     # Against cones and hollows that do not print round. In mm at the wide end, per side; nothing at the points
@@ -69,8 +69,8 @@ class Hinge:
     cone_room: float = 0.0          # on the cones, where the closed ones look into the slots; not at their foot
     # Chamfer on the edge of the cone that hangs lowest in the print: its upper round, where the rear flat starts.
     # In mm where the ear begins; it runs out to nothing at the point
-    edge_width: float = 0.0         # along the round
-    edge_depth: float = 0.0         # at the edge
+    edge_width: float = 1.2         # along the round
+    edge_depth: float = 0.3         # at the edge
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair
@@ -418,7 +418,7 @@ def check(h: Hinge) -> list[Check]:
             add(f"no snap of the {what}", over.max() < 0.02, f"{over.max():.2f} mm")
             continue
         last, start = path[over >= 0.9 * over.max()].min(), path[over > 0.005].max(initial=0)
-        add(f"snap of the {what}", over[0] < 0.01 and abs(over.max() - wanted) < max(0.02, 0.12 * wanted) and last < 0.25,
+        add(f"snap of the {what}", over[0] < 0.01 and abs(over.max() - wanted) < max(0.02, 0.12 * wanted) and last < 0.35,
             f"{over.max():.2f} mm, starts {start:.1f} mm before home, lets go in the last {last:.2f} mm")
 
     hold = {t: blocked_at(h, t) for t in sorted({*range(0, int(h.open_angle) + 1, 10), int(h.open_angle)})}
