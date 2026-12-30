@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | not printed yet |
-| Printed version | |
-| Printed | |
+| Status | printed: compared by feel, without the key. Some comparisons are still open |
+| Printed version | [`e576e7356929f79af0169f00993685e78ebf8785`](https://github.com/bartMarinissen/ratchet-case/commit/e576e7356929f79af0169f00993685e78ebf8785), the last one before printing |
+| Printed | `plate.3mf`, planned with the slicer settings of test-3 but without both X-Y compensations. Material and printer not noted |
 | Model | `test_5.py` |
 
 ![test-5](test.png)
@@ -21,22 +21,7 @@ Fourteen pairs of one hinge each, 28 parts. All are the hinge of [test-3](../tes
 
 Put each lid on once, at 30°. Turn it by its front, with the case held the same way every time.
 
-| Pair | Drag, 0 to 5, at 0° | 45° | 60° | 75° | 90° | Fully open | Play when closed? | Clicks on: 0 to 5 |
-|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | |
-| 2 | | | | | | | | |
-| 3 | | | | | | | | |
-| 4 | | | | | | | | |
-| 5 | | | | | | | | |
-| 6 | | | | | | | | |
-| 7 | | | | | | | | |
-| 8 | | | | | | | | |
-| 9 | | | | | | | | |
-| 10 | | | | | | | | |
-| 11 | | | | | | | | |
-| 12 | | | | | | | | |
-| 13 | | | | | | | | |
-| 14 | | | | | | | | |
+The result is in words, under [Observed](#observed), not in marks from 0 to 5.
 
 Afterwards:
 
@@ -47,6 +32,45 @@ Afterwards:
 
 - Without the compensations, cones and hollows get tighter from front to back, by 0.02 mm per side each. If they are not round, that makes the unchanged hinge drag 50 to 80% more than in test-3.
 - One hinge drags half as much as the two of test-3.
+
+## Observed
+
+All went together, some more easily than others; which ones was not noted. Every pair turns easily around the insertion angle, 30°, and gets stiffer from there towards closed and towards open.
+
+| Pair | Felt |
+|---|---|
+| 1 | A little better than before. A range that is not stiff around the insertion angle, some stiffness towards closed, a bit more towards open. That ramps up slowly and levels off around 70° |
+| 2 | Stiff over the same range as 1, but stiffer |
+| 3 | Same range, better than 1 |
+| 4 | The stiffest up to there. Like a V: least around the insertion angle, and in proportion to the distance from it |
+| 5 | Nice in the half towards closed, but ramps up high from the middle to fully open |
+| 6 | Like 5, a bit stiffer everywhere. Crunchy past 90° |
+| 7 | Better than 1, worse than 3, same profile |
+| 8 | Like 6 but stiffer, also crunchy towards closed |
+| 9 | Smooth, comparable to 3. Changes from stiff to smooth more quickly, with a slight crunch where it is stiff |
+| 10 | Like 9, with a slower change and slightly more stiffness at most |
+| 11 | Like 10 |
+| 12 | Like 8, but stiffer when almost closed |
+| 13 | Gentle changes, not very stiff, but crunchy at open and closed, and quite stiff when open. Like 4, less stiff when closed |
+| 14 | A slightly less stiff version of 13 |
+
+Not noted: play when closed, and how firmly each clicks on.
+
+## Concluded
+
+This gives away the key.
+
+- **The cones are too high.** All five lids with cones that are less high turn better than the unchanged 2 and 8: 1, 3, 9, 10 and 11.
+- **It is mostly the side that faced the bed.** 10 loses 0.1 mm only there, 11 loses it on both sides, and they feel the same.
+- **A wider hollow alone is not enough.** 5 is nice towards closed, and still stiff when open.
+- **The groove and the rounded edge of the ear do not help.** 4 has only those and is among the stiffest.
+- **The snap matters less than the cones.** Within one kind less snap is a bit less stiff: 6, then 8, then 12, and 14 less than 13. But 14, with the least snap, is still quite stiff when open.
+- **Equal prints differ:** 2 and 8 are the same, and only 8 is crunchy. So small differences between pairs say little.
+
+## Suspected
+
+- **The bed side of the cones sags by about 0.1 mm.** With the stiffness model, every good fit to these results needs 0.08 to 0.12 mm of it; without any, the best fit is much worse. The model does not explain all: it expects 1 and 5 to turn far better than they do.
+- **What crunches is not known.** It is in pairs with little and with much snap (6, 8, 9, 12, 13).
 
 ## Key
 

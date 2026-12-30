@@ -1,6 +1,6 @@
 # Hinge: why it drags when far open
 
-29 December 2026. About the drag felt on [test-3](tests/test-3/README.md): a hint from 60°, most at 75 to 80°, then the same until fully open. **The cause is not proven.** Chosen so far: [a lower crease](#chosen-a-lower-crease-between-cone-and-barrel). It is in the code of the 2 x 6 case, but not printed.
+29 December 2026. About the drag felt on [test-3](tests/test-3/README.md): a hint from 60°, most at 75 to 80°, then the same until fully open. **Printed since: [test-5](tests/test-5/README.md#concluded). The cones are too high, mostly on the side that faced the bed; the crease, the edge of the ear and the snap are not the main cause.** What is below was written before that. Chosen so far: [a lower crease](#chosen-a-lower-crease-between-cone-and-barrel). It is in the code of the 2 x 6 case, but not printed.
 
 ## Chosen: a lower crease between cone and barrel
 
