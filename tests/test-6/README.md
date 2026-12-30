@@ -54,7 +54,7 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 | Does the lid go on and close with everything in? | Put it on the hinges, close it, latch it | Yes, nothing touches | Yes |
 | Does anything rattle when it is closed? | Shake it | Nothing sideways. Up and down there is at least 0.25 mm of room | No, not up and down either |
 | Do the 12-points hold as well as the others? | Compare 1/4 12-point to 6 mm, then the larger ones | 1/4 the same; the larger ones a bit firmer, with wider fingers | |
-| Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn it over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | Yes, firmly, like everything else |
+| Do the fingers hold the adapter? | Put it in stud down, wiggle it, turn it over | Held like the 3/8 12-point. The model takes its body for a plain cylinder of 16 mm: note it if a groove or an edge is where the fingers press | Barely, see below |
 | Does the 8 mm pocket feel like the others? | Compare it to 7 mm: its pairs of fingers are 80° apart instead of 90° | Hardly any difference | |
 | Do the fingers last? | Each socket in and out 50 times. Look for white marks | 0.42 % strain stored, 0.84 % flush with the wall | |
 | How much grip is lost over time? | Measure between opposite fingers, leave the sockets in for two weeks, and measure again | Not known: it creeps, and that is fine as long as they still hold | |
@@ -64,6 +64,7 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 - Things work as expected, and everything is held firmly.
 - **Pushing a socket in is uncomfortable.** The resistance builds up to a point where it just vanishes. Most noticeable with the 15 mm socket, which goes in further.
 - A few fingers may be a little looser than others. Not worth fixing.
+- **The adapter sits low, and the fingers barely grip it.** Its shape is more complex than the cylinder with a stud in the model.
 - The lower edge of the sockets is not round. A curve goes smoothly from the end face to 45° at the outside, and stops there with a sharp corner. It is 0.1 mm wide, and 0.2 mm on the 15 mm socket.
 
 ## Concluded
@@ -73,8 +74,10 @@ The layout is a table in `test_6.py`: where each pocket is, and the angles of it
 
 ## Suspected
 
+- The adapter stands on its stud instead of on its shoulder: the hole for the stud is only 0.25 mm deeper than the stud in the model. By design its top is 1.75 mm lower than that of the sockets.
 - The 15 mm socket is the worst because its force is about twice as high, and because it slides on for 10 mm after that, against 5 mm for the small ones.
 
 ## For the next test
 
 - Another shape for the top of the finger, so that the resistance does not drop away.
+- Measure the adapter, and stand it as high as the sockets.
