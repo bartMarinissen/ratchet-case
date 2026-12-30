@@ -107,9 +107,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **The latch** is the long one, `LongLatch` in `latch_catch.py`. [Its test print](HINGE.md#test-print-of-the-latch-alone) works well; `latch.stl` is the same file. The larger case is too low for it and has a shorter one.
 
-**Spring fingers** in the pockets of all sockets and of the adapter keep them from rattling, four in each: [FLEXURE.md](FLEXURE.md). The present ones are not printed yet. Sockets go in hex side up, on a flat floor, so they drop in however they are turned. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.28 mm.
-
-**The sockets' pockets have a steep chamfer** of 0.4 mm wide and 0.8 mm deep, `mouth` and `mouth_deep` in `grid_case.py`, to find them more easily. In layers of 0.2 mm that is four steps of 0.1 mm. The labels leave no room for a wider one. In the face 0.70 mm is left between the closest pockets, and 0.07 mm between the chamfer and the closest label (7/16), so the laser has to be lined up well. It is on trial in [test-9](tests/test-9/README.md), and will probably go after that.
+**Spring fingers** in the pockets of all sockets and of the adapter keep them from rattling, four in each: [FLEXURE.md](FLEXURE.md). They were chosen after three test prints, and that of the adapter is not printed yet. Sockets go in hex side up, on a flat floor, so they drop in however they are turned. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.28 mm.
 
 **All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit on the upright edges, 8.1 mm (the outer hinges), and around the top, 6.4 (the extender). Around the underside 4.1 is the most: the slot of a finger in the 1/4 12-point pocket.
 

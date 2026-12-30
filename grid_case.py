@@ -12,7 +12,6 @@ import sys
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from html import escape
-from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -54,9 +53,6 @@ class GridCase(flexure.FlexCase):
     relief: float = 0.0
     finger_in_lid: bool = False
     lead_in: float = 1.0
-    # A steep chamfer around the mouths of the sockets' pockets: how wide, and how deep.
-    mouth: float = 0.4
-    mouth_deep: float = 0.8
     grab: float = 8.0               # lower than in Case: the pockets in the lid need less room to turn
     disk_up: float = GRAB           # how far the driver disk's void reaches above the parting plane
     text: float = GridPlan.text
@@ -67,6 +63,9 @@ class GridCase(flexure.FlexCase):
     finger_chamfer: float = 1.0
     finger_round: float = 2.0       # radius of the finger cutout's front and rear rims
     adapter_up: float = 7.75        # how far the adapter's void reaches above the parting plane; then it stands as high as the sockets
+    # It stands on its stud, so the floor of the lower hole sets its height. The shoulder above that hole stays clear of it.
+    # The fingers go up and down with the shoulder; higher than this the case gets thin above their slots.
+    adapter_shoulder: float = -11.25
     adapter_finger: float = 4.8     # width of its fingers: a wider one does not fit beside the latch
     grid: GridPlan = GridPlan()
     shadow: ShadowLine = ShadowLine()
@@ -131,6 +130,8 @@ class GridCase(flexure.FlexCase):
             void, real = (solid(Rot(0, -90, 0) * parts.reducer(inv.REDUCER, clr=c)) for c in (CLR, 0.0))
             void = void.translate((0, 0, self.adapter_up - void.bounding_box()[5]))
             real = real.translate((0, 0, self.adapter_up - CLR / 2 - real.bounding_box()[5]))
+            void = void.trim_by_plane((0, 0, 1), real.bounding_box()[2])
+            void += void.slice(0).extrude(-self.adapter_shoulder).translate((0, 0, self.adapter_shoulder))
         else:
             e = inv.EXTENSION
             void, real = (solid(parts.extension(e, clr=c)) for c in (CLR, 0.0))
@@ -140,23 +141,6 @@ class GridCase(flexure.FlexCase):
         up = void.trim_by_plane((0, 0, 1), 0)
         halves = [up] if step is None else [up.trim_by_plane((1, 0, 0), step), up.trim_by_plane((-1, 0, 0), -step)]
         return Tool(t.name, void, real, [p.hull() for p in halves])
-
-    # ------------------------------------------------ the mouths of the pockets
-    @cached_property
-    def mouths(self) -> dict[str, Manifold]:
-        if not self.mouth:
-            return {}
-        out = {}
-        for t in self.tools:
-            if self.has_fingers(t.name) and t.name != "adapter":
-                hole = t.void.slice(-0.01)
-                wide = hole.offset(self.mouth, quality=128).extrude(1)
-                out[t.name] = Manifold.batch_hull([wide, hole.extrude(0.001).translate((0, 0, -self.mouth_deep))])
-        return out
-
-    @cached_property
-    def slotted(self) -> Manifold:
-        return super().slotted - union(list(self.mouths.values()))
 
     # ------------------------------------------------ air between the halves
     @property
@@ -224,20 +208,6 @@ def check_rims(c: GridCase) -> list[Check]:
     return out
 
 
-def check_mouths(c: GridCase) -> list[Check]:
-    """What the chamfers around the pockets leave of the bottom's face."""
-    if not c.mouths:
-        return []
-    x0, y0, _, x1, y1, _ = c.blocks[0].bounding_box()
-    others = {t.name: t.void for t in c.tools if t.name not in c.mouths} | {"finger cutout": c.finger_cut}
-    others["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -c.mouth_deep, 0) - c.fitted[0]
-    wall, where = min([(a.min_gap(b, 6.0), f"{n} / {m}") for (n, a), (m, b) in combinations(c.mouths.items(), 2)]
-                      + [(a.min_gap(b, 6.0), f"{n} / {m}") for n, a in c.mouths.items() for m, b in others.items()])
-    text, there = min((m.min_gap(c.labels, 6.0), n) for n, m in c.mouths.items())
-    return [Check("bottom: from the chamfers to each other and all else", wall >= 0.65, f"{wall:.2f} mm, {where}"),
-            Check("bottom: from the chamfers to the labels", text >= 0.05, f"{text:.2f} mm, {there}")]
-
-
 def write_labels(c: GridCase, path: Path) -> None:
     """The labels as filled outlines in mm, seen from above, on a page as large as the case. The outline of the
     case is there to line them up, in a layer and a colour of its own; it is not to be engraved."""
@@ -273,8 +243,6 @@ def draw_top(c: GridCase, path: Path) -> None:
     add(c.fitted[0].slice(-0.01) ^ c.blocks[0].slice(-0.01), "#eceff1", lw=0.6)
     add(c.finger_cut.slice(-0.001), "#cfd8dd", lw=0.6)
     add(c.finger_cut.slice(-c.finger_round - 0.01), "#b9c5cc", lw=0.6)
-    for m in c.mouths.values():
-        add(m.slice(-0.01), "#cfe0f3", lw=0.4)
     for t in c.tools:
         add(t.void.slice(-0.01), "#4a7fc1", "#1f4a80")
     pockets = union([t.void for t in c.tools]).slice(-0.01)
@@ -310,7 +278,7 @@ def main() -> None:
         case = GridCase()
         make(case, OUT)
         write_labels(case, OUT / "labels.svg")
-        if not show([*check_air(case), *check_mouths(case), *flexure.check(case)]):
+        if not show([*check_air(case), *flexure.check(case)]):
             raise SystemExit("some checks failed")
 
 

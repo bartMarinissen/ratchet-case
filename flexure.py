@@ -487,6 +487,8 @@ def check(c: FlexCase) -> list[Check]:
             Check("walls from joints to other voids", min(joined, default=9.0) >= c.slot_wall - 0.01, f"{min(joined, default=9.0):.2f} mm"),
             Check("no more than two slots of a pocket in one cavity", max((max(g.count(n) for n in g) for g in groups(c)), default=1) <= 2,
                   f"the largest cavity has {max((len(g) for g in groups(c)), default=1)} slots")]
+    above = min((-s.up - max(float(y) for p in c.room(s).to_polygons() for x, y in p if x < 0.06), name) for name, s in seats.items())
+    out.append(Check("the case goes on above the slots, at the pocket's edge", above[0] >= c.slot_side, f"{above[0]:.2f} mm, {above[1]}"))
     low = min(s.bounding_box()[2] for _, s in slots) + c.latch.bottom_height
     out.append(Check("the case goes on below the slots", low >= c.under, f"{low:.2f} mm"))
 

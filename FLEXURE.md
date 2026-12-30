@@ -11,7 +11,9 @@ uv run --all-groups grid_case.py draw     # pictures of the case, with fingers.p
 uv run --all-groups flexure_stress.py     # stress in the fingers by finite elements, writes strain.png
 ```
 
-Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. [Test-7](tests/test-7/README.md) has this finger, but in its 15 mm pocket it sticks out 0.2 mm more than now.
+Print the bottom in PETG with a 0.4 mm nozzle and 3 walls or more, without supports. The tests of these fingers were in PLA, which is stiffer.
+
+This is the finger that was chosen after three test prints: [test-6](tests/test-6/README.md) for how far it sticks out and its width, [test-7](tests/test-7/README.md) for its top, and [test-9](tests/test-9/README.md) for the 15 mm pocket.
 
 ## Intent
 
@@ -99,13 +101,15 @@ uv run --all-groups flexure_stress.py fillet=0.4
 
 It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the case as those of the other metric sockets, 10.8 mm above their own floor, and tilted outward by 3°. Otherwise their lower part would be 0.47 mm inside the socket.
 
-They stick out 0.7 mm instead of 0.9, `deep_out`, because in [test-7](tests/test-7/README.md) the socket still went in too stiffly. That takes a third off the grip and more off the peak. Only the fingers and the front of their slots are 0.2 mm further outward. The back of the slots stays, as there is no wall to spare: so there is 0.37 mm behind the finger as printed, and the tip meets the back at 0.65 mm of push.
+They stick out 0.7 mm instead of 0.9, `deep_out`, because in [test-7](tests/test-7/README.md) the socket still went in too stiffly. In [test-9](tests/test-9/README.md) it goes in better. That takes a third off the grip and more off the peak. Only the fingers and the front of their slots are 0.2 mm further outward. The back of the slots stays, as there is no wall to spare: so there is 0.37 mm behind the finger as printed, and the tip meets the back at 0.65 mm of push.
 
 Without the tilt they would have to stand at least 0.5 mm further outward, and then only a fifth of the grip is left.
 
 ## The adapter
 
-It has the same fingers, 4.8 mm wide: a wider one does not fit beside the latch. Its whole pocket, with the floor of the hole for the stud, and the fingers stand 1.75 mm higher than in [test-6](tests/test-6/README.md), so that it sticks out as far as the sockets. They have to move together: there the fingers hold it tightly, but only touch it over the last 2 mm or so. That is on the high side: at the pocket's edge only 0.5 mm of plastic is left above their slots, 1.8 mm at the back.
+It has the same fingers, 4.8 mm wide: a wider one does not fit beside the latch. It stands on its stud, so the floor of the lower hole sets its height, as high as the sockets. The shoulder above that hole stays clear of it.
+
+The fingers go up and down with that shoulder, `adapter_shoulder`. In [test-6](tests/test-6/README.md) they hold it tightly, but only over the last 2 mm or so. Now it stands 1.75 mm higher or more, so its fingers are 1 mm higher too. That is as high as they can go: 1.26 mm of case is left above their slots at the pocket's edge. This pocket is not printed yet.
 
 ## Places
 
@@ -126,9 +130,9 @@ It has the same fingers, 4.8 mm wide: a wider one does not fit beside the latch.
 
 ## Open
 
-- **The 15 mm pocket** with fingers that stick out 0.7 mm is on trial in [test-9](tests/test-9/README.md).
-- **The adapter:** 0.5 mm above its slots is too thin. 1 mm higher than in test-6 instead of 1.75 leaves 1.26 mm.
+- **The adapter's pocket** is not printed yet with this height and these fingers.
 - **Creep** is not known yet.
+- **Between 4 and 15 mm** the new top of the finger is not tried. The pockets for 5 to 14 mm in test-6 have the same widths, with the old top.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
 
