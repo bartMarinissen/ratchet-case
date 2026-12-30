@@ -1,6 +1,6 @@
 # Hinge: why it drags when far open, and ideas against it
 
-30 December 2026, after [test-5](tests/test-5/README.md). None of the ideas has been printed, and no case has them. [test-8](tests/test-8/README.md) has A, B and the chamfer, ready to print.
+30 December 2026, after [test-5](tests/test-5/README.md). No case has the ideas yet. [test-8](tests/test-8/README.md) has A, B and the chamfer, and is printed: past 30° A is the loosest, then B, then the chamfer. B may already have play there. All are still tight from closed to 30°. What follows was written before that print.
 
 - **Cause:** the cone rubs under the two lips of the ear, beside the slot. Around 30° it hardly touches them.
 - **Best idea, A:** take 0.15 mm off the cone and off the ear, only where they touch with the lid open and not with it closed. In the model almost no drag is left from 30° to fully open. The closed lid stays as in pair 3.
