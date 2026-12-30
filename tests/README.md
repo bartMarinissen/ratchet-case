@@ -32,6 +32,16 @@ In this order, and only about this one test:
 7. **Suspected:** explanations that were not checked.
 8. **For the next test.**
 
+## Marking the parts
+
+When a test has several versions of a part, each gets a number, sunk into its front.
+
+- **Number them 1, 2, 3 and so on, in binary.** Every part has the same number of marks, side by side. A high dot is 1, a low square is 0, and the left one counts most. With three marks, `low high low` is 2.
+- **Read each part the way it is printed.** Up on the bed is up, also for a lid that prints upside down.
+- **Say in the notes what each number is,** below a warning not to read on, so that versions can be compared without knowing which is which.
+
+`Coded` in `test_8.py` does this.
+
 ## Adding a test
 
 1. Write a `test_N.py`, with its output in `tests/test-N/`. Set in it what is on trial, and only that.

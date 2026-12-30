@@ -31,7 +31,7 @@ All pairs have the hinge of [test-3](../test-3/README.md), except for this:
 | 12 | snap of the flats 0.4 mm | the same | `flats_overlap` |
 | 13 | no snap of the points instead of 0.1 mm | the same, at the points | `points_overlap` |
 
-Why these: [the suspected causes](../../HINGE_DRAG.md), written before this print.
+Why these: [the suspects from before this print](../../HINGE_DRAG.md#suspects-from-before-test-5).
 
 ## How to print it
 
@@ -87,7 +87,8 @@ What is liked, and what is wanted:
 
 ## Suspected
 
-- **The side of the cones that faced the bed sags by about 0.1 mm.** With the stiffness model, fitted to these results afterwards, every good fit needs 0.08 to 0.12 mm of that. Without any, the best fit is much worse. The model does not explain all: it then expects the pairs with smaller cones to turn almost freely, and they do not.
+- **The upper side of the cone rubs under the two lips of the ear, beside the slot.** Around 30° it lies in the open slot, and both ways from there it turns under a lip. A model with that fits the seven pairs with other cones or hollows (1, 2, 3, 5, 9, 10 and 11). See [the cause, and ideas against it](../../HINGE_DRAG.md).
+- **How the prints are off is not known.** This said before that the cones sag by 0.08 to 0.12 mm. But many other shapes fit as well.
 - **What crunches is not known.** It is in pairs with little and with much snap: 6, 8, 9, 12 and 13.
 
 ## For the next test
