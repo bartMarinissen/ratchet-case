@@ -81,7 +81,7 @@ The lid is 13 mm and the bottom 30 mm, 43 mm together. In mm:
 |---|---|---|---|
 | Ratchet | 10.15 | 2.85 | 8.2 |
 | Driver disk, on its edge | 10 | 3.0 | 4.8 |
-| Sockets and 12-points | 8 | 5.0 | 16.7 or more; 11.8 for 15 mm |
+| Sockets and 12-points | 8 | 5.0 | 16.5; 11.8 for 15 mm |
 | Extender | 8.75 | 4.25 | 21.3 |
 | Adapter, on its end | 7.75 | 5.25 | 11.55 |
 | Finger cutout, only in the bottom | – | – | 15.0 |
@@ -114,7 +114,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **Spring fingers** in the pockets of all sockets and of the adapter keep them from rattling, four in each: [FLEXURE.md](FLEXURE.md). They were chosen after three test prints, and that of the adapter is not printed yet. Sockets go in hex side up, on a flat floor, so they drop in however they are turned. Print the bottom in PETG with a 0.4 mm nozzle: the gaps around the fingers are 0.28 mm.
 
-**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit on the upright edges, 8.1 mm (the outer hinges), and around the top, 6.4 (the extender). Around the underside 4.1 is the most: the slot of a finger in the 1/4 12-point pocket.
+**All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit on the upright edges, 8.1 mm (the outer hinges), and around the top, 7.0 (the extender). Around the underside 4.3 is the most: the slots of the fingers in the 15 mm pocket, and almost the same in those for 1/4 12-point, 4 and 6 mm.
 
 **The labels are laser engraved,** so the bottom is printed with a smooth face and the lid has no relief over them. `labels.svg` has them as filled outlines in mm, seen from above, on a page of 251.5 × 83.5 mm. The red outline of the case is only there to line them up; do not engrave it. The ears of the hinges stand 4 mm above the face that is engraved. Not tried yet.
 
@@ -141,7 +141,7 @@ Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behin
 | Walls in the bottom, between pockets and to the outside, hinges and latch | 1.5 mm |
 | The same, beside the ledge | 1.6 mm |
 | Walls in the bottom, from the fingers' slots to each other, to pockets, hinges and latch | 0.8 mm. Slots that would be closer to each other are joined |
-| The same, to the outside, and below them | 1.2 mm and 2.2 |
+| The same, to the outside, and below them | 1.2 mm and 2.0 |
 | Walls in the lid, to the outside, hinges and latch | 2.6 mm |
 | Walls in the lid, between pockets | 1.1 mm or more, the least between 13/32 and 7/16 |
 

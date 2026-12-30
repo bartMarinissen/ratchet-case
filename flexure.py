@@ -175,8 +175,8 @@ class FlexCase(Case):
     finger_min: float = 3.5
     finger_max: float = 8.0
     under: float = 2.0          # below the fingers, at least
-    # Where a pocket is too deep for that, the fingers are as high as in the metric ones, and tilted:
-    # their lower part would be in the socket's way.
+    # Where a pocket is too deep for that, the fingers are at this height, and tilted: their lower part would be
+    # in the socket's way.
     level: float = -13.0
     tilt: float = 3.0
     # They also stand this much further outward, so that this heavy socket goes in more easily. The back of the slot stays

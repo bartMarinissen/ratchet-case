@@ -12,28 +12,31 @@ def inch(frac: str) -> float:
 
 
 # Sockets
+# Measured heights vary, all around 21 mm. So all but the 15 mm one, which is much taller, get the same height.
+SOCKET_HEIGHT = 21.0
+
 # Each list is ordered handle-end first (i.e. from -X toward the ratchet head at +X).
 METRIC_6PT: list[Socket] = [
     ("15mm", 15.0, 25.7, 21.8),
-    ("14mm", 14.0, 20.5, 19.9),
-    ("13mm", 13.0, 20.5, 16.8),
-    ("12mm", 12.0, 20.5, 16.0),
-    ("11mm", 11.0, 20.5, 15.7),
-    ("10mm", 10.0, 20.5, 13.8),
-    ("9mm", 9.0, 20.5, 13.0),
-    ("8mm", 8.0, 20.5, 11.7),
-    ("7mm", 7.0, 20.5, 11.7),
-    ("6.5mm", 6.5, 20.5, 11.6),
-    ("6mm", 6.0, 20.5, 11.5),
-    ("5.5mm", 5.5, 20.5, 11.5),
-    ("5mm", 5.0, 20.5, 11.5),
-    ("4.5mm", 4.5, 20.5, 11.5),
-    ("4mm", 4.0, 20.5, 11.5),
+    ("14mm", 14.0, SOCKET_HEIGHT, 19.9),
+    ("13mm", 13.0, SOCKET_HEIGHT, 16.8),
+    ("12mm", 12.0, SOCKET_HEIGHT, 16.0),
+    ("11mm", 11.0, SOCKET_HEIGHT, 15.7),
+    ("10mm", 10.0, SOCKET_HEIGHT, 13.8),
+    ("9mm", 9.0, SOCKET_HEIGHT, 13.0),
+    ("8mm", 8.0, SOCKET_HEIGHT, 11.7),
+    ("7mm", 7.0, SOCKET_HEIGHT, 11.7),
+    ("6.5mm", 6.5, SOCKET_HEIGHT, 11.6),
+    ("6mm", 6.0, SOCKET_HEIGHT, 11.5),
+    ("5.5mm", 5.5, SOCKET_HEIGHT, 11.5),
+    ("5mm", 5.0, SOCKET_HEIGHT, 11.5),
+    ("4.5mm", 4.5, SOCKET_HEIGHT, 11.5),
+    ("4mm", 4.0, SOCKET_HEIGHT, 11.5),
 ]
 
 # Smallest at the handle end.
 IMPERIAL_6PT: list[Socket] = [
-    (f, inch(f), 20.8, od)
+    (f, inch(f), SOCKET_HEIGHT, od)
     for f, od in [
         ("5/32", 11.6), ("3/16", 11.6), ("7/32", 11.6), ("1/4", 11.6),
         ("9/32", 11.7), ("5/16", 11.6), ("11/32", 13.0), ("3/8", 13.8),
@@ -44,7 +47,7 @@ IMPERIAL_6PT: list[Socket] = [
 
 # Ordered as in the layout photo: smallest at the handle end.
 IMPERIAL_12PT: list[Socket] = [
-    (f, inch(f), 20.8, od)
+    (f, inch(f), SOCKET_HEIGHT, od)
     for f, od in [("1/4", 11.6), ("5/16", 13.8), ("3/8", 15.8)]
 ]
 

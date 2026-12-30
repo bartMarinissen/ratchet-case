@@ -33,8 +33,8 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 |---|---|
 | Width | flat, 3.5 mm in the smallest pockets and 8 mm in the 15 mm one. In between it is linear in the pocket's radius |
 | Thickness | 1.4 mm at the contact and at the pocket's floor, 2.8 at the root |
-| Height | 22 mm, 7.5 of it above the floor |
-| Contact | 5.2 mm above the floor, 7.8 below the bottom's face |
+| Height | 23 mm, 8.5 of it above the floor |
+| Contact | 5.4 mm above the floor, 8.1 below the bottom's face |
 | Sticks out of the pocket's wall | 0.9 mm: 0.25 of room around the socket and 0.65 of push. In the 15 mm pocket [0.7 mm](#the-15-mm-pocket) |
 | Entry | leans at most 30° from upright, and rounds off slowly to where it sticks out most: [see below](#pushing-a-socket-in). It starts behind the pocket's wall, so a socket that is not in the middle lands on it too |
 | Gap beside it | 0.35 mm: at 0.2 they got [stuck on one printer](tests/test-2/README.md#observed) |
@@ -42,8 +42,8 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Slot, at the back | one flat, upright wall, 1.65 mm behind the pocket's wall, and at least 0.56 mm behind the finger as printed |
 | Tip | meets that wall when the finger is pushed 0.8 mm, `stop`. From there on it is a lever |
 | Fillets at the root | 0.8 mm. They fill the slot's lower end, front to back |
-| Slot's roof | 3.4 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
-| Case below the slot | 2.2 mm or more |
+| Slot's roof | 3.3 mm or more below the face at the pocket's wall, 2.75 in the 15 mm pocket. It leans 60° at most, so it prints without support |
+| Case below the slot | 2.0 mm, the least that `under` allows. So the sockets cannot stand any lower, unless the case gets higher |
 
 ## Pushing a socket in
 
@@ -69,9 +69,9 @@ This takes the finger for a spring, with friction 0.25 (assumed) and the leverag
 |---|---|---|
 | **Smallest pockets:** push | 0.65 mm | 0.9 mm |
 | Force of one finger | 1.3 N | 13 N |
-| Most strain on the stretched side | 0.37 %, at the fillet | 0.79 %, just below the contact |
-| Most strain on the pressed side, at the fillet | 0.42 % | 0.85 % |
-| Left behind the finger, below its contact | | 0.12 mm |
+| Most strain on the stretched side | 0.38 %, at the fillet | 0.78 %, just below the contact |
+| Most strain on the pressed side, at the fillet | 0.42 % | 0.84 % |
+| Left behind the finger, below its contact | | 0.11 mm |
 | **15 mm pocket:** push | 0.45 mm | 0.7 mm |
 | Force of one finger | 1.9 N | 23 N |
 | Most strain, at the fillet | 0.28 % | 0.60 % |
@@ -99,7 +99,7 @@ uv run --all-groups flexure_stress.py fillet=0.4
 
 ## The 15 mm pocket
 
-It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the case as those of the other metric sockets, 10.8 mm above their own floor, and tilted outward by 3°. Otherwise their lower part would be 0.47 mm inside the socket.
+It is deeper, with only 11.8 mm of case below it. Its fingers do not go down with its floor: they press 10.6 mm above it, 0.5 mm higher in the case than those of the other sockets, and are tilted outward by 3°. Otherwise their lower part would be 0.47 mm inside the socket.
 
 They stick out 0.7 mm instead of 0.9, `deep_out`, because in [test-7](tests/test-7/README.md) the socket still went in too stiffly. In [test-9](tests/test-9/README.md) it goes in better. That takes a third off the grip and more off the peak. Only the fingers and the front of their slots are 0.2 mm further outward. The back of the slots stays, as there is no wall to spare: so there is 0.37 mm behind the finger as printed, and the tip meets the back at 0.65 mm of push.
 
@@ -116,6 +116,8 @@ The fingers go up and down with that shoulder, `adapter_shoulder`. In [test-6](t
 ![The fingers from above](case/grid/fingers_top.png)
 
 `grid_case.py place` turns the fingers in steps of 2.5°. Every pocket has two opposed pairs, preferably evenly and on the diagonals. Slots never overlap, and keep 0.8 mm (two lines) to other voids, the hinges and the latch, and 1.2 mm to the outside.
+
+**Set by hand:** the 4 and 6 mm pockets. `place` joins their slots with those next to them, and does not see that only 48 % of a tip's wall is left then. Now just the pair that is nearest to the case's right side is turned by 5°, away from the rounded edge. Running `place` again overwrites this, and the places of the adapter's fingers too.
 
 **Joined slots.** Where two slots would have less than 0.8 mm between them, the wall between them goes, as far as it is thinner than 1.2 mm. It goes from the root up to where the slots' roofs start, and the opening has a pointed roof that prints without support. There are five, between 9, 10 and 11 mm and between 14 and 15 mm, and no cavity has more than two slots. The tip needs the slot's back: at least 59 % of its width still has it.
 
