@@ -34,14 +34,29 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | Height | 22 mm, 7.5 of it above the floor |
 | Contact | 5.2 mm above the floor, 7.8 below the bottom's face |
 | Sticks out of the pocket's wall | 0.9 mm: 0.25 of room around the socket and 0.65 of push |
-| Entry | a straight ramp of 30° from upright. It starts at the pocket's wall, so a socket that is not in the middle lands on it too |
+| Entry | leans at most 30° from upright, and rounds off slowly to where it sticks out most: [see below](#pushing-a-socket-in). It starts behind the pocket's wall, so a socket that is not in the middle lands on it too |
 | Gap beside it | 0.35 mm: at 0.2 they got [stuck on one printer](tests/test-2/README.md#observed) |
 | Slot, in front | one flat wall that leans, 0.28 mm from the finger at the pocket's floor and up to 0.8 further down |
-| Slot, at the back | one flat, upright wall, 1.65 mm behind the pocket's wall, and at least 0.57 mm behind the finger as printed |
+| Slot, at the back | one flat, upright wall, 1.65 mm behind the pocket's wall, and at least 0.56 mm behind the finger as printed |
 | Tip | meets that wall when the finger is pushed 0.8 mm, `stop`. From there on it is a lever |
 | Fillets at the root | 0.8 mm. They fill the slot's lower end, front to back |
-| Slot's roof | 4.3 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
+| Slot's roof | 3.4 mm below the face at the pocket's wall. It leans 60° at most, so it prints without support |
 | Case below the slot | 2.2 mm or more |
+
+## Pushing a socket in
+
+![Force to push a socket in](case/grid/insertion.png)
+
+While a socket's edge is on the entry, it bends the fingers and rubs. After that it only rubs. On a straight ramp the bending takes the most force right at its end, so there the resistance vanishes. The entry now rounds off slowly, so that part fades out. The tip is 1 mm higher for that.
+
+| All four fingers | Peak | Then slides at | Steepest fall |
+|---|---|---|---|
+| 15 mm, finger of test-6 | 7.2 N | 3.0 N | 10.1 N per mm |
+| 15 mm, now | 4.8 N | 3.0 N | 1.7 N per mm |
+| 4 mm, finger of test-6 | 3.3 N | 1.4 N | 4.2 N per mm |
+| 4 mm, now | 2.1 N | 1.4 N | 0.6 N per mm |
+
+This takes the finger for a spring, with friction 0.25 (assumed) and the leverage of the slope: down = sideways × (tan a + 0.25) / (1 − 0.25 tan a), with a the angle from upright. With friction of 0.15 or 0.35 the forces differ, but the fall is as gentle. The sockets have a sharp corner at their lower edge: a curve of 0.1 mm wide, 0.2 on the 15 mm one, that stops at 45°. The shape was searched for with a script that is not in the repository: least steep, the fall counting twice as much as the rise, and 15 mm for 70 %.
 
 ## Strain
 
@@ -50,12 +65,12 @@ One smooth spline, thicker towards the root so that the strain is spread over it
 | | Socket stored, 0.65 mm | Flush with the wall, 0.9 mm |
 |---|---|---|
 | Force of one finger, smallest pockets | 1.3 N | 13 N |
-| The same, 15 mm pocket | 3.0 N | 30 N |
-| Most strain on the stretched side | 0.38 %, at the fillet | 0.79 %, just below the contact |
-| Most strain on the pressed side, at the fillet | 0.42 % | 0.84 % |
-| Left behind the finger, below its contact | | 0.13 mm |
+| The same, 15 mm pocket | 2.8 N | 30 N |
+| Most strain on the stretched side | 0.37 %, at the fillet | 0.79 %, just below the contact |
+| Most strain on the pressed side, at the fillet | 0.42 % | 0.85 % |
+| Left behind the finger, below its contact | | 0.12 mm |
 
-**The tip as a lever.** Up to 0.8 mm of push it bends freely. Then the tip is held, and it is about 55 times as stiff. A socket is stored at 0.65 mm, so it does not get there unless it is pushed aside. Where the tip meets the wall decides the strain when flush:
+**The tip as a lever.** Up to 0.8 mm of push it bends freely. Then the tip is held, and it is about 60 times as stiff. A socket is stored at 0.65 mm, so it does not get there unless it is pushed aside. Where the tip meets the wall decides the strain when flush (calculated for the finger of test-6):
 
 | Tip meets the wall at | Strain, flush with the wall |
 |---|---|
@@ -98,7 +113,7 @@ It is deeper, with only 11.8 mm of case below it. Its fingers are as high in the
 
 ## Open
 
-- **The entry:** [test-6](tests/test-6/README.md) holds everything firmly, but the resistance builds up on the straight ramp and then vanishes, which feels uncomfortable. The finger needs another top.
+- **The new top of the finger** is not printed yet. In [test-6](tests/test-6/README.md) the resistance built up on a straight ramp and then vanished, which felt uncomfortable.
 - **Creep** is not known yet.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.

@@ -46,12 +46,14 @@ class Finger:
     stop: float = 0.8           # pushed out this far, the tip meets the back of the slot; from there on it is a lever
     above: float = 0.2          # from the tip up to where the slot's roof starts, at the back
     fillet: float = 0.8         # radius, where the finger meets the slot's lower end
-    # Control points of one cubic spline: up the side of the socket, over the part that sticks out, along a straight
-    # ramp of 30 degrees that starts at the pocket's wall, over the tip, and down the back.
+    # Control points of one cubic spline: up the side of the socket, over the part that sticks out, over the tip, and
+    # down the back. The part above where it sticks out most is found by calculation, so that the force to push a socket
+    # in rises and falls gently: it leans up to 30 degrees where a socket first touches it, and then rounds off slowly.
     spline: tuple[tuple[float, float], ...] = (
-        (-2.05, -14.8), (-1.459, -11.0), (-0.949, -7.0), (-0.603, -3.2), (-0.328, -0.3), (-0.514, 2.2), (-0.915, 4.9), (-0.915, 5.55),
-        (-0.61, 6.087), (-0.305, 6.624), (0.0, 7.161), (0.28, 7.661), (0.79, 7.261), (0.67, 5.861), (0.36, 4.4), (0.754, 2.0),
-        (1.059, -0.8), (1.107, -4.5), (0.975, -9.0), (0.85, -14.8))
+        (-2.05, -14.8), (-1.755, -12.899), (-1.211, -9.26), (-0.677, -4.242), (-0.292, 0.323), (-0.568, 2.146),
+        (-0.655, 3.288), (-0.837, 4.331), (-0.929, 5.349), (-0.847, 6.42), (-0.44, 7.349), (-0.043, 8.196),
+        (0.545, 8.81), (0.696, 7.172), (0.746, 6.534), (0.552, 5.32), (0.431, 4.367), (0.561, 3.304),
+        (0.687, 2.152), (0.989, 0.386), (1.129, -4.154), (0.955, -9.207), (0.9, -12.873), (0.85, -14.8))
 
     @cached_property
     def curve(self) -> np.ndarray:

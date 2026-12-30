@@ -287,8 +287,8 @@ def plain_beam() -> tuple[float, float]:
 def check(c: FlexCase, seats: dict[str, Seat], pushes: tuple[float, float]) -> tuple[list[Check], dict[str, Solved]]:
     with ThreadPoolExecutor(3) as pool:
         beam = pool.submit(plain_beam)
-        finer = {k: pool.submit(finger, c, s, 0.6) for k, s in seats.items()}
-        normal = {k: pool.submit(finger, c, s) for k, s in seats.items()}
+        finer = {k: pool.submit(finger, c, s, 0.45) for k, s in seats.items()}
+        normal = {k: pool.submit(finger, c, s, 0.8) for k, s in seats.items()}
         solved, better = {k: f.result() for k, f in normal.items()}, {k: f.result() for k, f in finer.items()}
         force, stress = beam.result()
     off = max(abs(a / b - 1) for k in seats for push in pushes for rough, fine in ((solved[k].at(push), better[k].at(push)),)
