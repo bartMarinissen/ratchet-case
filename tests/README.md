@@ -34,12 +34,11 @@ In this order, and only about this one test:
 
 ## Marking the parts
 
-When a test has several versions of a part, each gets a number, sunk into its front as dots.
+When a test has several versions of a part, each gets a number, sunk into its front.
 
-- **Binary, by height.** Every part has the same number of dots, side by side. A high dot is 1, a low dot is 0, and the left one counts most. With three dots, `low high low` is 2.
-- **Read it the way it is printed.** What is up on the bed is high. A lid prints upside down, so on both a lid and its bottom, high is towards the seam. Closed, the dots of a matching lid mirror those of the bottom, across the seam.
-- **Take numbers that are the same from left to right and from right to left.** The front of a loose lid is seen from the other side, so its order swaps. With three dots those are 0, 2, 5 and 7; with five there are eight: 0, 4, 10, 14, 17, 21, 27 and 31.
-- **In no order,** so that versions can be compared without knowing which is which. The notes say what each number is, below a warning not to read on.
+- **Number them 1, 2, 3 and so on, in binary.** Every part has the same number of marks, side by side. A high dot is 1, a low square is 0, and the left one counts most. With three marks, `low high low` is 2.
+- **Read each part the way it is printed.** Up on the bed is up, also for a lid that prints upside down.
+- **Say in the notes what each number is,** below a warning not to read on, so that versions can be compared without knowing which is which.
 
 `Coded` in `test_8.py` does this.
 

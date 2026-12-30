@@ -2,7 +2,7 @@
 
   uv run --all-groups test_8.py       build, check and export to tests/test-8/: plate.3mf, and a picture of it
 
-The parts are those of test-5, but with the numbers in binary: three dots, a high one is 1 and a low one is 0. See
+The parts are those of test-5, but with the numbers in binary: three marks, a high dot is 1 and a low square is 0. See
 tests/README.md. They are in no order, so that the pairs can be compared without knowing which is which.
 """
 from concurrent.futures import ProcessPoolExecutor
@@ -23,28 +23,30 @@ from hinge_shapes import rod, turn
 from test_5 import DOT, SPACE, SUNK, Pair, export
 
 OUT = Path(__file__).parent / "tests" / "test-8"
-BITS, APART, STEP = 3, 3.5, 1.5     # the dots: how many, how far apart, and how far a high or low one is from the middle
+BITS, APART, STEP = 3, 3.5, 1.5     # the marks: how many, how far apart, and how far a high or low one is from the middle
 
 
 @dataclass(frozen=True)
 class Coded(Pair):
     def marked(self, m: Manifold, number: int, z: float) -> Manifold:
-        """The number in binary. High is up as printed, so towards the seam on both halves: the lid prints upside down."""
-        up = -STEP if z > 0 else STEP
+        """The number in binary, as read from the front of the part the way it is printed. The lid prints upside down."""
+        way = -1 if z > 0 else 1
         for i in range(BITS):
             high = number >> (BITS - 1 - i) & 1
-            dot = Manifold.cylinder(1 + SUNK, DOT / 2, DOT / 2, 48).rotate((-90, 0, 0))
-            m -= dot.translate(((i - (BITS - 1) / 2) * APART, self.front - 1, z + (up if high else -up)))
+            mark = Manifold.cylinder(1 + SUNK, DOT / 2, DOT / 2, 48)
+            if not high:
+                mark = Manifold.cube((DOT, DOT, 1 + SUNK)).translate((-DOT / 2, -DOT / 2, 0))
+            x, up = (i - (BITS - 1) / 2) * APART, STEP if high else -STEP
+            m -= mark.rotate((-90, 0, 0)).translate((way * x, self.front - 1, z + way * up))
         return m
 
 
 BEFORE = Coded(cone_angle=87)       # pair 3 of test-5
-# These read the same from left to right and from right to left, so a lid shows the same number as its bottom.
 PAIRS: dict[int, Coded] = {
-    0: Coded(cone_angle=87, ear_room=0.15),
+    1: Coded(cone_angle=87, ear_room=0.15),
     2: Coded(cone_angle=87, edge_width=1.2, edge_depth=0.3),
-    5: BEFORE,
-    7: Coded(cone_angle=87, ear_room=0.15, cone_room=0.15),
+    3: Coded(cone_angle=87, ear_room=0.15, cone_room=0.15),
+    4: BEFORE,
 }
 
 
