@@ -479,20 +479,25 @@ def check(c: Case) -> list[Check]:
         gap, where = min((v.min_gap(labels, 3.0), k) for k, v in top.items())
         return [Check("room around the labels", gap >= c.label_gap, f"{gap:.2f} mm, {where}")]
 
-    def bears(p: np.ndarray) -> np.ndarray:
-        """Is it a cone of a hinge, or where the latch hangs? With the lid upside down, and above its round edge."""
+    def on_cones(p: np.ndarray) -> np.ndarray:
+        """Is it a cone of a hinge? With the lid upside down, and above its round edge."""
         x, y = p[:, 0], -p[:, 1]
         off = np.abs(x[:, None] - np.array(c.hinge_xs))
         cones = ((off > h.x_knuckle) & (off < h.x_end)).any(1) & (y > c.axis_y - h.radius)
-        latch = (np.abs(x) < l.width / 2) & (y < c.latch_deep)
-        return np.asarray((cones | latch) & (p[:, 2] > c.round_lid - l.lid_height))
+        return np.asarray(cones & (p[:, 2] > c.round_lid - l.lid_height))
+
+    def at_latch(p: np.ndarray) -> np.ndarray:
+        """Is it where the latch hangs? The same way up."""
+        return np.asarray((np.abs(p[:, 0]) < l.width / 2) & (-p[:, 1] < c.latch_deep) & (p[:, 2] > c.round_lid - l.lid_height))
 
     def printing() -> list[Check]:
-        """Only what snaps, bears or holds has to be exact, so only that has to stay within 45 degrees."""
+        """Only what snaps, bears or holds has to be exact, so only that has to stay within 45 degrees.
+
+        On the cones the chamfer leans most, almost 50 degrees, but only the open lid comes near it."""
         out = []
         most, upside = c.bed_overhang + 1, lid.rotate((180, 0, 0))
         for name, m, limit, where in (("bottom, upright", bottom, most, None), ("lid, upside down", upside, most, None),
-                                      ("lid where it holds hinges and latch", upside, 46, bears)):
+                                      ("cones of the hinges", upside, 50, on_cones), ("lid where the latch hangs", upside, 46, at_latch)):
             steep = overhang(m, limit, where)
             out.append(Check(f"overhang of the {name}", None if steep > 0.5 else True, f"{steep:.1f} mm2 leans more than {limit} deg"))
         return out

@@ -30,13 +30,14 @@ The case gets a snap-in lid hinge of two printed parts, with no pins or screws. 
 | Both snaps start | 3.2 mm before home, 80% of the radius. In the printed ones the flats started at 3.3 mm and the points at 2.0 |
 | Radial clearance | 0.25 mm |
 | Side clearance | 0.125 mm |
-| Cones | 88° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
+| Cones | 87° in a 90° hollow, no clearance; flats at full width, 2.9 mm |
+| Chamfer on the cones | on the edge that hangs lowest in the print: 1.2 mm wide and 0.3 mm deep at the ear, nothing at the point. [Why](HINGE_DRAG.md) |
 | Opening angle | 105° |
 | Rear bevels | even, 52.5° on lid and bottom |
 | Slot angle | 15° forward |
 | Slot width | 2.9 to 3.0 mm: 44° of the ear's outside, 59° of the edge of the hollow |
 | Insertion angle | 30° |
-| Overhang | at most 45° on everything that snaps, bears or holds (46° on the round of the 88° cones); bottom printed upright, lid upside down |
+| Overhang | at most 45° on everything that snaps, bears or holds (46.5° on the round of the 87° cones, and almost 50° on their chamfer); bottom printed upright, lid upside down |
 
 ## Break test: the slot moved forward
 
@@ -418,7 +419,7 @@ About the test pieces:
 ## Next
 
 1. Done: [the test print](tests/test-1/README.md) with these hinges, the latch and the spring fingers in one small case. It works well.
-2. Done: [test-2](tests/test-2/README.md), with 0.3 mm of snap at the flats instead of 0.2, and [test-3](tests/test-3/README.md), with cones of 88°. In test-3 the hinge turns more easily, but drags when the lid is far open. [test-5](tests/test-5/README.md) compared fourteen versions: smaller cones turn better, but all are still too stiff when far open. What to do about that is still open: [suspected causes](HINGE_DRAG.md).
+2. Done: [test-2](tests/test-2/README.md), with 0.3 mm of snap at the flats instead of 0.2, and [test-3](tests/test-3/README.md), with cones of 88°. In test-3 the hinge turns more easily, but drags when the lid is far open. [test-5](tests/test-5/README.md) compared fourteen versions: smaller cones turn better, but all are still too stiff when far open. Why, and ideas against it: [HINGE_DRAG.md](HINGE_DRAG.md). [test-8](tests/test-8/README.md) tried three of those. **Chosen: cones of 87° with a chamfer.** All cases have it now. It is clearly lighter past 30°, and still a bit tight from closed to there.
 3. Done: [test-4](tests/test-4/README.md), one closed hinge pulled straight up, in PLA. Two flats and one flat held about the same. In PETG it is still to be done.
 4. Then print the whole case: three of these hinges and one latch. The 2 × 6 case from `case/grid/` ([GRID_LAYOUT.md](GRID_LAYOUT.md#the-case-in-3d)) has the printed latch and the spring fingers, but its bottom and lid will still change after that test. The larger one from `case/full/` ([README](README.md#the-whole-case)) still has the older one: test that first, with the three pieces in `case/latch_catch/`.
 

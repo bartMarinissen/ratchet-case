@@ -132,7 +132,7 @@ The fingers go up and down with that shoulder, `adapter_shoulder`. In [test-6](t
 
 - **The adapter's pocket** is not printed yet with this height and these fingers.
 - **Creep** is not known yet.
-- **Between 4 and 15 mm** the new top of the finger is not tried. The pockets for 5 to 14 mm in test-6 have the same widths, with the old top.
+- **The new top** was only tried on the 4 and the 15 mm socket. Test-6 also had 4.5 to 8 mm and the three 12-points, with the old top and the same widths. The pockets for 9 to 14 mm and the imperial 6-points were never printed with fingers like these.
 
 Solved: the pockets had a hexagonal plug on their floor, and the fingers grip a socket before it reaches that. So [one that was not in line with it](tests/test-1/README.md#found-the-socket-has-to-line-up-with-the-plug) felt as if it was all the way in. The plugs are gone.
 

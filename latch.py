@@ -49,7 +49,8 @@ class Latch:
     lid_height: float = 12          # outside, above the parting plane
     axis_height: float = 4.25       # above the parting plane
     side_wall: float = 6            # test pair: lid beside the recess
-    snap: Hinge = Hinge(slot_lean=0, insertion_angle=0)     # both upright: the latch is turned instead
+    # Both upright: the latch is turned instead. The cones are as printed: those of the hinges have changed since.
+    snap: Hinge = Hinge(slot_lean=0, insertion_angle=0, cone_angle=88, edge_width=0, edge_depth=0)
 
     def __post_init__(self) -> None:
         if not -90 <= self.insertion_angle <= self.swing:

@@ -53,7 +53,8 @@ class FlexLatch(Latch):
     dip: float = 1.2                # depth of the dip in the ear
     dip_gap: float = 0.3            # room around the flange in its dip; a flexing ear tilts
     flats_gap: float = 0.9          # slot wider than the flats, both sides together; a flexing ear tilts
-    snap: Hinge = Hinge(slot_lean=0, insertion_angle=0, flats_overlap=0, cone_angle=89)     # as printed: the hinges are at 88
+    # The cones are as printed: those of the hinges have changed since.
+    snap: Hinge = Hinge(slot_lean=0, insertion_angle=0, flats_overlap=0, cone_angle=89, edge_width=0, edge_depth=0)
 
     # ------------------------------------------------ sizes that follow
     @property

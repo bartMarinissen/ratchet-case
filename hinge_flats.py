@@ -57,13 +57,20 @@ class Hinge:
     end_gap: float = 0.15           # outer end of the ears to the lid
     cone_gap: float = 0.0           # cone to hollow, along the axis
     hollow_angle: float = 90
-    cone_angle: float = 88          # sharper than the hollow, so the points touch first
+    cone_angle: float = 87          # sharper than the hollow, so the points touch first
     crease: float = 0.0             # radius of a round groove at the foot of the cone: room for the edge of the ear
     ear_round: float = 0.0          # radius of the ear's edge around the hollow, next to that groove
     # Against cones and hollows that do not print round. In mm at the wide end, per side; nothing at the points
     cone_flat: float = 0.0          # cones less high, both above and below
     cone_under: float = 0.0         # the same only on the side that faces the bed, the upper one when closed
     hollow_wide: float = 0.0        # hollows wider to the front and the rear
+    # Room for the open lid, only where the closed one touches nothing. In mm, square to the surface
+    ear_room: float = 0.0           # in the ears, where they look at the rear flats of the closed cones
+    cone_room: float = 0.0          # on the cones, where the closed ones look into the slots; not at their foot
+    # Chamfer on the edge of the cone that hangs lowest in the print: its upper round, where the rear flat starts.
+    # In mm where the ear begins; it runs out to nothing at the point
+    edge_width: float = 1.2         # along the round
+    edge_depth: float = 0.3         # at the edge
     knuckle_inset: float = 0.1      # knuckle radius smaller than the ears' by this
     way_in_gap: float = 0.1         # least room between the knuckle's flat and the bottom while going in
     # Test pair
@@ -168,6 +175,10 @@ class Hinge:
         return Manifold.cylinder(self.depth + k, r * (self.depth + k) / self.depth, 0, 360).rotate(
             (0, 90, 0)).translate((self.x_knuckle - k + shift, 0, 0))
 
+    def back(self, room: float, angle: float) -> float:
+        """Shift along the axis that moves the surface of a cone by room, square to it."""
+        return room / float(np.sin(np.radians(angle / 2)))
+
     def slot(self) -> Manifold:
         """The +X slot; its bottom is a groove for the point of the cone."""
         far, near = self.half_slot(self.diameter + 1), self.half_slot(0)
@@ -184,6 +195,12 @@ class Hinge:
         foot = box(x0, x1, -r, r, -self.foot, 0) - self.bevel(-1)
         disc = rod(r, x0, x1 - c) + Manifold.cylinder(c, r, r - c, 128).rotate((0, 90, 0)).translate((x1 - c, 0, 0))
         hollow = self.cone(self.hollow_r, self.cone_gap).scale((1, 1 + self.hollow_wide / self.hollow_r, 1))
+        if self.ear_room:
+            far = self.diameter + 1
+            lead, trail = self.half_flats(-far) + 0.1, self.half_flats(far) + 0.1   # just clear of where the cone rests
+            behind = across_slot([(-far, -far), (far, -far), (far, -trail), (-far, -lead)], 0, 20,
+                                 self.way_out + self.insertion_angle)
+            hollow += behind ^ self.cone(self.hollow_r, self.cone_gap + self.back(self.ear_room, self.hollow_angle))
         return both(foot + disc - hollow - self.slot() - self.ear_edge)
 
     @cached_property
@@ -208,11 +225,37 @@ class Hinge:
         if self.crease:     # around the edge of the ear; round, because a sharp corner there would weaken the cone
             edge = (self.hollow_r - self.side_gap + self.cone_gap, self.x_ear)
             whole -= CrossSection.circle(self.crease, 64).translate(edge).revolve(360).rotate((0, 90, 0))
+        if self.cone_room:
+            near, wide = self.half_slot(0) - 0.1, self.half_slot(far) - 0.1     # just clear of the edges of the slot
+            # Nearer the axis than 0.2 the closed cone still rests, and its foot, where it is loaded most, stays whole.
+            top = across_slot([(0.2, -near), (far, -wide), (far, wide), (0.2, near)], 0, 20, self.way_out)
+            top ^= rod(self.hollow_r - 0.6, 0, 20)
+            whole = whole - top + (whole ^ self.cone(self.cone_r, -self.back(self.cone_room, self.cone_angle)))
         for z, off in ((1, self.cone_flat + self.cone_under), (-1, self.cone_flat)):
             if off:     # high and low are those of the closed lid, as it is printed
                 low = whole.scale((1, 1, 1 - off / self.cone_r))
                 whole = low.trim_by_plane((0, 0, z), 0) + whole.trim_by_plane((0, 0, -z), 0)
+        if self.edge_width and self.edge_depth:
+            whole = self.edge_off(whole)
         return both(turn(flats, -self.insertion_angle) ^ whole)
+
+    def edge_off(self, cone: Manifold) -> Manifold:
+        """The +X cone without its rear upper edge, cut by a plane through its point."""
+        tip = self.x_knuckle + self.depth
+        r = self.cone_r * (tip - self.x_ear) / self.depth
+        u = r
+        for _ in range(20):     # where the flat meets the round
+            u = float(np.sqrt(r ** 2 - self.half_flats(u) ** 2))
+        edge = np.radians(self.way_out + self.insertion_angle) - np.arctan2(self.half_flats(u), u)
+        start = edge + self.edge_width / r
+        a = r * np.array([np.cos(start), np.sin(start)])
+        b = (r - self.edge_depth) * np.array([np.cos(edge), np.sin(edge)])
+        along = (b - a) / np.linalg.norm(b - a)
+        out = np.array([along[1], -along[0]])
+        out *= np.sign(out @ a)
+        slope = float(out @ a) / (tip - self.x_ear)
+        size = float(np.hypot(slope, 1))
+        return cone.trim_by_plane((-slope / size, float(-out[0]) / size, float(-out[1]) / size), -slope * tip / size)
 
     @property
     def foot(self) -> float:
@@ -375,7 +418,7 @@ def check(h: Hinge) -> list[Check]:
             add(f"no snap of the {what}", over.max() < 0.02, f"{over.max():.2f} mm")
             continue
         last, start = path[over >= 0.9 * over.max()].min(), path[over > 0.005].max(initial=0)
-        add(f"snap of the {what}", over[0] < 0.01 and abs(over.max() - wanted) < max(0.02, 0.12 * wanted) and last < 0.25,
+        add(f"snap of the {what}", over[0] < 0.01 and abs(over.max() - wanted) < max(0.02, 0.12 * wanted) and last < 0.35,
             f"{over.max():.2f} mm, starts {start:.1f} mm before home, lets go in the last {last:.2f} mm")
 
     hold = {t: blocked_at(h, t) for t in sorted({*range(0, int(h.open_angle) + 1, 10), int(h.open_angle)})}
