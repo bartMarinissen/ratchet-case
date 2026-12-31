@@ -175,13 +175,14 @@ Printed in Bambu Lab's PLA Basic, beige, on smooth PEI; no results here yet. The
 | `labels_right.svg` | 205 mm to the right, 5 mm in front of the case | 8 to 4 mm, 12-points, 1/2 to 9/16, adapter, extender |
 | `labels_back_left.svg` | 84 mm to the right, 60 mm behind the front | 5/32 to 15/32, driver disk |
 
-Each file is a page as large as the field, with the lens over its middle, and has three layers:
+Each file is a page as large as the field, with the lens over its middle, and has four layers:
 
 - **Black, `labels`:** the flags, to be darkened.
 - **Blue, `letters`:** the text in them and the opening of the pictograms. Leave it out and they stay bare plastic. Or whiten them, with settings of their own: some plastics turn white before they turn dark. Never with the settings of the flags, or the text is gone. The two layers touch and do not overlap. White on beige is little: at best 1.2 times the contrast of bare letters.
-- **Red, `outline`:** only there to line things up, do not engrave it: the frame of the field, the outside of the case and the pockets.
+- **Red, `guides`:** to line things up, do not engrave it. A ring of 1 mm wide around each pocket that gets a label there, 0.3 mm from its edge. When all is in line, there is an even 0.3 mm of light around every pocket. The rings are on the face, not in the pockets, whose floor is too deep to show them in the right place. All are whole but two: that of 1/2 is cut off by the end of the field, that of 9/16 by a hinge.
+- **Green, `outline`:** thin lines for the frame of the field and the outside of the case, not to engrave either.
 
-In each place at least one corner of the case is in the field. `labels.svg` has all labels on one page as large as the case.
+`labels.svg` has all labels on one page as large as the case.
 
 Focus on the bottom's face. The ears of the hinges stand 4 mm above it.
 
@@ -202,7 +203,14 @@ Focus on the bottom's face. The ears of the hinges stand 4 mm above it.
 | `lid_art_left.svg` | 80 mm to the right, 41.75 mm behind the front | 15 to 9 mm, 5/32 to 1/2, driver disk, the ratchet's shaft |
 | `lid_art_right.svg` | 171.5 mm to the right, 41.75 mm behind the front | 8 to 4 mm, 12-points, 17/32, 9/16, adapter, extender, the ratchet's head |
 
-The files have the same three layers as [those of the labels](#the-labels). `letters` only has the text in the flags; the openings of the sockets stay bare. Two corners of the lid are in the field in both places, with 5 mm to spare. The hinges are at the top of the page. `lid_art.svg` has everything on one page as large as the lid.
+The files have the same four layers as [those of the labels](#the-labels). `letters` only has the text in the flags; the openings of the sockets stay bare. The hinges are at the top of the page.
+
+The guides are 1 mm wide too, with 0.3 mm of light when all is in line. **Engrave the left part first:**
+
+1. **Left:** the guide follows the edge of the lid's flat top, in both corners and along the front and the back. A printed edge can be 0.1 or 0.2 mm further out than drawn, so look for the same gap at the front, the back and the left.
+2. **Right:** the guide follows the inside of the ratchet's handle, engraved by then, over 64 mm, and the two corners of the flat top. If they do not agree, go by the handle: there the two parts meet.
+
+`lid_art.svg` has everything on one page as large as the lid.
 
 ## Tried and dropped
 

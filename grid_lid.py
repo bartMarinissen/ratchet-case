@@ -42,7 +42,9 @@ class Art:
     edge: float = 1.0           # room to where the lid's edges start to round, at least
     least: float = 0.5          # bare plastic between any two things
     letters: float = 0.2        # the same between the letters of dark words: closer than that they could melt together
-    # Only the ratchet is longer than the laser's field. Everything else is engraved whole, from the nearest of these two.
+    corner_guide: float = 20.0  # how far the guides in the corners go along the edges
+    # Only the ratchet is longer than the laser's field. Everything else is engraved whole, from the nearest of these two. In this
+    # order: the second is lined up with what the first has engraved.
     lenses: tuple[Lens, ...] = (Lens("left", 80, 41.75), Lens("right", 171.5, 41.75))
 
 
@@ -133,12 +135,24 @@ def draw(a: Art, things: Sequence[Thing], top: Any) -> list[Mark]:
 # ---------------------------------------------------------------- the laser
 def places(a: Art, ms: Sequence[Mark]) -> dict[Lens, list[Mark]]:
     """Each thing at the nearest place that has all of it in the field."""
-    h, out = a.labels.field / 2 - a.labels.margin, {lens: list[Mark]() for lens in a.lenses}
+    out = {lens: list[Mark]() for lens in a.lenses}
     for m in ms:
-        whole = [lens for lens in a.lenses if box(lens.x - h, lens.y - h, lens.x + h, lens.y + h).covers(m.burn)]
+        whole = [lens for lens in a.lenses if grid_labels.field(a.labels, lens).covers(m.burn)]
         if whole:
             out[min(whole, key=lambda lens: abs(m.burn.centroid.x - lens.x))].append(m)
     return out
+
+
+def guides(a: Art, lens: Lens, ms: Sequence[Mark], top: Any) -> Any:
+    """The first place goes by all of the edge of the lid's flat top that is in the field. The second goes by its corners, and by
+    the inside of the ratchet's handle, engraved by then: that is where the two have to fit."""
+    out = grid_labels.inside(a.labels, top)
+    if lens != a.lenses[0]:
+        (x0, y0, x1, y1), c = top.bounds, a.corner_guide
+        handle, = [m.dark for m in ms if m.name == "ratchet's shaft"]
+        out = out.intersection(unary_union([Point(x, y).buffer(c, cap_style="square") for x in (x0, x1) for y in (y0, y1)]))
+        out = out.union(grid_labels.inside(a.labels, Polygon(handle.interiors[0])))
+    return out.intersection(grid_labels.field(a.labels, lens))
 
 
 def check(a: Art, ms: Sequence[Mark], top: Any) -> list[Check]:
@@ -160,9 +174,10 @@ def check(a: Art, ms: Sequence[Mark], top: Any) -> list[Check]:
 
 
 # ---------------------------------------------------------------- output
-def write(a: Art, ms: Sequence[Mark], case: Any, folder: Path) -> None:
-    """As grid_labels.write, but the red layer only has the lid's outside and the frame of the field."""
-    grid_labels.page(folder / "lid_art.svg", ms, [], case, case.bounds, frame=False)
+def write(a: Art, ms: Sequence[Mark], case: Any, top: Any, folder: Path) -> None:
+    """As grid_labels.write, but with other guides."""
+    grid_labels.page(folder / "lid_art.svg", ms, grid_labels.inside(a.labels, top), case, case.bounds, frame=False)
     h = a.labels.field / 2
     for lens, some in places(a, ms).items():
-        grid_labels.page(folder / f"lid_art_{lens.name}.svg", some, [], case, (lens.x - h, lens.y - h, lens.x + h, lens.y + h), frame=True)
+        grid_labels.page(folder / f"lid_art_{lens.name}.svg", some, guides(a, lens, ms, top), case,
+                         (lens.x - h, lens.y - h, lens.x + h, lens.y + h), frame=True)

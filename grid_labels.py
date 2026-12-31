@@ -54,6 +54,8 @@ class Labels:
     icon_gap: float = 0.55      # from it to the flag
     overrun: float = 0.3        # flags go this far over the pocket's edge, so that none falls short of it
     least: float = 0.5          # room around flags, to anything but their own pocket
+    guide: float = 1.0          # width of the guides, to line things up with
+    guide_gap: float = 0.3      # bare plastic between a guide and the edge it follows, when all is in line
     # The laser. Its beam leans away from the middle of the lens, so what goes over an edge falls to the pocket's floor if the
     # flag is on the side of the pocket that faces the lens. In each place a corner of the case is in the field, to line it up.
     field: float = 170.0
@@ -150,8 +152,7 @@ def marks(l: Labels, things: Sequence[Thing]) -> list[Mark]:
 # ---------------------------------------------------------------- the laser
 def on_wall(l: Labels, m: Mark, lens: Lens) -> float:
     """How much of what the face gets lands on the pocket's wall below the flag, at most. Infinite if it is out of the field."""
-    h = l.field / 2 - l.margin
-    if not box(lens.x - h, lens.y - h, lens.x + h, lens.y + h).covers(m.burn):
+    if not field(l, lens).covers(m.burn):
         return float("inf")
     edge = np.array(shapely.segmentize(orient(m.pocket), 0.3).exterior.coords)
     at, along = (edge[1:] + edge[:-1]) / 2, np.diff(edge, axis=0)
@@ -169,17 +170,43 @@ def places(l: Labels, ms: Sequence[Mark]) -> dict[Lens, list[Mark]]:
     return out
 
 
-def check(l: Labels, ms: Sequence[Mark], face: Any, hinges: Any) -> list[Check]:
-    """face: the bottom's face without its cutouts, but with the pockets still filled."""
+def field(l: Labels, lens: Lens) -> Any:
+    h = l.field / 2 - l.margin
+    return box(lens.x - h, lens.y - h, lens.x + h, lens.y + h)
+
+
+def inside(l: Labels, shape: Any) -> Any:
+    """A guide along its edge."""
+    return shape.buffer(-l.guide_gap, 48).difference(shape.buffer(-l.guide_gap - l.guide, 48))
+
+
+def ring(l: Labels, m: Mark) -> Any:
+    """A guide around its pocket, on the face: the floor of the pocket is too deep to see it in the right place."""
+    return m.pocket.buffer(l.guide_gap + l.guide, 48).difference(m.pocket.buffer(l.guide_gap, 48))
+
+
+def guides(l: Labels, some: Sequence[Mark], holed: Any) -> Any:
+    """Around the pockets of these labels, as far as that fits. holed: the bottom's face as it is, with all holes. Rings that
+    touch are one shape, as software may leave out what two shapes have in common."""
+    return unary_union([ring(l, m) for m in some]).intersection(holed.buffer(-l.guide_gap, 48)).buffer(-0.1).buffer(0.1)
+
+
+def check(l: Labels, ms: Sequence[Mark], face: Any, hinges: Any, holed: Any) -> list[Check]:
+    """face: the bottom's face without its cutouts, but with the pockets still filled. holed: with all holes."""
     away = box(*face.bounds).buffer(9).difference(face).union(hinges)
     room = [(float(m.dark.distance(away)), f"{m.name} to the edge or a cutout") for m in ms]
     room += [(float(m.dark.distance(o.pocket)), f"{m.name} to {o.name}") for m in ms for o in ms if o is not m]
     room += [(float(m.dark.distance(o.dark)), f"{m.name} to the label of {o.name}") for i, m in enumerate(ms) for o in ms[i + 1:]]
     dose = [(on_wall(l, m, lens), m.name) for lens, some in places(l, ms).items() for m in some]
     (gap, where), (most, name) = min(room), max(dose)
+    around = {lens.name: [(float(guides(l, [m], holed).intersection(field(l, lens)).area / ring(l, m).area), m.name) for m in some]
+              for lens, some in places(l, ms).items()}
+    (part, short), whole = min(p for some in around.values() for p in some), {n: sum(p > 0.95 for p, _ in some) for n, some in around.items()}
     return [Check("room around the labels", gap >= l.least, f"{gap:.2f} mm, {where}"),
             Check("engraving beside the edges misses the pockets' walls", most <= l.wall_dose,
-                  f"{100 * most:.0f}% of the dose at most, {name}; none at {sum(d < 0.005 for d, _ in dose)} of {len(dose)} labels")]
+                  f"{100 * most:.0f}% of the dose at most, {name}; none at {sum(d < 0.005 for d, _ in dose)} of {len(dose)} labels"),
+            Check("guides around the pockets, at least five whole ones per place", min(whole.values()) >= 5 and part > 0.25,
+                  ", ".join(f"{k} of {len(around[n])} {n}" for n, k in whole.items()) + f"; the least is {100 * part:.0f}%, {short}")]
 
 
 # ---------------------------------------------------------------- output
@@ -189,20 +216,22 @@ def loops(shape: Any) -> list[np.ndarray]:
     return [np.array(r.coords)[:-1] for p in polygons for r in (p.exterior, *p.interiors)]
 
 
-def write(l: Labels, ms: Sequence[Mark], case: Any, folder: Path) -> None:
+def write(l: Labels, ms: Sequence[Mark], case: Any, holed: Any, folder: Path) -> None:
     """Filled outlines in mm, seen from above. labels.svg has all of them on a page as large as the case. The others are one per
     place of the lens: a page as large as its field, with the lens over the middle.
 
-    Three layers, each with its own colour. Black: the flags. Blue: the letters in them, which can be left out, or whitened with
-    other settings. Red: the frame of that page and the outlines of case and pockets, to line things up, not to engrave."""
+    Four layers, each with its own colour. Black: the flags. Blue: the letters in them, which can be left out, or whitened with
+    other settings. The other two are not to be engraved. Red: the guides, to line things up. Green: thin lines for the field of
+    the laser and the outside of the case."""
     x0, y0, x1, y1 = case.bounds
-    page(folder / "labels.svg", ms, ms, case, (x0, y0, x1, y1), frame=False)
+    page(folder / "labels.svg", ms, guides(l, ms, holed), case, (x0, y0, x1, y1), frame=False)
     for lens, some in places(l, ms).items():
         h = l.field / 2
-        page(folder / f"labels_{lens.name}.svg", some, ms, case, (lens.x - h, lens.y - h, lens.x + h, lens.y + h), frame=True)
+        page(folder / f"labels_{lens.name}.svg", some, guides(l, some, holed).intersection(field(l, lens)), case,
+             (lens.x - h, lens.y - h, lens.x + h, lens.y + h), frame=True)
 
 
-def page(path: Path, some: Sequence[Mark], every: Sequence[Mark], case: Any, view: tuple[float, float, float, float], frame: bool) -> None:
+def page(path: Path, some: Sequence[Mark], guide: Any, case: Any, view: tuple[float, float, float, float], frame: bool) -> None:
     x0, y0, x1, y1 = view
     w, h, layer = f"{x1 - x0:g}", f"{y1 - y0:g}", 'inkscape:groupmode="layer" inkscape:label'
 
@@ -213,16 +242,19 @@ def page(path: Path, some: Sequence[Mark], every: Sequence[Mark], case: Any, vie
         """Its outline, as far as it is on the page."""
         lines = shapely.line_merge(shape.boundary.intersection(box(*view)))
         return " ".join(d(np.array(g.coords), "") for g in getattr(lines, "geoms", [lines]) if g.geom_type in ("LineString", "LinearRing") and not g.is_empty)
+
     def filled(name: str, color: str, shapes: Sequence[tuple[str, Any]]) -> list[str]:
         paths = [f'    <path d="{" ".join(d(p) for p in loops(s))}"><title>{escape(text)}</title></path>' for text, s in shapes]
-        return [f'  <g id="{name}" {layer}="{name}" fill="{color}" fill-rule="evenodd" stroke="none">', *paths, "  </g>"]
-    guides = [f'    <rect width="{w}" height="{h}"/>'] if frame else []
-    guides += [f'    <path d="{line}"/>' for line in (seen(case), *(seen(m.pocket) for m in every)) if line]
+        note = f"{name}, not to engrave" if name == "guides" else name
+        return [f'  <g id="{name}" {layer}="{note}" fill="{color}" fill-rule="evenodd" stroke="none">', *paths, "  </g>"]
+    thin = [f'    <rect width="{w}" height="{h}"/>'] if frame else []
+    thin += [f'    <path d="{line}"/>' for line in (seen(case),) if line]
     path.write_text("\n".join([
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
         f'width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}">',
         *filled("labels", "#000000", [(m.text, m.burn) for m in some]), *filled("letters", "#0000ff", [(m.text, m.letters) for m in some]),
-        f'  <g id="outline" {layer}="outlines, not to engrave" fill="none" stroke="#ff0000" stroke-width="0.1">', *guides, "  </g>", "</svg>", ""]))
+        *filled("guides", "#ff0000", [("guide", g) for g in getattr(guide, "geoms", [guide])]),
+        f'  <g id="outline" {layer}="field and outside, not to engrave" fill="none" stroke="#00a000" stroke-width="0.1">', *thin, "  </g>", "</svg>", ""]))
 
 
 def picture(ms: Sequence[Mark], case: Any, face: Any, pockets: Any, path: Path, rim: str = "#ffffff") -> None:
