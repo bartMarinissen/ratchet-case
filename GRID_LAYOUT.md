@@ -179,7 +179,7 @@ Each file is a page as large as the field, with the lens over its middle, and ha
 
 - **Black, `labels`:** the flags, to be darkened.
 - **Blue, `letters`:** the text in them and the opening of the pictograms. Leave it out and they stay bare plastic. Or whiten them, with settings of their own: some plastics turn white before they turn dark. Never with the settings of the flags, or the text is gone. The two layers touch and do not overlap. White on beige is little: at best 1.2 times the contrast of bare letters.
-- **Red, `guides`:** to line things up, do not engrave it. A ring of 1 mm wide around each pocket that gets a label there, 0.3 mm from its edge. When all is in line, there is an even 0.3 mm of light around every pocket. The rings are on the face, not in the pockets, whose floor is too deep to show them in the right place. All are whole but two: that of 1/2 is cut off by the end of the field, that of 9/16 by a hinge.
+- **Red, `guides`:** to line things up, do not engrave it. A ring of 1 mm wide inside each pocket that gets a label there, 0.3 mm from its edge. When all is in line, there is an even 0.3 mm around every ring. All are whole but that of 1/2, cut off by the end of the field. They are where they belong at the height of the face, as on a picture in the laser's software. Light that the laser shines into a pocket lands on its floor, 13.5 mm lower, and is off there, away from the middle of the lens: 4 to 6 mm in the furthest pockets. Then only look at where it crosses the edge.
 - **Green, `outline`:** thin lines for the frame of the field and the outside of the case, not to engrave either.
 
 `labels.svg` has all labels on one page as large as the case.

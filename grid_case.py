@@ -172,14 +172,9 @@ class GridCase(flexure.FlexCase):
         """Of the bottom, with only the pockets filled."""
         return self.flat(self.fitted[0], -0.01).difference(self.flat(self.finger_cut, -0.01))
 
-    @cached_property
-    def holed(self) -> Any:
-        """The bottom's face as it is, with all holes."""
-        return self.flat(self.bottom, -0.01)
-
     def check_labels(self) -> list[Check]:
         hinges = unary_union([t.void for t in self.drawn.hardware if t.name == "hinge"])
-        return grid_labels.check(self.engraving, self.marks, self.face, hinges, self.holed)
+        return grid_labels.check(self.engraving, self.marks, self.face, hinges)
 
     @cached_property
     def lid_top(self) -> Any:
@@ -192,7 +187,7 @@ class GridCase(flexure.FlexCase):
 
     def write_labels(self, out: Path) -> None:
         """What is engraved, on the bottom's face and on the lid."""
-        grid_labels.write(self.engraving, self.marks, self.flat(self.blocks[0], -9), self.holed, out)
+        grid_labels.write(self.engraving, self.marks, self.flat(self.blocks[0], -9), out)
         grid_lid.write(self.lid_art, self.lid_marks, self.flat(self.blocks[1], 5), self.lid_top, out)
 
     # ------------------------------------------------ air between the halves

@@ -180,33 +180,27 @@ def inside(l: Labels, shape: Any) -> Any:
     return shape.buffer(-l.guide_gap, 48).difference(shape.buffer(-l.guide_gap - l.guide, 48))
 
 
-def ring(l: Labels, m: Mark) -> Any:
-    """A guide around its pocket, on the face: the floor of the pocket is too deep to see it in the right place."""
-    return m.pocket.buffer(l.guide_gap + l.guide, 48).difference(m.pocket.buffer(l.guide_gap, 48))
+def guides(l: Labels, some: Sequence[Mark]) -> Any:
+    """Inside the pockets of these labels, along their edges."""
+    return unary_union([inside(l, m.pocket) for m in some])
 
 
-def guides(l: Labels, some: Sequence[Mark], holed: Any) -> Any:
-    """Around the pockets of these labels, as far as that fits. holed: the bottom's face as it is, with all holes. Rings that
-    touch are one shape, as software may leave out what two shapes have in common."""
-    return unary_union([ring(l, m) for m in some]).intersection(holed.buffer(-l.guide_gap, 48)).buffer(-0.1).buffer(0.1)
-
-
-def check(l: Labels, ms: Sequence[Mark], face: Any, hinges: Any, holed: Any) -> list[Check]:
-    """face: the bottom's face without its cutouts, but with the pockets still filled. holed: with all holes."""
+def check(l: Labels, ms: Sequence[Mark], face: Any, hinges: Any) -> list[Check]:
+    """face: the bottom's face without its cutouts, but with the pockets still filled."""
     away = box(*face.bounds).buffer(9).difference(face).union(hinges)
     room = [(float(m.dark.distance(away)), f"{m.name} to the edge or a cutout") for m in ms]
     room += [(float(m.dark.distance(o.pocket)), f"{m.name} to {o.name}") for m in ms for o in ms if o is not m]
     room += [(float(m.dark.distance(o.dark)), f"{m.name} to the label of {o.name}") for i, m in enumerate(ms) for o in ms[i + 1:]]
     dose = [(on_wall(l, m, lens), m.name) for lens, some in places(l, ms).items() for m in some]
     (gap, where), (most, name) = min(room), max(dose)
-    around = {lens.name: [(float(guides(l, [m], holed).intersection(field(l, lens)).area / ring(l, m).area), m.name) for m in some]
-              for lens, some in places(l, ms).items()}
-    (part, short), whole = min(p for some in around.values() for p in some), {n: sum(p > 0.95 for p, _ in some) for n, some in around.items()}
+    seen = {lens.name: [(float(guides(l, [m]).intersection(field(l, lens)).area / guides(l, [m]).area), m.name) for m in some]
+            for lens, some in places(l, ms).items()}
+    (part, short), whole = min(p for some in seen.values() for p in some), {n: sum(p > 0.99 for p, _ in some) for n, some in seen.items()}
     return [Check("room around the labels", gap >= l.least, f"{gap:.2f} mm, {where}"),
             Check("engraving beside the edges misses the pockets' walls", most <= l.wall_dose,
                   f"{100 * most:.0f}% of the dose at most, {name}; none at {sum(d < 0.005 for d, _ in dose)} of {len(dose)} labels"),
-            Check("guides around the pockets, at least five whole ones per place", min(whole.values()) >= 5 and part > 0.25,
-                  ", ".join(f"{k} of {len(around[n])} {n}" for n, k in whole.items()) + f"; the least is {100 * part:.0f}%, {short}")]
+            Check("guides in the pockets, at least five whole ones per place", min(whole.values()) >= 5 and part > 0.25,
+                  ", ".join(f"{k} of {len(seen[n])} {n}" for n, k in whole.items()) + f"; the least is {100 * part:.0f}%, {short}")]
 
 
 # ---------------------------------------------------------------- output
@@ -216,7 +210,7 @@ def loops(shape: Any) -> list[np.ndarray]:
     return [np.array(r.coords)[:-1] for p in polygons for r in (p.exterior, *p.interiors)]
 
 
-def write(l: Labels, ms: Sequence[Mark], case: Any, holed: Any, folder: Path) -> None:
+def write(l: Labels, ms: Sequence[Mark], case: Any, folder: Path) -> None:
     """Filled outlines in mm, seen from above. labels.svg has all of them on a page as large as the case. The others are one per
     place of the lens: a page as large as its field, with the lens over the middle.
 
@@ -224,10 +218,10 @@ def write(l: Labels, ms: Sequence[Mark], case: Any, holed: Any, folder: Path) ->
     other settings. The other two are not to be engraved. Red: the guides, to line things up. Green: thin lines for the field of
     the laser and the outside of the case."""
     x0, y0, x1, y1 = case.bounds
-    page(folder / "labels.svg", ms, guides(l, ms, holed), case, (x0, y0, x1, y1), frame=False)
+    page(folder / "labels.svg", ms, guides(l, ms), case, (x0, y0, x1, y1), frame=False)
     for lens, some in places(l, ms).items():
         h = l.field / 2
-        page(folder / f"labels_{lens.name}.svg", some, guides(l, some, holed).intersection(field(l, lens)), case,
+        page(folder / f"labels_{lens.name}.svg", some, guides(l, some).intersection(field(l, lens)), case,
              (lens.x - h, lens.y - h, lens.x + h, lens.y + h), frame=True)
 
 
