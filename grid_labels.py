@@ -225,15 +225,17 @@ def page(path: Path, some: Sequence[Mark], every: Sequence[Mark], case: Any, vie
         f'  <g id="outline" {layer}="outlines, not to engrave" fill="none" stroke="#ff0000" stroke-width="0.1">', *guides, "  </g>", "</svg>", ""]))
 
 
-def picture(ms: Sequence[Mark], case: Any, face: Any, pockets: Any, path: Path) -> None:
+def picture(ms: Sequence[Mark], case: Any, face: Any, pockets: Any, path: Path, rim: str = "#ffffff") -> None:
     """Only the face, as it will look, in beige."""
     fig, ax = plt.subplots(figsize=(16, 5.5))
 
     def add(shape: Any, color: str, **how: Any) -> None:
         ps = loops(shape)
+        if not ps:
+            return
         codes = [[MplPath.MOVETO, *[MplPath.LINETO] * (len(p) - 1), MplPath.CLOSEPOLY] for p in ps]
         ax.add_patch(PathPatch(MplPath(np.vstack([np.vstack([p, p[:1]]) for p in ps]), np.concatenate(codes)), **{"fc": color, "ec": "none"} | how))
-    add(case, "#ffffff", ec="#b5b5b5", lw=0.8)
+    add(case, rim, ec="#b5b5b5", lw=0.8)
     add(face, "#f7e6de", ec="#999999", lw=0.6)
     add(pockets, "#a9b4bf")
     add(unary_union([m.dark for m in ms]), "#3a302b")

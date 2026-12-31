@@ -1,13 +1,13 @@
 """The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built as in full_case.py.
 
-  uv run --all-groups grid_case.py              build, check and export to case/grid/: STLs, plate.3mf with solid hinge barrels, labels*.svg to engrave
-  uv run --all-groups grid_case.py labels       only the labels, with labels.png
+  uv run --all-groups grid_case.py              build, check and export to case/grid/: STLs, plate.3mf with solid hinge barrels, labels*.svg and lid_art*.svg to engrave
+  uv run --all-groups grid_case.py labels       only what is engraved: the labels and the lid's top, with labels.png and lid_art.png
   uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png, top.png, fingers.png and fingers_top.png
   uv run --all-groups grid_case.py place        turn the spring fingers to where they fit, after a change of the layout
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
 Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner walls, the labels of
-grid_labels.py, and the spring fingers of flexure.py in the pockets.
+grid_labels.py, the picture on the lid of grid_lid.py, and the spring fingers of flexure.py in the pockets.
 """
 import re
 import sys
@@ -31,6 +31,7 @@ import flexure
 import full_case_draw
 import full_case_rounding
 import grid_labels
+import grid_lid
 import inventory as inv
 import parts
 from full_case import Tool, as_printed, centred, make, solid, union
@@ -56,6 +57,7 @@ class GridCase(flexure.FlexCase):
     pillow_lid: float = 4.0
     engraved: bool = True           # with a laser
     engraving: grid_labels.Labels = grid_labels.Labels()
+    lid_art: grid_lid.Art = grid_lid.Art()
     text_proud: float = 0.0
     relief: float = 0.0
     finger_in_lid: bool = False
@@ -174,8 +176,19 @@ class GridCase(flexure.FlexCase):
         hinges = unary_union([t.void for t in self.drawn.hardware if t.name == "hinge"])
         return grid_labels.check(self.engraving, self.marks, self.face, hinges)
 
+    @cached_property
+    def lid_top(self) -> Any:
+        """The flat part of it, with whatever the hinges and the latch cut away."""
+        return self.flat(self.lid, self.latch.lid_height - 0.002)
+
+    @cached_property
+    def lid_marks(self) -> list[grid_labels.Mark]:
+        return grid_lid.draw(self.lid_art, [t for t in self.drawn.things if t.void is not None], self.lid_top)
+
     def write_labels(self, out: Path) -> None:
+        """What is engraved, on the bottom's face and on the lid."""
         grid_labels.write(self.engraving, self.marks, self.flat(self.blocks[0], -9), out)
+        grid_lid.write(self.lid_art, self.lid_marks, self.flat(self.blocks[1], 5), out)
 
     # ------------------------------------------------ air between the halves
     @property
@@ -337,6 +350,7 @@ def draw_top(c: GridCase, path: Path) -> None:
 def draw_labels(c: GridCase, path: Path) -> None:
     pockets = unary_union([t.void for t in c.drawn.things])
     grid_labels.picture(c.marks, c.flat(c.blocks[0], -9), c.face, pockets, path)
+    grid_labels.picture(c.lid_marks, c.flat(c.blocks[1], 5), c.lid_top, Polygon(), path.with_name("lid_art.png"), rim="#ecd9cf")
 
 
 def main() -> None:
@@ -348,7 +362,7 @@ def main() -> None:
         case = GridCase()
         case.write_labels(OUT)
         draw_labels(case, OUT / "labels.png")
-        if not show(case.check_labels()):
+        if not show([*case.check_labels(), *grid_lid.check(case.lid_art, case.lid_marks, case.lid_top)]):
             raise SystemExit("some checks failed")
     elif sys.argv[1:] == ["draw"]:
         full_case_draw.pictures(GridCase(), [
@@ -363,7 +377,8 @@ def main() -> None:
         make(case, OUT)
         case.write_labels(OUT)
         write_plate(case, OUT / "plate.3mf")
-        if not show([*check_air(case), *check_barrels(case), *flexure.check(case)]):
+        if not show([*check_air(case), *check_barrels(case), *flexure.check(case),
+                     *grid_lid.check(case.lid_art, case.lid_marks, case.lid_top)]):
             raise SystemExit("some checks failed")
 
 

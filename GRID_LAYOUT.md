@@ -30,6 +30,7 @@ Layout:
 - Labels have the same orientation within a series. They are laser engraved, but count in the layout and its checks like everything else.
 - It is clear which pocket a label belongs to, they have their units, and the 12-points are marked. Reading them well matters more than size.
 - Labels still look right when the engraving is a few tenths of a millimetre off.
+- The top of the lid shows what is inside, with labels.
 - Everything weakly tries to be visually aligned, and centred in the space it has.
 - The driver disk stands upright to save space.
 - There is clear space beyond the thick end of the extender, to grab it. At the edge of the case that is a given: half of it sticks out above the bottom, and next to it there is only open air. The extender fits well near the hinges.
@@ -105,7 +106,7 @@ Sockets stick out 2 mm less than in the larger case (`grab`). How much wider the
 
 ```
 uv run --all-groups grid_case.py            # build and check
-uv run --all-groups grid_case.py labels     # only the labels: labels*.svg and labels.png
+uv run --all-groups grid_case.py labels     # only what is engraved: labels*.svg, lid_art*.svg, and a picture of both
 uv run --all-groups grid_case.py draw       # case.png, sections.png, top.png, labels.png, fingers.png and fingers_top.png
 uv run --all-groups grid_case.py place      # turn the spring fingers to where they fit, after a change of the layout
 uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, and what limits them
@@ -150,7 +151,7 @@ Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behin
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
-Printed in Bambu Lab's PLA Basic, beige; no results here yet. The hinges are those chosen after [test-8](tests/test-8/README.md). The latch stays as it is.
+Printed in Bambu Lab's PLA Basic, beige, on smooth PEI; no results here yet. The hinges are those chosen after [test-8](tests/test-8/README.md). The latch stays as it is.
 
 ![Sections](case/grid/sections.png)
 
@@ -184,6 +185,25 @@ In each place at least one corner of the case is in the field. `labels.svg` has 
 
 Focus on the bottom's face. The ears of the hinges stand 4 mm above it.
 
+## The top of the lid
+
+![The top of the lid](case/grid/lid_art.png)
+
+`grid_lid.py` draws the tools as they lie in the case, seen from above, for the same laser. Real sizes, from `inventory.py`. All settings are in `Art`. Not engraved yet.
+
+- **Sockets filled, the rest outlined**, with lines of 0.8 mm. The openings of the sockets are the real ones, so they also show which are 12-points.
+- **Labels** are flags as on the bottom, but with 0.6 mm of bare plastic between socket and flag. What is outlined has plain dark text, with 0.2 mm or more between its letters.
+- **In the middle** of the lid's flat top: 2.3 mm further back than the tools below it. The edges start to round 1.05 mm from it.
+- **Two places under the laser.** Only the ratchet, 192 mm long, does not fit in the field. It is split between shaft and neck, with 1 mm of bare plastic there and corners of 1.5 mm, so that it does not show when the two are 0.3 mm off. All other things are engraved in one go, each with its own label.
+- The ring in the ratchet's head is a guess: its knob is not measured.
+
+| File in `case/grid/` | Middle of the lens, from the front left corner of the case | Things |
+|---|---|---|
+| `lid_art_left.svg` | 80 mm to the right, 41.75 mm behind the front | 15 to 9 mm, 5/32 to 1/2, driver disk, the ratchet's shaft |
+| `lid_art_right.svg` | 171.5 mm to the right, 41.75 mm behind the front | 8 to 4 mm, 12-points, 17/32, 9/16, adapter, extender, the ratchet's head |
+
+The files have the same three layers as [those of the labels](#the-labels). `letters` only has the text in the flags; the openings of the sockets stay bare. Two corners of the lid are in the field in both places, with 5 mm to spare. The hinges are at the top of the page. `lid_art.svg` has everything on one page as large as the lid.
+
 ## Tried and dropped
 
 | Variant | Result |
@@ -213,4 +233,8 @@ Focus on the bottom's face. The ears of the hinges stand 4 mm above it.
 | Labels: a star around each 12-point pocket | against the pocket's edge it looks bad when it is 0.3 mm off, and 0.5 mm away from it the pockets would have to be 3.3 mm apart instead of 2.0 |
 | Labels: outlines around metric, inch and 12-points, with titles | fits, but does not look right |
 | Labels: a thin ring around each pocket, as part of its flag | only 0.33 mm of bare face between one and the next |
+| Lid: everything filled | the ratchet's handle and the extender take over |
+| Lid: everything in lines | looks like a technical drawing |
+| Lid: at 67% of the size, for one place under the laser | not above the tools any more, with wide empty edges |
+| Lid: flags that touch their socket | need light in between: the shapes run together |
 | Labels: no units, or `mm` as large as the size | units are wanted; large ones make the flags of 5.5 and 4.5 mm wider than their pockets |
