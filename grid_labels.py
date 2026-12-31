@@ -180,9 +180,13 @@ def inside(l: Labels, shape: Any) -> Any:
     return shape.buffer(-l.guide_gap, 48).difference(shape.buffer(-l.guide_gap - l.guide, 48))
 
 
+def sockets(some: Sequence[Mark]) -> list[Mark]:
+    return [m for m in some if m.name.endswith(("socket", "12-point"))]
+
+
 def guides(l: Labels, some: Sequence[Mark]) -> Any:
-    """Inside the pockets of these labels, along their edges."""
-    return unary_union([inside(l, m.pocket) for m in some])
+    """A ring inside the pocket of each socket, and nothing at the other tools."""
+    return unary_union([inside(l, m.pocket) for m in sockets(some)])
 
 
 def check(l: Labels, ms: Sequence[Mark], face: Any, hinges: Any) -> list[Check]:
@@ -193,13 +197,13 @@ def check(l: Labels, ms: Sequence[Mark], face: Any, hinges: Any) -> list[Check]:
     room += [(float(m.dark.distance(o.dark)), f"{m.name} to the label of {o.name}") for i, m in enumerate(ms) for o in ms[i + 1:]]
     dose = [(on_wall(l, m, lens), m.name) for lens, some in places(l, ms).items() for m in some]
     (gap, where), (most, name) = min(room), max(dose)
-    seen = {lens.name: [(float(guides(l, [m]).intersection(field(l, lens)).area / guides(l, [m]).area), m.name) for m in some]
+    seen = {lens.name: [(float(guides(l, [m]).intersection(field(l, lens)).area / guides(l, [m]).area), m.name) for m in sockets(some)]
             for lens, some in places(l, ms).items()}
     (part, short), whole = min(p for some in seen.values() for p in some), {n: sum(p > 0.99 for p, _ in some) for n, some in seen.items()}
     return [Check("room around the labels", gap >= l.least, f"{gap:.2f} mm, {where}"),
             Check("engraving beside the edges misses the pockets' walls", most <= l.wall_dose,
                   f"{100 * most:.0f}% of the dose at most, {name}; none at {sum(d < 0.005 for d, _ in dose)} of {len(dose)} labels"),
-            Check("guides in the pockets, at least five whole ones per place", min(whole.values()) >= 5 and part > 0.25,
+            Check("guides in the pockets of sockets, at least five whole ones per place", min(whole.values()) >= 5 and part > 0.25,
                   ", ".join(f"{k} of {len(seen[n])} {n}" for n, k in whole.items()) + f"; the least is {100 * part:.0f}%, {short}")]
 
 
