@@ -202,6 +202,33 @@ The versions go in at 15°, with the slot as far forward as that allows. The fla
 ![A column for each hinge; orange is where the ear lies against the cone](case/hinge_test_one_flat/hinges.png)
 ![One flat, the slot as far forward as the lid allows](case/hinge_test_one_flat/hinges_forward.png)
 
+## Study: the middle hinge upside down
+
+31 December 2026. The middle one of the three hinges with its ears on the lid and its knuckle on the bottom, the outer two as they are. **Not built into a case and not printed. Advice: do not do it.** It makes the closed lid harder to get off, but the hinges weaker where they broke before.
+
+![Both kinds, going on, closed and fully open](case/hinge_test_flats/upside_down.png)
+
+- **It fits.** In the model of a single hinge it goes on in the same movement as the others, turns freely and stops at the same angle. Not worked out: the lid of the 2 × 6 case, with its 2.5 mm of air.
+- **Its slot has no choice of angle.** The lid goes on in one piece, so the slot has to point at 45° down and to the rear when closed: slot angle + insertion angle of the others.
+- **Closed, the slots of both kinds point 30° apart,** so there is no longer one easy way out: the hold is 1.5 mm per hinge on average instead of 1.1.
+- **Forced past fully open, the pull goes straight into its slot,** 7.5° from the middle of it. In the others the slot's corner is 40° away. In the version that broke it was 22°.
+- **From behind, its slot shows** when closed. Both kinds stay hidden only up to an insertion angle of 16°.
+
+Highest stress in an ear and load on a hinge, for the same pull on the lid, as a change from now:
+
+| | Closed, pulled up | Forced past fully open |
+|---|---|---|
+| Lid does not bend: most load on a hinge | the middle one carries about three quarters | the outer two carry 45% more each, the middle one about 5% of the pull |
+| Lid does not bend: highest stress | 15 to 45% more, in the middle one | about 40% more, in the outer two (15 to 60%, by the kind of stress) |
+| All three carry the same: stress in the middle one | mostly 10 to 25% less, but the outer two stay as they are | 10 to 50% more |
+
+- **Why:** each kind is stiff where the other is soft. So they do not share the load: closed the middle one takes it, open the outer two do.
+- **The barrels** of the outer two get that 45% too. They were what broke last.
+- **Other angles do not solve it.** Fully open, the room between pull and slot of both kinds together is opening angle - insertion angle - 57°, whatever the slot angle and the bevels: 18° here.
+- **For more hold when closed,** an insertion angle of 40° does more, 1.7 mm by [the table above](#hold-when-closed-by-the-tilt-of-the-flats), and costs nothing when open. The price is flats that overhang 55°.
+
+3D finite elements of one ear, solid PETG that does not yield, a rigid cone, no friction. Only to compare. A real lid bends, so it lies between the two cases. The scripts are not kept here.
+
 ## Second option: a hinge that sticks out behind
 
 The flush hinge above is preferred. This one opens to 180° or more instead of 105°, and holds better when fully open. In return it sticks out behind the case, and its round undersides print worse. The snap and the 8 mm diameter are the same. Model: `hinge_behind.py`; nothing is printed.
