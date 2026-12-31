@@ -174,7 +174,13 @@ Printed in Bambu Lab's PLA Basic, beige; no results here yet. The hinges are tho
 | `labels_right.svg` | 205 mm to the right, 5 mm in front of the case | 8 to 4 mm, 12-points, 1/2 to 9/16, adapter, extender |
 | `labels_back_left.svg` | 84 mm to the right, 60 mm behind the front | 5/32 to 15/32, driver disk |
 
-Each file is a page as large as the field, with the lens over its middle. Black is to be engraved. Red is only there to line things up, do not engrave it: the frame of the field, the outside of the case and the pockets. In each place at least one corner of the case is in the field. `labels.svg` has all labels on one page as large as the case.
+Each file is a page as large as the field, with the lens over its middle, and has three layers:
+
+- **Black, `labels`:** the flags, to be darkened.
+- **Blue, `letters`:** the text in them and the opening of the pictograms. Leave it out and they stay bare plastic. Or whiten them, with settings of their own: some plastics turn white before they turn dark. Never with the settings of the flags, or the text is gone. The two layers touch and do not overlap. White on beige is little: at best 1.2 times the contrast of bare letters.
+- **Red, `outline`:** only there to line things up, do not engrave it: the frame of the field, the outside of the case and the pockets.
+
+In each place at least one corner of the case is in the field. `labels.svg` has all labels on one page as large as the case.
 
 Focus on the bottom's face. The ears of the hinges stand 4 mm above it.
 

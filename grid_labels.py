@@ -68,6 +68,7 @@ class Mark(NamedTuple):
     text: str
     dark: Any       # polygons, up to the pocket's edge
     burn: Any       # the same, but over that edge
+    letters: Any    # what is left out of it: the text, and the opening of the pictogram
     pocket: Any
 
 
@@ -109,10 +110,11 @@ def rounded(l: Labels, x0: float, y0: float, x1: float, y1: float) -> Any:
     return box(x0 + l.corner, y0 + l.corner, x1 - l.corner, y1 - l.corner).buffer(l.corner, 16)
 
 
-def icon(l: Labels, x: float, y: float) -> Any:
-    """A 12-point socket, seen from its end."""
+def icon(l: Labels, x: float, y: float) -> tuple[Any, Any]:
+    """A 12-point socket, seen from its end: its wall and its opening."""
     a, r = np.radians(15 * np.arange(24) + 15), l.icon / 2 * np.where(np.arange(24) % 2, 0.60, 0.78)
-    return Point(x, y).buffer(l.icon / 2, 48).difference(Polygon(np.c_[x + r * np.cos(a), y + r * np.sin(a)]))
+    opening = Polygon(np.c_[x + r * np.cos(a), y + r * np.sin(a)])
+    return Point(x, y).buffer(l.icon / 2, 48).difference(opening), opening
 
 
 def mark(l: Labels, t: Thing) -> Mark:
@@ -120,7 +122,7 @@ def mark(l: Labels, t: Thing) -> Mark:
     text, tall = centred(l, t.text)
     x0, y0, x1, y1 = t.void.bounds
     x, y, half, deep = (x0 + x1) / 2, (y0 + y1) / 2, text.bounds[2] + l.side, l.inside + tall + l.outside
-    more = Polygon()
+    more, opening = Polygon(), Polygon()
     if t.name == "extender":        # behind it, on its own
         x, y = t.label.centroid.x, t.label.centroid.y
         flag, at = rounded(l, x - half, y - tall / 2 - l.outside, x + half, y + tall / 2 + l.outside), (x, y)
@@ -134,9 +136,11 @@ def mark(l: Labels, t: Thing) -> Mark:
     else:                           # in front of it
         flag, at = rounded(l, x - half, y0 - deep, x + half, y), (x, y0 - l.inside - tall / 2)
         if t.name.endswith("12-point"):
-            more = icon(l, x - half - l.icon_gap - l.icon / 2, y0 - deep + l.icon / 2)
-    flag = flag.difference(affinity.translate(text, *at))
-    return Mark(t.name, t.text, flag.difference(t.void).union(more), flag.difference(t.void.buffer(-l.overrun)).union(more), t.void)
+            more, opening = icon(l, x - half - l.icon_gap - l.icon / 2, y0 - deep + l.icon / 2)
+    text = affinity.translate(text, *at)
+    flag = flag.difference(text)
+    return Mark(t.name, t.text, flag.difference(t.void).union(more), flag.difference(t.void.buffer(-l.overrun)).union(more),
+                text.union(opening), t.void)
 
 
 def marks(l: Labels, things: Sequence[Thing]) -> list[Mark]:
@@ -187,8 +191,10 @@ def loops(shape: Any) -> list[np.ndarray]:
 
 def write(l: Labels, ms: Sequence[Mark], case: Any, folder: Path) -> None:
     """Filled outlines in mm, seen from above. labels.svg has all of them on a page as large as the case. The others are one per
-    place of the lens: a page as large as its field, with the lens over the middle. The frame of that page and the outlines of
-    case and pockets have a layer and a colour of their own: they are there to line things up, not to engrave."""
+    place of the lens: a page as large as its field, with the lens over the middle.
+
+    Three layers, each with its own colour. Black: the flags. Blue: the letters in them, which can be left out, or whitened with
+    other settings. Red: the frame of that page and the outlines of case and pockets, to line things up, not to engrave."""
     x0, y0, x1, y1 = case.bounds
     page(folder / "labels.svg", ms, ms, case, (x0, y0, x1, y1), frame=False)
     for lens, some in places(l, ms).items():
@@ -207,13 +213,15 @@ def page(path: Path, some: Sequence[Mark], every: Sequence[Mark], case: Any, vie
         """Its outline, as far as it is on the page."""
         lines = shapely.line_merge(shape.boundary.intersection(box(*view)))
         return " ".join(d(np.array(g.coords), "") for g in getattr(lines, "geoms", [lines]) if g.geom_type in ("LineString", "LinearRing") and not g.is_empty)
-    dark = [f'    <path d="{" ".join(d(p) for p in loops(m.burn))}"><title>{escape(m.text)}</title></path>' for m in some]
+    def filled(name: str, color: str, shapes: Sequence[tuple[str, Any]]) -> list[str]:
+        paths = [f'    <path d="{" ".join(d(p) for p in loops(s))}"><title>{escape(text)}</title></path>' for text, s in shapes]
+        return [f'  <g id="{name}" {layer}="{name}" fill="{color}" fill-rule="evenodd" stroke="none">', *paths, "  </g>"]
     guides = [f'    <rect width="{w}" height="{h}"/>'] if frame else []
     guides += [f'    <path d="{line}"/>' for line in (seen(case), *(seen(m.pocket) for m in every)) if line]
     path.write_text("\n".join([
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
         f'width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}">',
-        f'  <g id="labels" {layer}="labels" fill="#000000" fill-rule="evenodd" stroke="none">', *dark, "  </g>",
+        *filled("labels", "#000000", [(m.text, m.burn) for m in some]), *filled("letters", "#0000ff", [(m.text, m.letters) for m in some]),
         f'  <g id="outline" {layer}="outlines, not to engrave" fill="none" stroke="#ff0000" stroke-width="0.1">', *guides, "  </g>", "</svg>", ""]))
 
 
