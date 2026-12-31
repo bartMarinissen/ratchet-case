@@ -1,18 +1,18 @@
 """The case of 2 x 6 gridfinity cells: the layout of grid_layout.py, built as in full_case.py.
 
-  uv run --all-groups grid_case.py              build, check and export to case/grid/: STLs, plate.3mf with solid hinge barrels, labels.svg to engrave
+  uv run --all-groups grid_case.py              build, check and export to case/grid/: STLs, plate.3mf with solid hinge barrels, labels*.svg to engrave
+  uv run --all-groups grid_case.py labels       only the labels, with labels.png
   uv run --all-groups grid_case.py draw         pictures of it: case.png, sections.png, top.png, fingers.png and fingers_top.png
   uv run --all-groups grid_case.py place        turn the spring fingers to where they fit, after a change of the layout
   uv run --all-groups grid_case.py rounding     how far the outside edges can be rounded
 
-Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner walls, smaller labels, and the
-spring fingers of flexure.py in the pockets.
+Same hinges, a longer latch, a higher bottom and lid, lower sockets, thinner walls, the labels of
+grid_labels.py, and the spring fingers of flexure.py in the pockets.
 """
 import re
 import sys
 from dataclasses import dataclass, field, replace
 from functools import cached_property
-from html import escape
 from pathlib import Path
 from typing import Any
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -24,10 +24,13 @@ from build123d import Rot
 from manifold3d import CrossSection, Manifold
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path as MplPath
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
 
 import flexure
 import full_case_draw
 import full_case_rounding
+import grid_labels
 import inventory as inv
 import parts
 from full_case import Tool, as_printed, centred, make, solid, union
@@ -37,7 +40,7 @@ from hinge_flats import Check, show
 from hinge_shapes import both, box, rod
 from latch_catch import CatchLatch, LongLatch
 from shadow_line import ShadowLine
-from layout import CLR, FINGER_DOWN, GRAB
+from layout import CLR, FINGER_DOWN, GRAB, TEXT_DEPTH
 
 OUT = Path(__file__).parent / "case" / "grid"
 
@@ -51,18 +54,17 @@ class GridCase(flexure.FlexCase):
     pillow_bottom: float = 4.0
     round_lid: float = 4.0
     pillow_lid: float = 4.0
-    engraved: bool = True           # with a laser; they still have their place in the layout and the checks
+    engraved: bool = True           # with a laser
+    engraving: grid_labels.Labels = grid_labels.Labels()
     text_proud: float = 0.0
     relief: float = 0.0
     finger_in_lid: bool = False
     lead_in: float = 1.0
     grab: float = 8.0               # lower than in Case: the pockets in the lid need less room to turn
     disk_up: float = GRAB           # how far the driver disk's void reaches above the parting plane
-    text: float = GridPlan.text
     wall: float = GridPlan.wall - 0.05
     lid_wall: float = 1.1           # only at the lid's face, where the pockets are widest
     side_wall: float = GridPlan.wall - 0.05
-    label_gap: float = GridPlan.label_gap - 0.05
     finger_chamfer: float = 1.0
     finger_round: float = 2.0       # radius of the finger cutout's front and rear rims
     adapter_up: float = 7.75        # how far the adapter's void reaches above the parting plane; then it stands as high as the sockets
@@ -144,6 +146,36 @@ class GridCase(flexure.FlexCase):
         up = void.trim_by_plane((0, 0, 1), 0)
         halves = [up] if step is None else [up.trim_by_plane((1, 0, 0), step), up.trim_by_plane((-1, 0, 0), -step)]
         return Tool(t.name, void, real, [p.hull() for p in halves])
+
+    # ------------------------------------------------ labels
+    @cached_property
+    def marks(self) -> list[grid_labels.Mark]:
+        return grid_labels.marks(self.engraving, self.drawn.things)
+
+    @cached_property
+    def labels(self) -> Manifold:
+        """What is engraved, as if it went deep, for the pictures and checks."""
+        loops = [p for m in self.marks for p in grid_labels.loops(m.dark)]
+        return CrossSection(loops).translate((-self.length / 2, 0)).extrude(TEXT_DEPTH).translate((0, 0, -TEXT_DEPTH))
+
+    def flat(self, m: Manifold, z: float) -> Any:
+        """A cut at this height, where the layout has it."""
+        out = Polygon()
+        for p in m.slice(z).to_polygons():
+            out = out.symmetric_difference(Polygon(p + [self.length / 2, 0]).buffer(0))
+        return out
+
+    @cached_property
+    def face(self) -> Any:
+        """Of the bottom, with only the pockets filled."""
+        return self.flat(self.fitted[0], -0.01).difference(self.flat(self.finger_cut, -0.01))
+
+    def check_labels(self) -> list[Check]:
+        hinges = unary_union([t.void for t in self.drawn.hardware if t.name == "hinge"])
+        return grid_labels.check(self.engraving, self.marks, self.face, hinges)
+
+    def write_labels(self, out: Path) -> None:
+        grid_labels.write(self.engraving, self.marks, self.flat(self.blocks[0], -9), out)
 
     # ------------------------------------------------ air between the halves
     @property
@@ -268,26 +300,6 @@ def check_barrels(c: GridCase) -> list[Check]:
     return [Check("the barrels in plate.3mf are inside the lid", out < 0.01, f"{out:.3f} mm3 sticks out")]
 
 
-def write_labels(c: GridCase, path: Path) -> None:
-    """The labels as filled outlines in mm, seen from above, on a page as large as the case. The outline of the
-    case is there to line them up, in a layer and a colour of its own; it is not to be engraved."""
-    def outline(s: CrossSection) -> str:
-        return " ".join("M" + " L".join(f"{x + c.length / 2:.3f},{c.depth - y:.3f}" for x, y in p) + " Z" for p in s.to_polygons())
-    text = c.labels.slice(-0.1)
-    paths = []
-    for name, x0, y0, x1, y1 in c.label_boxes:
-        one = text ^ CrossSection.square((x1 - x0 + 0.4, y1 - y0 + 0.4)).translate((x0 - 0.2, y0 - 0.2))
-        assert one.area() > 0, name
-        paths.append(f'    <path d="{outline(one)}"><title>{escape(name)}</title></path>')
-    layer = 'inkscape:groupmode="layer" inkscape:label'
-    path.write_text("\n".join([
-        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
-        f'width="{c.length:g}mm" height="{c.depth:g}mm" viewBox="0 0 {c.length:g} {c.depth:g}">',
-        f'  <g id="labels" {layer}="labels" fill="#000000" fill-rule="evenodd" stroke="none">', *paths, "  </g>",
-        f'  <g id="outline" {layer}="outline, not to engrave" fill="none" stroke="#ff0000" stroke-width="0.1">',
-        f'    <path d="{outline(c.blocks[0].slice(-9))}"/>', "  </g>", "</svg>", ""]))
-
-
 def draw_top(c: GridCase, path: Path) -> None:
     """The bottom seen from above, like the picture of the layout, but from the finished parts."""
     fig, ax = plt.subplots(figsize=(14, 5.1))
@@ -322,22 +334,34 @@ def draw_top(c: GridCase, path: Path) -> None:
     plt.close(fig)
 
 
+def draw_labels(c: GridCase, path: Path) -> None:
+    pockets = unary_union([t.void for t in c.drawn.things])
+    grid_labels.picture(c.marks, c.flat(c.blocks[0], -9), c.face, pockets, path)
+
+
 def main() -> None:
     if sys.argv[1:] == ["rounding"]:
         full_case_rounding.study(GridCase())
     elif sys.argv[1:] == ["place"]:
         flexure.write_places(flexure.place(GridCase()), flexure.PLACES)
+    elif sys.argv[1:] == ["labels"]:
+        case = GridCase()
+        case.write_labels(OUT)
+        draw_labels(case, OUT / "labels.png")
+        if not show(case.check_labels()):
+            raise SystemExit("some checks failed")
     elif sys.argv[1:] == ["draw"]:
         full_case_draw.pictures(GridCase(), [
             ("Middle hinge, latch", 4.5), ("Driver disk, 1/2\"", -14.0),
             ("Ratchet head, chamfered pockets", 56.0), ("Beside the hinges, round edges", 96.0)], OUT)
         draw_top(GridCase(), OUT / "top.png")
+        draw_labels(GridCase(), OUT / "labels.png")
         flexure.picture(GridCase(), OUT / "fingers.png")
         flexure.plan(GridCase(), OUT / "fingers_top.png")
     else:
         case = GridCase()
         make(case, OUT)
-        write_labels(case, OUT / "labels.svg")
+        case.write_labels(OUT)
         write_plate(case, OUT / "plate.3mf")
         if not show([*check_air(case), *check_barrels(case), *flexure.check(case)]):
             raise SystemExit("some checks failed")

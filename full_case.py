@@ -241,6 +241,13 @@ class Case:
             out.append(centred(m, (x0 + x1) / 2, (y0 + y1) / 2).translate((0, 0, self.text_proud)))
         return union(out)
 
+    def check_labels(self) -> list[Check]:
+        top = {t.name: t.void for t in self.tools} | {"finger cutout": self.finger_cut}
+        x0, y0, _, x1, y1, _ = self.blocks[0].bounding_box()
+        top["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -TEXT_DEPTH, 0) - self.fitted[0]
+        gap, where = min((v.min_gap(self.labels, 3.0), k) for k, v in top.items())
+        return [Check("room around the labels", gap >= self.label_gap, f"{gap:.2f} mm, {where}")]
+
     # ------------------------------------------------ the two halves
     def slab(self, up: int, radius: float, corner: float, pillow: float | None = None) -> Manifold:
         """The lid (up=1) or the bottom (up=-1) as a smooth block. The round edge is an arc that
@@ -472,13 +479,6 @@ def check(c: Case) -> list[Check]:
         side, there = min((v.trim_by_plane((0, 0, 1), c.air).min_gap(taken, 6.0), k) for k, v in c.lead_ins.items())
         return [Check("lid: from the chamfers to the outside, hinges and latch", side >= 0.4, f"{side:.2f} mm, {there}")]
 
-    def label_gaps() -> list[Check]:
-        top = {t.name: t.void for t in c.tools} | {"finger cutout": c.finger_cut}
-        x0, y0, _, x1, y1, _ = c.blocks[0].bounding_box()
-        top["edge, hinges and latch"] = box(x0 - 5, x1 + 5, y0 - 5, y1 + 5, -TEXT_DEPTH, 0) - c.fitted[0]
-        gap, where = min((v.min_gap(labels, 3.0), k) for k, v in top.items())
-        return [Check("room around the labels", gap >= c.label_gap, f"{gap:.2f} mm, {where}")]
-
     def on_cones(p: np.ndarray) -> np.ndarray:
         """Is it a cone of a hinge? With the lid upside down, and above its round edge."""
         x, y = p[:, 0], -p[:, 1]
@@ -503,7 +503,7 @@ def check(c: Case) -> list[Check]:
         return out
 
     with ThreadPoolExecutor(4) as pool:
-        wanted = (solids, convex, tools, swing, clearances, straight, going_on, latching, walls, rims, label_gaps, printing)
+        wanted = (solids, convex, tools, swing, clearances, straight, going_on, latching, walls, rims, c.check_labels, printing)
         jobs = [pool.submit(f) for f in (wanted if c.tools else (solids, swing, clearances, going_on, latching, printing))]
         return [one for job in jobs for one in job.result()]
 

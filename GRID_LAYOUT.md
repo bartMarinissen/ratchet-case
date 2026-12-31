@@ -28,6 +28,8 @@ Layout:
 - Sizes follow a logical progression by position: within a subseries, and ideally within the entire series.
 - Subseries form straight lines or rectangles. Lines may slant.
 - Labels have the same orientation within a series. They are laser engraved, but count in the layout and its checks like everything else.
+- It is clear which pocket a label belongs to, they have their units, and the 12-points are marked. Reading them well matters more than size.
+- Labels still look right when the engraving is a few tenths of a millimetre off.
 - Everything weakly tries to be visually aligned, and centred in the space it has.
 - The driver disk stands upright to save space.
 - There is clear space beyond the thick end of the extender, to grab it. At the edge of the case that is a given: half of it sticks out above the bottom, and next to it there is only open air. The extender fits well near the hinges.
@@ -55,7 +57,7 @@ Chosen margins, which can change: 1.6 mm between the voids and the ledge, 2.5 mm
 - **Driver disk** on its edge behind the ratchet's shaft, in front of 15/32 and 1/2, in the middle between the label of 7/16 and the finger cutout. It is 0.4 mm further from the shaft than the sockets left of it, for a thicker wall in the lid. It is the tallest thing in the case, so it does not go near the hinges.
 - **Finger cutout** across the ratchet's shaft and neck, right of 9 mm and the disk: 24.9 mm wide, 9.9 mm behind the shaft and 18.7 mm in front of it. It is only in the bottom. Its front and rear rims are rounded outward with a radius of 2 mm; at the sides there is no room for that.
 
-The label of the extender is 1.5 mm behind it, that of the disk 1.0 mm. The adapter's is right of it, 3 mm in front of its middle.
+The layout keeps room for plain labels in Arial of 4 mm, as in its picture: the extender's 1.5 mm behind it, that of the disk 1.0 mm, and the adapter's right of it, 3 mm in front of its middle. What is engraved fits in that room and looks different: [the labels](#the-labels).
 
 ## What was squeezed
 
@@ -94,7 +96,7 @@ Sockets stick out 2 mm less than in the larger case (`grab`). How much wider the
 
 ![The case](case/grid/case.png)
 
-`grid_case.py` builds it with the hinges, latch and checks of `full_case.py`, and writes `bottom.stl`, `lid.stl`, `latch.stl`, `plate.3mf` and `labels.svg` to `case/grid/`. Print them as those of [the larger case](README.md#the-whole-case).
+`grid_case.py` builds it with the hinges, latch and checks of `full_case.py`, and writes `bottom.stl`, `lid.stl`, `latch.stl`, `plate.3mf` and [the labels](#the-labels) to `case/grid/`. Print them as those of [the larger case](README.md#the-whole-case).
 
 **`plate.3mf`** has all three parts on one plate, and the barrels of the lid's hinges as modifiers with 100% infill, as in [test-3](tests/test-3/README.md). They are set already: nothing to do by hand. Everything else, like walls, infill and material, is up to the slicer.
 
@@ -103,7 +105,8 @@ Sockets stick out 2 mm less than in the larger case (`grab`). How much wider the
 
 ```
 uv run --all-groups grid_case.py            # build and check
-uv run --all-groups grid_case.py draw       # case.png, sections.png, top.png, fingers.png and fingers_top.png
+uv run --all-groups grid_case.py labels     # only the labels: labels*.svg and labels.png
+uv run --all-groups grid_case.py draw       # case.png, sections.png, top.png, labels.png, fingers.png and fingers_top.png
 uv run --all-groups grid_case.py place      # turn the spring fingers to where they fit, after a change of the layout
 uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, and what limits them
 ```
@@ -116,7 +119,7 @@ uv run --all-groups grid_case.py rounding   # how far the edges can be rounded, 
 
 **All outside edges have a radius of 4 mm,** the upright ones too. Around the underside and the top the arc starts at 60° on the bed, not level with it, so it prints without support. More would fit on the upright edges, 8.1 mm (the outer hinges), and around the top, 7.0 (the extender). Around the underside 4.3 is the most: the slots of the fingers in the 15 mm pocket, and almost the same in those for 1/4 12-point, 4 and 6 mm.
 
-**The labels are laser engraved,** so the bottom is printed with a smooth face and the lid has no relief over them. `labels.svg` has them as filled outlines in mm, seen from above, on a page of 251.5 × 83.5 mm. The red outline of the case is only there to line them up; do not engrave it. The ears of the hinges stand 4 mm above the face that is engraved. Not tried yet.
+**The labels are laser engraved,** so the bottom is printed with a smooth face and the lid has no relief over them: [see below](#the-labels).
 
 **Air and a shadow line** (`shadow_line.py`). Between the faces of the halves there is 2.5 mm of air. Along the front and the sides, the lid has a rim that reaches down in front of a ledge around the bottom. The halves only touch at two pads of 9 mm wide beside the latch, along the rear bevel and at the hinges, so a print that is slightly warped still closes.
 
@@ -147,9 +150,33 @@ Rim and ledge end 1.5 mm before the hinges' axis, so they do not show from behin
 
 Pockets in the lid are wider at the front, so that the tools clear them while it turns. Their thin walls are only that thin at the lid's face. The chamfers around those pockets are 1.0 mm, not 1.5. The block of small metric sockets is 0.7 mm further from the front than the others, because its last label is in the rounded corner.
 
-Not printed yet. The hinges are those chosen after [test-8](tests/test-8/README.md). The latch stays as it is.
+Printed in Bambu Lab's PLA Basic, beige; no results here yet. The hinges are those chosen after [test-8](tests/test-8/README.md). The latch stays as it is.
 
 ![Sections](case/grid/sections.png)
+
+## The labels
+
+![The labels](case/grid/labels.png)
+
+`grid_labels.py` draws them for a UV laser with a field of 170 × 170 mm. They follow the pockets and never move them. All sizes, the font and the laser's field are settings, in `Labels`. Not engraved yet: try settings and a flag at a pocket's edge on a spare print first.
+
+- **Flags.** Each label is a dark flag that starts at its pocket, with the text left out. Before, a label between two pockets was as far from the one as from the other. There is 0.78 mm or more to the next pocket. The extender's flag is loose: nothing else is near it.
+- **Text.** Digits are 2.3 mm high, 2.9 before: that is what fits between two pockets, with the flag's edges. `mm` is smaller than the size.
+- **Font.** Atkinson Hyperlegible Bold, in `fonts/` with its licence. Of seven fonts, blurred at the same height, it and Overpass keep digits like 6 and 8 furthest apart. The choice is still open: `font` takes any file in `fonts/`.
+- **12-points** have a pictogram of 4 mm next to their flag.
+- **Over the edge.** Flags go 0.3 mm over the edge of their pocket, so that none falls short of it when the engraving is a bit off.
+
+**Three places under the laser.** The case is longer than the field. The beam leans away from the middle of the lens, so what goes over an edge falls to the pocket's floor, out of focus, as long as the flag is on the side of the pocket that faces the lens. The places are chosen for that. A pocket's wall gets 8% of what the face gets at most, and at 22 of the 35 labels nothing. With one place left and one right, in the middle of the depth, that would be 25%. This takes a focal length of 254 mm, usual for such a field.
+
+| File in `case/grid/` | Middle of the lens, from the front left corner of the case | Labels |
+|---|---|---|
+| `labels_front_left.svg` | 77.5 mm to the right, 5 mm in front of the case | 15 to 9 mm |
+| `labels_right.svg` | 205 mm to the right, 5 mm in front of the case | 8 to 4 mm, 12-points, 1/2 to 9/16, adapter, extender |
+| `labels_back_left.svg` | 84 mm to the right, 60 mm behind the front | 5/32 to 15/32, driver disk |
+
+Each file is a page as large as the field, with the lens over its middle. Black is to be engraved. Red is only there to line things up, do not engrave it: the frame of the field, the outside of the case and the pockets. In each place at least one corner of the case is in the field. `labels.svg` has all labels on one page as large as the case.
+
+Focus on the bottom's face. The ears of the hinges stand 4 mm above it.
 
 ## Tried and dropped
 
@@ -177,3 +204,7 @@ Not printed yet. The hinges are those chosen after [test-8](tests/test-8/README.
 | Imperial at the front, 12-points left of the handle, 9 to 4 mm in one line at the back with the disk behind them | longer finger cutouts, but the disk is too close to the hinges |
 | Metric at the front, extender between the left and the middle hinge, and the large imperial sockets in front of it | no room for the labels of 1/2, 15/32 and 7/16 |
 | Extender right behind the ratchet's handle, and small imperial sockets behind it | everything fits, but the extender belongs between the hinges |
+| Labels: a star around each 12-point pocket | against the pocket's edge it looks bad when it is 0.3 mm off, and 0.5 mm away from it the pockets would have to be 3.3 mm apart instead of 2.0 |
+| Labels: outlines around metric, inch and 12-points, with titles | fits, but does not look right |
+| Labels: a thin ring around each pocket, as part of its flag | only 0.33 mm of bare face between one and the next |
+| Labels: no units, or `mm` as large as the size | units are wanted; large ones make the flags of 5.5 and 4.5 mm wider than their pockets |
